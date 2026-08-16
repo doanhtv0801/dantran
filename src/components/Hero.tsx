@@ -48,13 +48,26 @@ export default function Hero() {
           </div>
 
           <div className="reveal flex md:justify-end">
-            <div className="relative h-40 w-40 sm:h-52 sm:w-52 rounded-full bg-surface border border-border overflow-hidden">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/portrait.png"
-                alt={t.hero.name}
-                className="h-full w-full object-cover"
+            <div className="relative h-40 w-40 sm:h-56 sm:w-56">
+              {/* soft glow */}
+              <div className="absolute -inset-3 rounded-full bg-brand/20 blur-xl" aria-hidden />
+              {/* gradient ring */}
+              <div
+                className="absolute inset-0 rounded-full"
+                style={{ background: "conic-gradient(from 135deg, #ffffff, var(--brand), #ffffff)" }}
+                aria-hidden
               />
+              {/* gap between ring and photo */}
+              <div className="absolute inset-2 rounded-full bg-background" aria-hidden />
+              {/* photo */}
+              <div className="absolute inset-4 rounded-full bg-surface border border-border overflow-hidden">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/portrait.png"
+                  alt={t.hero.name}
+                  className="h-full w-full object-cover"
+                />
+              </div>
             </div>
           </div>
         </div>
