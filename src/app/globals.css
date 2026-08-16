@@ -7,6 +7,8 @@
   --border: #e7e5df;
   --surface: #f7f6f1;
   --accent: #14140f;
+  --dark: #101e42;
+  --dark-soft: #16295a;
 }
 
 @theme inline {
@@ -16,6 +18,8 @@
   --color-border: var(--border);
   --color-surface: var(--surface);
   --color-accent: var(--accent);
+  --color-dark: var(--dark);
+  --color-dark-soft: var(--dark-soft);
   --font-sans: "Inter", "Helvetica Neue", Arial, "Hiragino Sans", "Hiragino Kaku Gothic ProN",
     "Noto Sans JP", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", ui-sans-serif, system-ui,
     sans-serif;

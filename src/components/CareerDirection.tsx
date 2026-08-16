@@ -27,7 +27,7 @@ export default function CareerDirection() {
           ))}
         </div>
 
-        <div className="rounded-2xl bg-foreground text-background p-8 sm:p-10 text-center mb-14">
+        <div className="rounded-2xl bg-dark text-white p-8 sm:p-10 text-center mb-14">
           <p className="font-display text-xl sm:text-2xl md:text-3xl font-semibold">
             {careerDirection.tagline}
           </p>

@@ -24,7 +24,7 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="py-20 sm:py-28 bg-foreground text-background">
+    <section id="contact" className="py-20 sm:py-28 bg-dark text-white">
       <Container>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-14">
           <div>

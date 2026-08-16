@@ -8,7 +8,7 @@ export default function Highlights() {
   const { highlights } = t;
 
   return (
-    <section id="highlights" className="py-20 sm:py-28 bg-foreground text-background">
+    <section id="highlights" className="py-20 sm:py-28 bg-dark text-white">
       <Container>
         <Eyebrow label={highlights.label} text={t.nav.highlights} dark />
         <SectionHeading dark className="mb-12 sm:mb-16">

@@ -8,7 +8,7 @@ export default function Strengths() {
   const { strengths, industries } = t;
 
   return (
-    <section className="py-20 sm:py-28 bg-foreground text-background">
+    <section className="py-20 sm:py-28 bg-dark text-white">
       <Container>
         <Eyebrow label={strengths.label} text={strengths.heading} dark />
         <SectionHeading dark className="mb-12 sm:mb-16">
