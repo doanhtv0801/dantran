@@ -17,8 +17,8 @@ export function Eyebrow({
     <div className="flex items-center gap-3 mb-5">
       {label ? (
         <span
-          className={`section-label text-xs font-medium ${
-            dark ? "text-white/40" : "text-muted"
+          className={`section-label text-xs font-semibold ${
+            dark ? "text-white/50" : "text-brand"
           }`}
         >
           /{label}
@@ -26,7 +26,7 @@ export function Eyebrow({
       ) : null}
       <span
         className={`text-xs font-semibold uppercase tracking-[0.2em] ${
-          dark ? "text-white/70" : "text-muted"
+          dark ? "text-white/70" : "text-brand"
         }`}
       >
         {text}

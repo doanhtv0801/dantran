@@ -7,10 +7,10 @@ export default function Footer() {
   const { t } = useLanguage();
 
   return (
-    <footer className="bg-dark text-white border-t border-white/10 py-8">
-      <Container className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/50">
+    <footer className="bg-background text-muted border-t border-border py-8">
+      <Container className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted">
         <span>{t.footer.copyright}</span>
-        <a href="#top" className="hover:text-white transition-colors">
+        <a href="#top" className="hover:text-brand transition-colors">
           ↑ {t.nav.about}
         </a>
       </Container>

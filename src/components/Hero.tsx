@@ -40,7 +40,7 @@ export default function Hero() {
             <div className="flex flex-wrap items-center gap-4">
               <a
                 href="#contact"
-                className="inline-flex items-center rounded-full bg-foreground text-background px-6 py-3 text-sm font-semibold hover:opacity-85 transition-opacity"
+                className="inline-flex items-center rounded-full bg-brand text-white px-6 py-3 text-sm font-semibold hover:opacity-85 transition-opacity"
               >
                 {t.hero.cta}
               </a>
@@ -62,7 +62,7 @@ export default function Hero() {
         <div className="mt-16 sm:mt-20 grid grid-cols-2 sm:grid-cols-4 gap-6 border-t border-border pt-8">
           {t.highlights.items.map((item) => (
             <div key={item.label}>
-              <div className="font-display text-2xl sm:text-3xl font-semibold">{item.value}</div>
+              <div className="font-display text-2xl sm:text-3xl font-semibold text-brand">{item.value}</div>
               <div className="text-xs sm:text-sm text-muted mt-1">{item.label}</div>
             </div>
           ))}

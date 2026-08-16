@@ -23,7 +23,7 @@ export default function Header() {
     <header className="fixed top-0 inset-x-0 z-50 border-b border-border/80 bg-background/80 backdrop-blur-md">
       <Container className="flex h-16 items-center justify-between">
         <a href="#top" className="flex items-center gap-2 font-display text-lg font-semibold">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-foreground text-background text-sm font-bold">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand text-white text-sm font-bold">
             DT
           </span>
           <span className="hidden sm:inline">Dan Tran</span>
@@ -44,7 +44,7 @@ export default function Header() {
                 key={l}
                 onClick={() => setLocale(l as Locale)}
                 className={`rounded-full px-2.5 py-1 transition-colors cursor-pointer ${
-                  locale === l ? "bg-foreground text-background" : "text-foreground/60 hover:text-foreground"
+                  locale === l ? "bg-brand text-white" : "text-foreground/60 hover:text-foreground"
                 }`}
                 aria-pressed={locale === l}
               >
@@ -85,7 +85,7 @@ export default function Header() {
                   key={l}
                   onClick={() => setLocale(l as Locale)}
                   className={`rounded-full px-3 py-1 text-xs font-semibold border ${
-                    locale === l ? "bg-foreground text-background border-foreground" : "border-border text-foreground/60"
+                    locale === l ? "bg-brand text-white border-brand" : "border-border text-foreground/60"
                   }`}
                 >
                   {localeLabels[l]}
