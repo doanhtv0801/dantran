@@ -3,15 +3,18 @@
 import { FormEvent, useState } from "react";
 import { useLanguage } from "@/context/LanguageContext";
 import { SOCIAL_LINKS } from "@/lib/social";
+import { FORMSPREE_ENDPOINT } from "@/lib/contact-config";
 import { Container, Eyebrow, SectionHeading } from "./ui";
+
+type Status = "idle" | "sending" | "success" | "error";
 
 export default function Contact() {
   const { t } = useLanguage();
   const { contact } = t;
   const [values, setValues] = useState({ name: "", email: "", company: "", message: "" });
+  const [status, setStatus] = useState<Status>("idle");
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
+  const sendViaMailto = () => {
     const subject = encodeURIComponent(`Portfolio contact from ${values.name || ""}`);
     const bodyLines = [
       values.company ? `Company: ${values.company}` : null,
@@ -21,6 +24,34 @@ export default function Contact() {
     ].filter((v) => v !== null);
     const body = encodeURIComponent(bodyLines.join("\n"));
     window.location.href = `mailto:${contact.email}?subject=${subject}&body=${body}`;
+  };
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+
+    // Until a real Formspree endpoint is configured, fall back to opening
+    // the visitor's email client so the form still works.
+    if (!FORMSPREE_ENDPOINT || FORMSPREE_ENDPOINT.includes("REPLACE_ME")) {
+      sendViaMailto();
+      return;
+    }
+
+    setStatus("sending");
+    try {
+      const res = await fetch(FORMSPREE_ENDPOINT, {
+        method: "POST",
+        headers: { Accept: "application/json", "Content-Type": "application/json" },
+        body: JSON.stringify(values),
+      });
+      if (res.ok) {
+        setStatus("success");
+        setValues({ name: "", email: "", company: "", message: "" });
+      } else {
+        setStatus("error");
+      }
+    } catch {
+      setStatus("error");
+    }
   };
 
   return (
@@ -77,6 +108,16 @@ export default function Contact() {
                 </dd>
               </div>
             </dl>
+
+            <p className="mt-8 text-xs text-muted">
+              {contact.directEmailNote}{" "}
+              <a
+                href={`mailto:${contact.email}`}
+                className="text-brand hover:text-foreground underline underline-offset-4"
+              >
+                {contact.email}
+              </a>
+            </p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -115,10 +156,18 @@ export default function Contact() {
             />
             <button
               type="submit"
-              className="inline-flex items-center rounded-full bg-brand text-white px-6 py-3 text-sm font-semibold hover:opacity-85 transition-opacity"
+              disabled={status === "sending"}
+              className="inline-flex items-center rounded-full bg-brand text-white px-6 py-3 text-sm font-semibold hover:opacity-85 transition-opacity disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              {contact.form.submit}
+              {status === "sending" ? contact.form.sending : contact.form.submit}
             </button>
+
+            {status === "success" ? (
+              <p className="text-sm text-brand">{contact.form.success}</p>
+            ) : null}
+            {status === "error" ? (
+              <p className="text-sm text-red-600">{contact.form.error}</p>
+            ) : null}
           </form>
         </div>
       </Container>

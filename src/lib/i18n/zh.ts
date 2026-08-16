@@ -389,7 +389,11 @@ const zh: Content = {
       company: "公司",
       message: "留言",
       submit: "发送信息",
+      sending: "发送中...",
+      success: "谢谢！您的留言已发送，我会尽快回复您。",
+      error: "发生错误，请重试，或直接发邮件给我。",
     },
+    directEmailNote: "更喜欢邮件联系？欢迎直接发送至",
   },
   footer: {
     copyright: "© 2026 Dan Tran (Trần Văn Doanh). 保留所有权利。",

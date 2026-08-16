@@ -484,7 +484,11 @@ const en: Content = {
       company: "Company",
       message: "Message",
       submit: "Send message",
+      sending: "Sending...",
+      success: "Thanks! Your message has been sent — I'll get back to you soon.",
+      error: "Something went wrong. Please try again or email me directly.",
     },
+    directEmailNote: "Prefer email? Reach me directly at",
   },
   footer: {
     copyright: "© 2026 Dan Tran (Trần Văn Doanh). All rights reserved.",

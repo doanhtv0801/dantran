@@ -144,7 +144,11 @@ export type Content = {
       company: string;
       message: string;
       submit: string;
+      sending: string;
+      success: string;
+      error: string;
     };
+    directEmailNote: string;
   };
   footer: {
     copyright: string;

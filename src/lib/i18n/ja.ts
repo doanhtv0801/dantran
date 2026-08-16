@@ -396,7 +396,11 @@ const ja: Content = {
       company: "会社名",
       message: "メッセージ",
       submit: "送信する",
+      sending: "送信中...",
+      success: "ありがとうございます。メッセージを送信しました。近日中にご返信いたします。",
+      error: "送信に失敗しました。もう一度お試しいただくか、直接メールでご連絡ください。",
     },
+    directEmailNote: "メールで直接ご連絡される場合はこちら：",
   },
   footer: {
     copyright: "© 2026 Dan Tran(チャン・ヴァン・ドァン). All rights reserved.",

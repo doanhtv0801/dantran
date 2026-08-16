@@ -421,7 +421,11 @@ const vi: Content = {
       company: "Công ty",
       message: "Lời nhắn",
       submit: "Gửi tin nhắn",
+      sending: "Đang gửi...",
+      success: "Cảm ơn bạn! Tin nhắn đã được gửi — mình sẽ phản hồi sớm nhất có thể.",
+      error: "Đã có lỗi xảy ra. Vui lòng thử lại hoặc gửi email trực tiếp cho mình.",
     },
+    directEmailNote: "Muốn gửi email trực tiếp? Liên hệ mình tại",
   },
   footer: {
     copyright: "© 2026 Dan Tran (Trần Văn Doanh). Bảo lưu mọi quyền.",
