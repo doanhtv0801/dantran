@@ -13,6 +13,7 @@ const NAV_KEYS: { key: keyof ReturnType<typeof useLanguage>["t"]["nav"]; href: s
   { key: "caseStudies", href: "#case-studies" },
   { key: "aiProjects", href: "#ai-projects" },
   { key: "education", href: "#education" },
+  { key: "latestVideo", href: "#latest-video" },
   { key: "contact", href: "#contact" },
 ];
 

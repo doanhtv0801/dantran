@@ -15,6 +15,7 @@ const zh: Content = {
     aiProjects: "项目",
     education: "教育背景",
     languages: "语言",
+    latestVideo: "最新视频",
     contact: "联系方式",
   },
   hero: {

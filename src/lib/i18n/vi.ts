@@ -12,9 +12,10 @@ const vi: Content = {
     experience: "Kinh nghiệm",
     skills: "Kỹ năng",
     caseStudies: "Công việc",
-    aiProjects: "Dự án AI",
+    aiProjects: "Dự án",
     education: "Học vấn",
     languages: "Ngôn ngữ",
+    latestVideo: "Video Mới Nhất",
     contact: "Liên hệ",
   },
   hero: {

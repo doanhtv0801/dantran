@@ -21,7 +21,7 @@ export default function LatestVideoClient({ video }: { video: LatestVideo | null
   if (!video) return null;
 
   return (
-    <section className="py-20 sm:py-28 bg-surface">
+    <section id="latest-video" className="py-20 sm:py-28 bg-surface">
       <Container>
         <Eyebrow label={latestVideo.label} text={latestVideo.heading} />
         <SectionHeading className="mb-4">{latestVideo.heading}</SectionHeading>

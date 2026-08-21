@@ -15,6 +15,7 @@ const ja: Content = {
     aiProjects: "プロジェクト",
     education: "学歴",
     languages: "言語",
+    latestVideo: "最新動画",
     contact: "お問い合わせ",
   },
   hero: {

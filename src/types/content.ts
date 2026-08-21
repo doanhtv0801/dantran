@@ -45,6 +45,7 @@ export type Content = {
     aiProjects: string;
     education: string;
     languages: string;
+    latestVideo: string;
     contact: string;
   };
   hero: {

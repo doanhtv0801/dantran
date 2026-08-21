@@ -15,6 +15,7 @@ const en: Content = {
     aiProjects: "Projects",
     education: "Education",
     languages: "Languages",
+    latestVideo: "Latest Video",
     contact: "Contact",
   },
   hero: {
