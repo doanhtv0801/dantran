@@ -20,7 +20,7 @@ export default function Hero() {
       <Container>
         <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-12 items-center">
           <div className="reveal">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-muted mb-6">
+            <p className="text-base sm:text-lg font-bold uppercase tracking-[0.2em] text-brand mb-6">
               {t.hero.title}
             </p>
             <h1 className="font-display text-5xl sm:text-6xl md:text-7xl font-semibold leading-[1.05] mb-6">
