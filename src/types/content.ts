@@ -98,6 +98,7 @@ export type Content = {
       period?: string;
       description: string;
       focus?: string[];
+      icon?: "university" | "language";
     }[];
   };
   languages: {

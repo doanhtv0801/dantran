@@ -355,12 +355,14 @@ const vi: Content = {
         degree: "Cử nhân Công nghệ Thông tin",
         location: "Việt Nam",
         description: "Học Công nghệ Thông tin với trọng tâm về phát triển phần mềm, nền tảng khoa học máy tính và tiếng Anh.",
+        icon: "university",
       },
       {
         school: "Trường Nhật ngữ Meros",
         degree: "Chương trình Nhật ngữ",
         location: "Tokyo, Nhật Bản",
         period: "2016 – 2017",
+        icon: "language",
         description:
           "Hoàn thành khoảng một năm học tiếng Nhật chuyên sâu tại Nhật Bản trước khi bắt đầu sự nghiệp kỹ sư phần mềm chuyên nghiệp. Chương trình giúp xây dựng nền tảng giao tiếp tiếng Nhật và văn hóa cần thiết để làm việc chuyên nghiệp trong ngành CNTT Nhật Bản.",
         focus: [

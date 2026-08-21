@@ -331,12 +331,14 @@ const zh: Content = {
         degree: "信息技术学士学位",
         location: "越南",
         description: "主修信息技术,专注于软件开发、计算机科学基础及英语。",
+        icon: "university",
       },
       {
         school: "Meros日语学校",
         degree: "日语课程",
         location: "日本东京",
         period: "2016年 – 2017年",
+        icon: "language",
         description:
           "在开始软件工程师职业生涯之前,在日本完成了约一年的强化日语学习。该课程帮助我打下了在日本IT行业从事专业工作所需的日语沟通能力与跨文化基础。",
         focus: ["日语沟通", "商务日语", "IT相关日语", "跨文化沟通", "赴日工作准备"],

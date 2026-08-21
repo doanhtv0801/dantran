@@ -418,12 +418,14 @@ const en: Content = {
         location: "Vietnam",
         description:
           "Studied Information Technology with a focus on software development, computer science fundamentals, and English.",
+        icon: "university",
       },
       {
         school: "Meros Language School",
         degree: "Japanese Language Program",
         location: "Tokyo, Japan",
         period: "2016 – 2017",
+        icon: "language",
         description:
           "Completed approximately one year of intensive Japanese-language study in Japan before beginning my professional software-engineering career. The program helped build the Japanese communication and cultural foundation required to work professionally in the Japanese IT industry.",
         focus: [
