@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useLanguage } from "@/context/LanguageContext";
 import { locales, localeLabels, Locale } from "@/lib/i18n";
+import { SOCIAL_LINKS } from "@/lib/social";
 import { Container } from "./ui";
 
 const NAV_KEYS: { key: keyof ReturnType<typeof useLanguage>["t"]["nav"]; href: string }[] = [
@@ -14,6 +15,51 @@ const NAV_KEYS: { key: keyof ReturnType<typeof useLanguage>["t"]["nav"]; href: s
   { key: "education", href: "#education" },
   { key: "contact", href: "#contact" },
 ];
+
+function FacebookIcon() {
+  return (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path
+        d="M15.5 8.5h-1.7c-.7 0-1.3.6-1.3 1.3V11.5h3l-.4 3h-2.6V21h-3v-6.5H7.5v-3h2V9.3c0-2.4 1.6-4.3 4-4.3h2v3.5Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
+function YoutubeIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <rect x="2.5" y="6" width="19" height="12" rx="4" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M10.5 9.5v5l4.5-2.5-4.5-2.5Z" fill="currentColor" />
+    </svg>
+  );
+}
+
+function SocialLinks({ className = "" }: { className?: string }) {
+  return (
+    <div className={`flex items-center gap-3 ${className}`}>
+      <a
+        href={SOCIAL_LINKS.facebook}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Facebook"
+        className="text-foreground/60 hover:text-brand transition-colors"
+      >
+        <FacebookIcon />
+      </a>
+      <a
+        href={SOCIAL_LINKS.youtube}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="YouTube"
+        className="text-foreground/60 hover:text-brand transition-colors"
+      >
+        <YoutubeIcon />
+      </a>
+    </div>
+  );
+}
 
 export default function Header() {
   const { t, locale, setLocale } = useLanguage();
@@ -38,6 +84,7 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-3">
+          <SocialLinks className="hidden sm:flex" />
           <div className="hidden sm:flex items-center rounded-full border border-border p-1 text-xs font-semibold">
             {locales.map((l) => (
               <button
@@ -92,6 +139,7 @@ export default function Header() {
                 </button>
               ))}
             </div>
+            <SocialLinks className="pt-2" />
           </Container>
         </div>
       )}

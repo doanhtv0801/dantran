@@ -3,4 +3,5 @@
 export const SOCIAL_LINKS = {
   linkedin: "https://www.linkedin.com/in/doanh-tran-van/",
   youtube: "https://www.youtube.com/@brse_master",
+  facebook: "https://www.facebook.com/profile.php?id=100084838954115",
 };
