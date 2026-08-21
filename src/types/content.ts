@@ -46,6 +46,7 @@ export type Content = {
     education: string;
     languages: string;
     latestVideo: string;
+    blog: string;
     contact: string;
   };
   hero: {
@@ -137,6 +138,13 @@ export type Content = {
     subtitle: string;
     watchLabel: string;
     viewChannelLabel: string;
+  };
+  blog: {
+    label: string;
+    heading: string;
+    subtitle: string;
+    readMoreLabel: string;
+    backLabel: string;
   };
   contact: {
     label: string;

@@ -16,6 +16,7 @@ const vi: Content = {
     education: "Học vấn",
     languages: "Ngôn ngữ",
     latestVideo: "Video Mới Nhất",
+    blog: "Blog",
     contact: "Liên hệ",
   },
   hero: {
@@ -443,6 +444,13 @@ const vi: Content = {
     subtitle: "Video mới nhất được đăng trên kênh YouTube của tôi.",
     watchLabel: "Xem trên YouTube",
     viewChannelLabel: "Xem tất cả video",
+  },
+  blog: {
+    label: "01",
+    heading: "Blog",
+    subtitle: "Chia sẻ về chánh niệm, kỹ năng mềm và bí quyết học ngoại ngữ cho dân IT.",
+    readMoreLabel: "Đọc tiếp",
+    backLabel: "← Quay lại Blog",
   },
   contact: {
     label: "12",

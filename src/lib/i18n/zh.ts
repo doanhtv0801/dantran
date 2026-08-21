@@ -16,6 +16,7 @@ const zh: Content = {
     education: "教育背景",
     languages: "语言",
     latestVideo: "最新视频",
+    blog: "博客",
     contact: "联系方式",
   },
   hero: {
@@ -412,6 +413,13 @@ const zh: Content = {
     subtitle: "我YouTube频道上最新发布的视频。",
     watchLabel: "在YouTube上观看",
     viewChannelLabel: "查看所有视频",
+  },
+  blog: {
+    label: "01",
+    heading: "博客",
+    subtitle: "关于正念、软技能和IT行业外语学习技巧的分享。",
+    readMoreLabel: "阅读更多",
+    backLabel: "← 返回博客",
   },
   contact: {
     label: "12",

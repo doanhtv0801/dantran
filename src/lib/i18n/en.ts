@@ -16,6 +16,7 @@ const en: Content = {
     education: "Education",
     languages: "Languages",
     latestVideo: "Latest Video",
+    blog: "Blog",
     contact: "Contact",
   },
   hero: {
@@ -506,6 +507,13 @@ const en: Content = {
     subtitle: "The most recent upload from my YouTube channel.",
     watchLabel: "Watch on YouTube",
     viewChannelLabel: "View all videos",
+  },
+  blog: {
+    label: "01",
+    heading: "Blog",
+    subtitle: "Thoughts on mindfulness, soft skills, and learning languages for an IT career.",
+    readMoreLabel: "Read more",
+    backLabel: "← Back to Blog",
   },
   contact: {
     label: "12",

@@ -16,6 +16,7 @@ const ja: Content = {
     education: "学歴",
     languages: "言語",
     latestVideo: "最新動画",
+    blog: "ブログ",
     contact: "お問い合わせ",
   },
   hero: {
@@ -419,6 +420,13 @@ const ja: Content = {
     subtitle: "YouTubeチャンネルの最新アップロード動画。",
     watchLabel: "YouTubeで見る",
     viewChannelLabel: "すべての動画を見る",
+  },
+  blog: {
+    label: "01",
+    heading: "ブログ",
+    subtitle: "マインドフルネス、ソフトスキル、IT業界での語学学習のコツについて。",
+    readMoreLabel: "続きを読む",
+    backLabel: "← ブログに戻る",
   },
   contact: {
     label: "12",
