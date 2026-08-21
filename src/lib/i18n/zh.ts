@@ -405,8 +405,15 @@ const zh: Content = {
       "我并不将桥梁系统工程定位为唯一的专长,而是将其视为建立在软件工程背景之上的附加能力。",
     ],
   },
-  contact: {
+  latestVideo: {
     label: "11",
+    heading: "最新视频",
+    subtitle: "我YouTube频道上最新发布的视频。",
+    watchLabel: "在YouTube上观看",
+    viewChannelLabel: "查看所有视频",
+  },
+  contact: {
+    label: "12",
     heading: "联系方式",
     intro: "欢迎新的机会、合作与交流,期待您的联系。",
     name: "Dan Tran",

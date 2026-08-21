@@ -436,8 +436,15 @@ const vi: Content = {
       "Thay vì xem Bridge System Engineering là chuyên môn duy nhất, tôi coi đây là năng lực bổ sung được xây dựng trên nền tảng kỹ thuật phần mềm của mình.",
     ],
   },
-  contact: {
+  latestVideo: {
     label: "11",
+    heading: "Video Mới Nhất",
+    subtitle: "Video mới nhất được đăng trên kênh YouTube của tôi.",
+    watchLabel: "Xem trên YouTube",
+    viewChannelLabel: "Xem tất cả video",
+  },
+  contact: {
+    label: "12",
     heading: "Liên Hệ",
     intro: "Luôn sẵn sàng đón nhận cơ hội mới, hợp tác và trò chuyện. Đừng ngần ngại liên hệ với tôi.",
     name: "Dan Tran",

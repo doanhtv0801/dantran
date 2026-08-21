@@ -499,8 +499,15 @@ const en: Content = {
       "Rather than positioning Bridge System Engineering as my only specialization, it represents an additional capability built on top of my software-engineering background.",
     ],
   },
-  contact: {
+  latestVideo: {
     label: "11",
+    heading: "Latest Video",
+    subtitle: "The most recent upload from my YouTube channel.",
+    watchLabel: "Watch on YouTube",
+    viewChannelLabel: "View all videos",
+  },
+  contact: {
+    label: "12",
     heading: "Contact",
     intro: "Open to new opportunities, collaborations, and conversations. Feel free to reach out.",
     name: "Dan Tran",

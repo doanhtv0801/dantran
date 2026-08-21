@@ -10,6 +10,7 @@ import Strengths from "@/components/Strengths";
 import Education from "@/components/Education";
 import Languages from "@/components/Languages";
 import CareerDirection from "@/components/CareerDirection";
+import LatestVideo from "@/components/LatestVideo";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 
@@ -29,6 +30,7 @@ export default function Home() {
         <Education />
         <Languages />
         <CareerDirection />
+        <LatestVideo />
         <Contact />
       </main>
       <Footer />

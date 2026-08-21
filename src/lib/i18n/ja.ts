@@ -412,8 +412,15 @@ const ja: Content = {
       "ブリッジシステムエンジニアリングを唯一の専門性として位置づけるのではなく、ソフトウェアエンジニアリングという基盤の上に築かれた付加的な能力として捉えています。",
     ],
   },
-  contact: {
+  latestVideo: {
     label: "11",
+    heading: "最新動画",
+    subtitle: "YouTubeチャンネルの最新アップロード動画。",
+    watchLabel: "YouTubeで見る",
+    viewChannelLabel: "すべての動画を見る",
+  },
+  contact: {
+    label: "12",
     heading: "お問い合わせ",
     intro: "新たな機会、コラボレーション、対話を歓迎しています。お気軽にご連絡ください。",
     name: "Dan Tran",

@@ -130,6 +130,13 @@ export type Content = {
     positioningHeading: string;
     positioningText: string[];
   };
+  latestVideo: {
+    label: string;
+    heading: string;
+    subtitle: string;
+    watchLabel: string;
+    viewChannelLabel: string;
+  };
   contact: {
     label: string;
     heading: string;
