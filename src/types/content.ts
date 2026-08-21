@@ -85,7 +85,8 @@ export type Content = {
   aiProjects: {
     label: string;
     heading: string;
-    items: { title: string; description: string; tech: string }[];
+    viewProjectLabel: string;
+    items: { title: string; description: string; tech: string; url: string; image?: string }[];
   };
   education: {
     label: string;

@@ -283,18 +283,48 @@ const ja: Content = {
   },
   aiProjects: {
     label: "06",
-    heading: "個人AIプロジェクト",
+    heading: "個人プロジェクト",
+    viewProjectLabel: "プロジェクトを見る",
     items: [
       {
-        title: "感情検出Webアプリケーション",
+        title: "Mission365 — IT人材のための日本語学習",
         description:
-          "アップロードされた画像から顔を検出し、表情を7種類の感情カテゴリーに分類する機械学習Webアプリケーションを開発。感情分析の履歴も保存可能。",
-        tech: "Python · TensorFlow · Keras · OpenCV · Flask",
+          "12章にわたる365日間の日次ミッションを通じて、IT人材が職場で使う日本語を習得できる学習プラットフォーム。日本のITチーム内での会議、コードレビュー、バグ報告、技術文書作成などを扱う。",
+        tech: "365日間ミッション · IT用語 · 進捗管理",
+        url: "https://mission365-virid.vercel.app/",
+        image: "/projects/mission365.jpg",
       },
       {
-        title: "日本語チャットボット",
-        description: "会話履歴、アバターベースUI、ダークモード、インタラクティブなタイピングエフェクトを備えた日本語チャットボットWebアプリケーションを開発。",
-        tech: "Python · Flask · NLTK · JavaScript · HTML/CSS",
+        title: "Sushi Craftsmanship 365",
+        description:
+          "初心者からプロレベルまで、365日間の体系的なカリキュラムで日本の寿司職人技術を学ぶプラットフォーム。魚の選定、包丁技術、シャリの仕込み、江戸前の保存技術、おもてなしの心得を扱う。",
+        tech: "365日間ミッション · スキル管理 · キャリアロードマップ",
+        url: "https://sushi-craftsmanship-365.vercel.app/",
+        image: "/projects/sushi-craftsmanship-365.jpg",
+      },
+      {
+        title: "寿司職人キャリアポートフォリオ",
+        description:
+          "ITから江戸前寿司職人へのキャリア転換を記録した個人ポートフォリオ。4段階のロードマップ（2026〜2035年以降）、スキル一覧、季節の魚介類ガイド、和包丁の概要を掲載。",
+        tech: "キャリアロードマップ · 江戸前技術 · ポートフォリオ",
+        url: "https://dantran-sushichef.vercel.app/",
+        image: "/projects/sushichef-portfolio.jpg",
+      },
+      {
+        title: "IELTS Writing 8.0",
+        description:
+          "AIを活用したIELTS Writing学習プラットフォーム。日次ミッション、4種類の専門AI評価（Task Response、Coherence & Cohesion、Lexical Resource、Grammar）、個人エラーバンク、本番形式の模擬試験を提供。",
+        tech: "AI評価 · エラーバンク · 模擬試験",
+        url: "https://ielts-writing-8.vercel.app/",
+        image: "/projects/ielts-writing.jpg",
+      },
+      {
+        title: "IELTS Speaking 8.0",
+        description:
+          "AIを活用したIELTS Speaking学習プラットフォーム。日次のスピーキング練習とリアルタイムAIフィードバックにより、Band 8の達成を目指す。",
+        tech: "AIフィードバック · 日次練習 · スピーキング指導",
+        url: "https://ielts-speaking-8.vercel.app/",
+        image: "/projects/ielts-speaking.jpg",
       },
     ],
   },

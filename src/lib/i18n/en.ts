@@ -363,19 +363,48 @@ const en: Content = {
   },
   aiProjects: {
     label: "06",
-    heading: "Personal AI Projects",
+    heading: "Personal Projects",
+    viewProjectLabel: "View project",
     items: [
       {
-        title: "Emotion Detection Web Application",
+        title: "Mission365 — Japanese for IT Professionals",
         description:
-          "Developed a machine-learning web application capable of detecting faces in uploaded images and classifying facial expressions into seven emotion categories. The application also stores emotion-analysis history.",
-        tech: "Python · TensorFlow · Keras · OpenCV · Flask",
+          "A learning platform that helps IT professionals master workplace Japanese through 365 daily missions across 12 chapters — covering meetings, code reviews, bug reports, and technical documentation inside Japanese IT teams.",
+        tech: "365 Daily Missions · IT Vocabulary · Progress Tracking",
+        url: "https://mission365-virid.vercel.app/",
+        image: "/projects/mission365.jpg",
       },
       {
-        title: "Japanese Chatbot",
+        title: "Sushi Craftsmanship 365",
         description:
-          "Developed a Japanese-language chatbot web application featuring conversation history, avatar-based UI, dark mode, and interactive typing effects.",
-        tech: "Python · Flask · NLTK · JavaScript · HTML/CSS",
+          "A structured 365-day curriculum teaching Japanese sushi craftsmanship from beginner to professional — covering fish selection, knife techniques, rice (shari) preparation, Edomae preservation methods, and omakase hospitality.",
+        tech: "365 Daily Missions · Skill Tracking · Career Roadmap",
+        url: "https://sushi-craftsmanship-365.vercel.app/",
+        image: "/projects/sushi-craftsmanship-365.jpg",
+      },
+      {
+        title: "Sushi Chef Career Portfolio",
+        description:
+          "A personal portfolio documenting a career transition from IT to Edomae sushi craftsmanship, including a four-phase roadmap (2026–2035+), a skill inventory, a seasonal seafood reference, and a Japanese knife-skills overview.",
+        tech: "Career Roadmap · Edomae Techniques · Portfolio",
+        url: "https://dantran-sushichef.vercel.app/",
+        image: "/projects/sushichef-portfolio.jpg",
+      },
+      {
+        title: "IELTS Writing 8.0",
+        description:
+          "An AI-powered IELTS Writing coach with daily missions, four specialized AI evaluators (Task Response, Coherence & Cohesion, Lexical Resource, Grammar), a personal error bank, and full timed exam simulations.",
+        tech: "AI Evaluation · Error Bank · Exam Simulation",
+        url: "https://ielts-writing-8.vercel.app/",
+        image: "/projects/ielts-writing.jpg",
+      },
+      {
+        title: "IELTS Speaking 8.0",
+        description:
+          "An AI-powered coaching platform for IELTS Speaking practice, offering daily speaking sessions with real-time AI feedback aimed at reaching Band 8 proficiency.",
+        tech: "AI Feedback · Daily Practice · Speaking Coach",
+        url: "https://ielts-speaking-8.vercel.app/",
+        image: "/projects/ielts-speaking.jpg",
       },
     ],
   },

@@ -301,19 +301,48 @@ const vi: Content = {
   },
   aiProjects: {
     label: "06",
-    heading: "Dự Án AI Cá Nhân",
+    heading: "Dự Án Cá Nhân",
+    viewProjectLabel: "Xem dự án",
     items: [
       {
-        title: "Ứng Dụng Web Nhận Diện Cảm Xúc",
+        title: "Mission365 — Tiếng Nhật Cho Kỹ Sư IT",
         description:
-          "Phát triển ứng dụng web machine learning có khả năng phát hiện khuôn mặt trong ảnh tải lên và phân loại biểu cảm khuôn mặt thành bảy nhóm cảm xúc. Ứng dụng cũng lưu trữ lịch sử phân tích cảm xúc.",
-        tech: "Python · TensorFlow · Keras · OpenCV · Flask",
+          "Nền tảng học tập giúp kỹ sư IT làm chủ tiếng Nhật công việc qua 365 nhiệm vụ hàng ngày trải dài 12 chương — bao gồm họp hành, code review, báo cáo lỗi và tài liệu kỹ thuật trong môi trường IT Nhật Bản.",
+        tech: "365 Nhiệm Vụ Hàng Ngày · Từ Vựng IT · Theo Dõi Tiến Độ",
+        url: "https://mission365-virid.vercel.app/",
+        image: "/projects/mission365.jpg",
       },
       {
-        title: "Chatbot Tiếng Nhật",
+        title: "Sushi Craftsmanship 365",
         description:
-          "Phát triển ứng dụng web chatbot tiếng Nhật với tính năng lưu lịch sử hội thoại, giao diện avatar, chế độ tối và hiệu ứng gõ chữ tương tác.",
-        tech: "Python · Flask · NLTK · JavaScript · HTML/CSS",
+          "Chương trình học có cấu trúc 365 ngày dạy nghệ thuật làm sushi Nhật Bản từ cơ bản đến chuyên nghiệp — bao gồm chọn cá, kỹ thuật dùng dao, chuẩn bị cơm (shari), kỹ thuật bảo quản Edomae và tinh thần hiếu khách omakase.",
+        tech: "365 Nhiệm Vụ Hàng Ngày · Theo Dõi Kỹ Năng · Lộ Trình Sự Nghiệp",
+        url: "https://sushi-craftsmanship-365.vercel.app/",
+        image: "/projects/sushi-craftsmanship-365.jpg",
+      },
+      {
+        title: "Portfolio Sự Nghiệp Sushi Chef",
+        description:
+          "Portfolio cá nhân ghi lại quá trình chuyển hướng sự nghiệp từ IT sang nghệ thuật sushi Edomae, gồm lộ trình 4 giai đoạn (2026–2035+), danh mục kỹ năng, cẩm nang hải sản theo mùa và tổng quan kỹ thuật dao Nhật.",
+        tech: "Lộ Trình Sự Nghiệp · Kỹ Thuật Edomae · Portfolio",
+        url: "https://dantran-sushichef.vercel.app/",
+        image: "/projects/sushichef-portfolio.jpg",
+      },
+      {
+        title: "IELTS Writing 8.0",
+        description:
+          "Nền tảng luyện IELTS Writing tích hợp AI với nhiệm vụ hàng ngày, bốn bộ đánh giá AI chuyên biệt (Task Response, Coherence & Cohesion, Lexical Resource, Grammar), ngân hàng lỗi cá nhân và mô phỏng thi có tính giờ đầy đủ.",
+        tech: "Đánh Giá AI · Ngân Hàng Lỗi · Mô Phỏng Thi",
+        url: "https://ielts-writing-8.vercel.app/",
+        image: "/projects/ielts-writing.jpg",
+      },
+      {
+        title: "IELTS Speaking 8.0",
+        description:
+          "Nền tảng luyện nói IELTS tích hợp AI, cung cấp các buổi luyện nói hàng ngày với phản hồi AI theo thời gian thực, hướng đến mục tiêu đạt Band 8.",
+        tech: "Phản Hồi AI · Luyện Tập Hàng Ngày · Huấn Luyện Nói",
+        url: "https://ielts-speaking-8.vercel.app/",
+        image: "/projects/ielts-speaking.jpg",
       },
     ],
   },

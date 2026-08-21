@@ -277,18 +277,48 @@ const zh: Content = {
   },
   aiProjects: {
     label: "06",
-    heading: "个人AI项目",
+    heading: "个人项目",
+    viewProjectLabel: "查看项目",
     items: [
       {
-        title: "情绪识别Web应用程序",
+        title: "Mission365 — IT从业者日语学习",
         description:
-          "开发了一款机器学习Web应用程序,能够检测上传图像中的人脸,并将面部表情分类为七种情绪类别。该应用还会保存情绪分析历史记录。",
-        tech: "Python · TensorFlow · Keras · OpenCV · Flask",
+          "一个帮助IT从业者掌握职场日语的学习平台,通过12个章节、365个每日任务,涵盖日本IT团队中的会议、代码评审、缺陷报告和技术文档等场景。",
+        tech: "365个每日任务 · IT词汇 · 进度跟踪",
+        url: "https://mission365-virid.vercel.app/",
+        image: "/projects/mission365.jpg",
       },
       {
-        title: "日语聊天机器人",
-        description: "开发了一款日语聊天机器人Web应用程序,具备对话历史记录、基于头像的界面、深色模式以及交互式打字效果等功能。",
-        tech: "Python · Flask · NLTK · JavaScript · HTML/CSS",
+        title: "Sushi Craftsmanship 365",
+        description:
+          "一套结构化的365天课程,教授日本寿司工艺,从入门到专业水准,涵盖鱼类挑选、刀具技巧、醋饭(shari)制作、江户前保存技法以及omakase待客之道。",
+        tech: "365个每日任务 · 技能跟踪 · 职业发展路径",
+        url: "https://sushi-craftsmanship-365.vercel.app/",
+        image: "/projects/sushi-craftsmanship-365.jpg",
+      },
+      {
+        title: "寿司师傅职业发展作品集",
+        description:
+          "记录从IT行业转型为江户前寿司师傅的个人作品集,包含四阶段发展路线图(2026-2035年及以后)、技能清单、季节性海鲜参考指南以及日本刀具技巧概览。",
+        tech: "职业发展路径 · 江户前技法 · 作品集",
+        url: "https://dantran-sushichef.vercel.app/",
+        image: "/projects/sushichef-portfolio.jpg",
+      },
+      {
+        title: "IELTS Writing 8.0",
+        description:
+          "一个AI驱动的雅思写作辅导平台,提供每日任务、四项专项AI评估(Task Response、Coherence & Cohesion、Lexical Resource、Grammar)、个人错题库以及完整的限时模拟考试。",
+        tech: "AI评估 · 错题库 · 模拟考试",
+        url: "https://ielts-writing-8.vercel.app/",
+        image: "/projects/ielts-writing.jpg",
+      },
+      {
+        title: "IELTS Speaking 8.0",
+        description:
+          "一个AI驱动的雅思口语辅导平台,提供每日口语练习和实时AI反馈,助力学员达到Band 8水平。",
+        tech: "AI反馈 · 每日练习 · 口语教练",
+        url: "https://ielts-speaking-8.vercel.app/",
+        image: "/projects/ielts-speaking.jpg",
       },
     ],
   },
