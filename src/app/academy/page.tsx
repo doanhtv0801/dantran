@@ -9,6 +9,18 @@ export const metadata: Metadata = {
   title: t.academy.heading,
   description: t.academy.intro,
   alternates: { canonical: "/academy" },
+  openGraph: {
+    type: "website",
+    siteName: "Dan Tran",
+    title: t.academy.heading,
+    description: t.academy.intro,
+    url: "https://dantran.vercel.app/academy",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: t.academy.heading,
+    description: t.academy.intro,
+  },
 };
 
 export default function AcademyPage() {
