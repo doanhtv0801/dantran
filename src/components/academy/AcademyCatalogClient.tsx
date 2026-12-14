@@ -2,16 +2,41 @@
 
 import { useMemo, useState } from "react";
 import { useLanguage } from "@/context/LanguageContext";
-import { PageContainer, Breadcrumb, Eyebrow, SectionHeading, CourseCard, Status } from "@/components/ui";
+import {
+  PageContainer,
+  Breadcrumb,
+  Eyebrow,
+  SectionHeading,
+  CourseCard,
+  Status,
+} from "@/components/ui";
 import type { CourseWithStats } from "@/types/academy";
 
-const CATEGORIES = ["Finance Foundations", "System & Solution Architecture", "Financial AI"] as const;
+const CATEGORIES = [
+  "Finance Foundations",
+  "System Architecture",
+  "Artificial Intelligence",
+  "Governance & Consulting",
+] as const;
+
+// Learner-facing status only: published -> "available", everything else
+// (planned / draft / archived) collapses into one neutral "coming soon"
+// label and badge style. Visitors don't need — and shouldn't be shown —
+// the internal editorial distinction between "planned" and "draft".
+function learnerStatus(status: CourseWithStats["status"]): Status {
+  return status === "published" ? "published" : "planned";
+}
 
 export default function AcademyCatalogClient({ courses }: { courses: CourseWithStats[] }) {
   const { t } = useLanguage();
   const { academy } = t;
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>("all");
+
+  const featured = useMemo(
+    () => courses.filter((c) => c.prioritized).sort((a, b) => a.order - b.order),
+    [courses]
+  );
 
   const filtered = useMemo(() => {
     return courses.filter((c) => {
@@ -24,13 +49,50 @@ export default function AcademyCatalogClient({ courses }: { courses: CourseWithS
     });
   }, [courses, query, category]);
 
+  function cardProps(course: CourseWithStats) {
+    const status = learnerStatus(course.status);
+    return {
+      course: {
+        slug: course.slug,
+        title: course.title,
+        description: course.description,
+        status,
+        prioritized: course.prioritized,
+        publishedLessonCount: course.publishedLessonCount,
+        plannedLessonCount: course.plannedTopics.length,
+      },
+      statusLabel: status === "published" ? academy.availableLabel : academy.comingSoonLabel,
+      lessonsLabel:
+        course.publishedLessonCount > 0
+          ? academy.lessonsPublishedLabel.replace("{n}", String(course.publishedLessonCount))
+          : academy.noLessonsYet,
+      prioritizedLabel: academy.prioritizedLabel,
+    };
+  }
+
   return (
     <PageContainer>
       <Breadcrumb items={[{ label: t.nav.home, href: "/" }, { label: t.nav.academy }]} />
       <Eyebrow label={academy.label} text={academy.heading} />
       <SectionHeading className="mb-3">{academy.heading}</SectionHeading>
       <p className="font-display text-lg text-brand font-semibold mb-4">{academy.slogan}</p>
-      <p className="max-w-2xl text-base text-foreground/70 mb-10">{academy.intro}</p>
+      <p className="max-w-2xl text-base text-foreground/70 mb-3">{academy.intro}</p>
+      <p className="max-w-2xl text-sm text-foreground/60 mb-12">{academy.introDetail}</p>
+
+      {featured.length > 0 && (
+        <div className="mb-14">
+          <Eyebrow label={academy.featuredLabel} text={academy.featuredHeading} />
+          <h2 className="font-display text-xl sm:text-2xl font-semibold mb-2">
+            {academy.featuredHeading}
+          </h2>
+          <p className="text-sm text-foreground/60 mb-6 max-w-xl">{academy.featuredIntro}</p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+            {featured.map((course) => (
+              <CourseCard key={course.slug} {...cardProps(course)} />
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="flex flex-col sm:flex-row gap-3 mb-10">
         <input
@@ -58,7 +120,7 @@ export default function AcademyCatalogClient({ courses }: { courses: CourseWithS
                 category === cat ? "bg-brand text-white border-brand" : "border-border text-foreground/70"
               }`}
             >
-              {cat}
+              {academy.categoryLabels[cat]}
             </button>
           ))}
         </div>
@@ -66,25 +128,7 @@ export default function AcademyCatalogClient({ courses }: { courses: CourseWithS
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {filtered.map((course) => (
-          <CourseCard
-            key={course.slug}
-            course={{
-              slug: course.slug,
-              title: course.title,
-              description: course.description,
-              status: course.status as Status,
-              prioritized: course.prioritized,
-              publishedLessonCount: course.publishedLessonCount,
-              plannedLessonCount: course.plannedTopics.length,
-            }}
-            statusLabel={academy.statusLabels[course.status === "archived" ? "planned" : course.status]}
-            lessonsLabel={
-              course.publishedLessonCount > 0
-                ? academy.lessonsPublishedLabel.replace("{n}", String(course.publishedLessonCount))
-                : academy.noLessonsYet
-            }
-            prioritizedLabel={academy.prioritizedLabel}
-          />
+          <CourseCard key={course.slug} {...cardProps(course)} />
         ))}
       </div>
     </PageContainer>

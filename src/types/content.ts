@@ -48,6 +48,12 @@ export type Competency = {
     status: CompetencyStatus;
     items: string[];
   }[];
+  /** Optional clarifying note — used when an item's classification needs
+   * a short honest caveat (e.g. distinguishing general, verified
+   * engineering experience from experience specific to this competency),
+   * so the distinction is visible rather than silently implied by
+   * where an item is or isn't listed. */
+  note?: string;
 };
 
 export type EcosystemPillarStatus = "available" | "roadmap";
@@ -144,6 +150,7 @@ export type Content = {
     intro: string;
     availableLabel: string;
     roadmapLabel: string;
+    roadmapSectionLabel: string;
     pillars: EcosystemPillar[];
   };
   experience: {
@@ -216,6 +223,18 @@ export type Content = {
     positioningHeading: string;
     positioningText: string[];
   };
+  // Phase 1.1: replaces CareerDirection in the actual information
+  // architecture (CareerDirection's "Senior Software Engineer / Cloud
+  // Engineer as primary identity" framing directly conflicted with the
+  // new Hero's Financial AI specialization). CareerDirection's own data
+  // above is left untouched for reference/rollback, just unrendered.
+  professionalRoadmap: {
+    label: string;
+    heading: string;
+    intro: string;
+    disclaimer: string;
+    phases: { years: string; title: string; description: string }[];
+  };
   roadmap: {
     label: string;
     heading: string;
@@ -228,19 +247,36 @@ export type Content = {
     heading: string;
     slogan: string;
     intro: string;
+    introDetail: string;
     searchPlaceholder: string;
     allCategoriesLabel: string;
-    prioritizedLabel: string;
-    statusLabels: {
-      planned: string;
-      draft: string;
-      published: string;
+    categoryLabels: {
+      "Finance Foundations": string;
+      "System Architecture": string;
+      "Artificial Intelligence": string;
+      "Governance & Consulting": string;
     };
+    prioritizedLabel: string;
+    featuredLabel: string;
+    featuredHeading: string;
+    featuredIntro: string;
+    // Learner-facing status only — deliberately collapses the internal
+    // "planned" / "draft" / "archived" editorial states into one neutral
+    // "coming soon" label. Visitors don't need to know a track's internal
+    // authoring status, only whether it has something to read yet.
+    availableLabel: string;
+    comingSoonLabel: string;
     lessonsPublishedLabel: string; // e.g. "{n} lessons published" — {n} replaced at render time
     noLessonsYet: string;
+    comingSoonBody: string;
     curriculumPreviewLabel: string;
+    learningObjectivesLabel: string;
     viewCourseLabel: string;
     backToAcademyLabel: string;
+    prevLessonLabel: string;
+    nextLessonLabel: string;
+    prerequisitesLabel: string;
+    relatedCompetenciesLabel: string;
     courseNotFoundTitle: string;
     courseNotFoundBody: string;
     lessonNotFoundTitle: string;
@@ -253,6 +289,10 @@ export type Content = {
     subtitle: string;
     watchLabel: string;
     viewChannelLabel: string;
+    videoUnavailableTitle: string;
+    videoUnavailableText: string;
+    insightsCardLabel: string;
+    readArticleLabel: string;
   };
   blog: {
     label: string;
@@ -271,6 +311,7 @@ export type Content = {
     email: string;
     linkedin: string;
     youtube: string;
+    facebook: string;
     form: {
       name: string;
       email: string;

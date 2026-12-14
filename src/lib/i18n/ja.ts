@@ -30,7 +30,7 @@ const ja: Content = {
     eyebrow: "金融 × テクノロジー × AI",
     headline: "Financial Intelligence を構築する",
     description:
-      "金融サービス、システムアーキテクチャ、人工知能の交差点を探求し、インテリジェントで安全かつスケーラブルなソリューションを構築する。",
+      "金融の専門知識、システムアーキテクチャ、そして責任あるAIを結びつけ、現実の金融課題を解決する。",
     techLine: "Java · Python · AWS · Cloud · AI · System Design · Technical Leadership",
     currentRoleLabel: "現在の役割",
     currentRoleValue: "ブリッジシステムエンジニア / テクニカルコーディネーター",
@@ -38,7 +38,7 @@ const ja: Content = {
     specializationValue: "Financial AI Solutions Architect",
     specializationNote: "現在構築中の専門領域であり、既に達成した職位ではありません。",
     primaryCta: "アカデミーを見る",
-    secondaryCta: "専門性を見る",
+    secondaryCta: "私の専門性を見る",
   },
   about: {
     label: "01",
@@ -114,6 +114,8 @@ const ja: Content = {
               "クラウドアーキテクチャ",
               "エンタープライズ統合",
               "設計品質管理",
+              "IDおよびアクセス管理(IAM)",
+              "監査ログ",
             ],
           },
           { status: "goal", items: ["イベント設計"] },
@@ -131,8 +133,8 @@ const ja: Content = {
       {
         code: "CORE 04",
         title: "Financial AIガバナンス",
+        note: "IAMや監査ログの経験はAIとは無関係な一般的なエンジニアリング業務から得たものです(詳細はシステム & ソリューションアーキテクチャを参照)。これらを特にAIガバナンスへ適用することはまだ達成した経験ではなく、目標です。",
         statusGroups: [
-          { status: "experience", items: ["IDおよびアクセス管理(IAM)", "監査ログ"] },
           {
             status: "goal",
             items: ["AIセキュリティ", "AIガードレール", "Human-in-the-loop", "モデルリスク管理", "エンタープライズAIガバナンス"],
@@ -159,6 +161,7 @@ const ja: Content = {
       "10年間(2027年〜2036年)かけて、検証済みの要素を一つずつ積み上げていく基盤。一部の柱はすでに稼働しており、その他は正直なロードマップとして示している。",
     availableLabel: "提供中",
     roadmapLabel: "ロードマップ",
+    roadmapSectionLabel: "その他、長期ロードマップ上の柱",
     pillars: [
       {
         title: "プロフェッショナルプロフィール",
@@ -580,6 +583,40 @@ const ja: Content = {
       "ブリッジシステムエンジニアリングを唯一の専門性として位置づけるのではなく、ソフトウェアエンジニアリングという基盤の上に築かれた付加的な能力として捉えています。",
     ],
   },
+  professionalRoadmap: {
+    label: "これからの展望",
+    heading: "キャリア開発ロードマップ",
+    intro:
+      "現在のエンジニアリング経験からFinancial AI Solutions Architectureへと至る、10年間の展望——一足飛びではなく、意図的に重なり合う段階を経て。",
+    disclaimer:
+      "以下の各フェーズは、現在取り組んでいる開発目標であり、すでに保有している、または達成済みの職位ではありません。",
+    phases: [
+      {
+        years: "2026–2027年",
+        title: "銀行システム設計 & 金融ドメイン専門知識",
+        description:
+          "金融サービス領域における既存のブリッジシステムエンジニアとしての経験を基盤に、銀行・金融システム設計の実務経験を深めていく。",
+      },
+      {
+        years: "2028–2029年",
+        title: "Financial AI ソリューションエンジニアリング",
+        description:
+          "応用的なAI実験(既存のGenerative AIプロジェクト)から、金融システムへAI機能を組み込むエンジニアリングへと移行する。",
+      },
+      {
+        years: "2030–2032年",
+        title: "Financial AI ソリューションアーキテクチャ",
+        description:
+          "Financial AIシステムをエンドツーエンドで設計する——上記Heroに記載した専門領域は、前もって名乗るものではなく、育てていくものである。",
+      },
+      {
+        years: "2033–2036年",
+        title: "Financial AI アーキテクチャ & 独立したプロフェッショナルエコシステム",
+        description:
+          "独立したFinancial AIアーキテクチャの実践者として活動する——本サイトはその長期的エコシステムの第一段階である。",
+      },
+    ],
+  },
   roadmap: {
     label: "ロードマップ",
     heading: "Financial AI リサーチ & プロジェクトロードマップ",
@@ -630,20 +667,34 @@ const ja: Content = {
     heading: "Dan Tran — Financial AI アカデミー",
     slogan: "金融を学び、AIを極め、未来を設計する。",
     intro:
-      "銀行業務の基礎、システム設計、Financial AIにわたる12の学習トラックから成る公開カリキュラム。これらは計画中の学習トラックであり、完成済みのコースではない——誠実なカリキュラムプレビューであり、完成品ではない。",
+      "銀行業務の基礎、システム設計、Financial AIにわたる公開カリキュラム——検証済みのレッスンを一つずつ、オープンに積み上げていく。",
+    introDetail:
+      "12の学習トラックを、金融基礎(Finance Foundations)、システムアーキテクチャ(System Architecture)、人工知能(Artificial Intelligence)、ガバナンス & コンサルティング(Governance & Consulting)の4分野にグループ化。多くはまだ完成したコースではなくカリキュラムのプレビューであり、各トラックでその状態を誠実に表示している。",
     searchPlaceholder: "コースを検索...",
     allCategoriesLabel: "すべてのトラック",
-    prioritizedLabel: "最初に着手",
-    statusLabels: {
-      planned: "計画中",
-      draft: "下書き",
-      published: "公開済み",
+    categoryLabels: {
+      "Finance Foundations": "金融基礎",
+      "System Architecture": "システムアーキテクチャ",
+      "Artificial Intelligence": "人工知能",
+      "Governance & Consulting": "ガバナンス & コンサルティング",
     },
+    prioritizedLabel: "最初に着手",
+    featuredLabel: "注目",
+    featuredHeading: "注目の学習トラック",
+    featuredIntro: "最初に構築を進めている3つのトラック——ここから始めてください。",
+    availableLabel: "公開中",
+    comingSoonLabel: "近日公開",
     lessonsPublishedLabel: "{n}件のレッスンを公開中",
-    noLessonsYet: "このトラックにはまだ公開されたレッスンがありません。",
+    noLessonsYet: "近日公開",
+    comingSoonBody: "このトラックにはまだ公開されたレッスンがありません。以下は予定している内容です。",
     curriculumPreviewLabel: "計画中のカリキュラム",
+    learningObjectivesLabel: "学べること",
     viewCourseLabel: "トラックを見る",
     backToAcademyLabel: "← アカデミーに戻る",
+    prevLessonLabel: "前のレッスン",
+    nextLessonLabel: "次のレッスン",
+    prerequisitesLabel: "参考になる前提知識",
+    relatedCompetenciesLabel: "関連するコアコンピテンシー",
     courseNotFoundTitle: "トラックが見つかりません",
     courseNotFoundBody: "この学習トラックはまだ存在しません。",
     lessonNotFoundTitle: "レッスンは利用できません",
@@ -652,10 +703,15 @@ const ja: Content = {
   },
   latestVideo: {
     label: "11",
-    heading: "最新動画",
-    subtitle: "YouTubeチャンネルの最新アップロード動画。",
+    heading: "最新動画 & インサイト",
+    subtitle: "YouTubeチャンネルの最新アップロード動画と、最新の記事。",
     watchLabel: "YouTubeで見る",
     viewChannelLabel: "すべての動画を見る",
+    videoUnavailableTitle: "現在、最新動画を表示できません",
+    videoUnavailableText:
+      "YouTubeのフィードに接続できませんでした — 最新の動画はチャンネルから直接ご覧ください。",
+    insightsCardLabel: "ブログから",
+    readArticleLabel: "記事を読む",
   },
   blog: {
     label: "01",
@@ -674,6 +730,7 @@ const ja: Content = {
     email: "doanhtran0801@gmail.com",
     linkedin: "LinkedIn",
     youtube: "YouTube",
+    facebook: "Facebook",
     form: {
       name: "お名前",
       email: "メールアドレス",

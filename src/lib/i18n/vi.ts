@@ -30,7 +30,7 @@ const vi: Content = {
     eyebrow: "TÀI CHÍNH × CÔNG NGHỆ × AI",
     headline: "Kiến Tạo Trí Tuệ Tài Chính",
     description:
-      "Khám phá giao điểm giữa dịch vụ tài chính, kiến trúc hệ thống và trí tuệ nhân tạo để xây dựng các giải pháp thông minh, an toàn và có khả năng mở rộng.",
+      "Kết nối kiến thức tài chính, kiến trúc hệ thống và AI có trách nhiệm để giải quyết các thách thức tài chính trong thực tế.",
     techLine: "Java · Python · AWS · Cloud · AI · System Design · Technical Leadership",
     currentRoleLabel: "Vai trò hiện tại",
     currentRoleValue: "Kỹ Sư Cầu Nối Hệ Thống / Điều Phối Viên Kỹ Thuật",
@@ -38,7 +38,7 @@ const vi: Content = {
     specializationValue: "Financial AI Solutions Architect",
     specializationNote: "Định hướng đang trong quá trình xây dựng — chưa phải là chức danh nghề nghiệp đã đạt được.",
     primaryCta: "Khám phá Học viện",
-    secondaryCta: "Khám phá Năng lực của tôi",
+    secondaryCta: "Xem Năng lực của tôi",
   },
   about: {
     label: "01",
@@ -121,6 +121,8 @@ const vi: Content = {
               "Kiến trúc Cloud",
               "Tích hợp Doanh nghiệp",
               "Quản lý Chất lượng Thiết kế",
+              "Quản lý Danh tính & Truy cập (IAM)",
+              "Ghi nhật ký Kiểm toán",
             ],
           },
           { status: "goal", items: ["Thiết kế Sự kiện (Event Design)"] },
@@ -141,11 +143,8 @@ const vi: Content = {
       {
         code: "CORE 04",
         title: "Quản Trị Financial AI",
+        note: "Kinh nghiệm IAM và ghi nhật ký kiểm toán đến từ công việc kỹ thuật tổng quát, không liên quan đến AI (xem Kiến Trúc Hệ Thống & Giải Pháp) — việc áp dụng chúng cụ thể cho quản trị AI vẫn là mục tiêu, chưa phải kinh nghiệm đã có.",
         statusGroups: [
-          {
-            status: "experience",
-            items: ["Quản lý Danh tính & Truy cập (IAM)", "Ghi nhật ký Kiểm toán"],
-          },
           {
             status: "goal",
             items: [
@@ -184,6 +183,7 @@ const vi: Content = {
       "Một nền tảng xây dựng trong mười năm (2027–2036), từng phần một, dựa trên những gì đã được xác thực. Một số trụ cột đã hoạt động ngay hôm nay; số khác là lộ trình được công bố minh bạch.",
     availableLabel: "Đã triển khai",
     roadmapLabel: "Lộ trình",
+    roadmapSectionLabel: "Các trụ cột khác trong lộ trình dài hạn",
     pillars: [
       {
         title: "Hồ Sơ Chuyên Môn",
@@ -630,6 +630,40 @@ const vi: Content = {
       "Thay vì xem Bridge System Engineering là chuyên môn duy nhất, tôi coi đây là năng lực bổ sung được xây dựng trên nền tảng kỹ thuật phần mềm của mình.",
     ],
   },
+  professionalRoadmap: {
+    label: "Hướng Tới Tương Lai",
+    heading: "Lộ Trình Phát Triển Chuyên Môn",
+    intro:
+      "Tầm nhìn mười năm về cách tôi phát triển từ nền tảng kỹ thuật hiện tại hướng tới Financial AI Solutions Architecture — theo từng giai đoạn có chủ đích và gối đầu nhau, không phải một bước nhảy vọt.",
+    disclaimer:
+      "Mỗi giai đoạn dưới đây là một mục tiêu phát triển tôi đang hướng tới, không phải chức danh nghề nghiệp tôi hiện đang nắm giữ hay đã đạt được.",
+    phases: [
+      {
+        years: "2026–2027",
+        title: "Thiết Kế Hệ Thống Ngân Hàng & Chuyên Môn Lĩnh Vực Tài Chính",
+        description:
+          "Đào sâu kinh nghiệm thực tế về thiết kế hệ thống ngân hàng và tài chính, dựa trên nền tảng Bridge System Engineer hiện có trong lĩnh vực dịch vụ tài chính.",
+      },
+      {
+        years: "2028–2029",
+        title: "Kỹ Thuật Giải Pháp Financial AI",
+        description:
+          "Chuyển từ việc thử nghiệm AI ứng dụng (các dự án Generative AI hiện có) sang xây dựng các tính năng AI vào trong hệ thống tài chính.",
+      },
+      {
+        years: "2030–2032",
+        title: "Kiến Trúc Giải Pháp Financial AI",
+        description:
+          "Kiến tạo toàn diện các hệ thống Financial AI — định hướng chuyên môn được nêu trong phần Hero ở trên, được xây dựng dần chứ không phải nhận ngay từ đầu.",
+      },
+      {
+        years: "2033–2036",
+        title: "Kiến Trúc Financial AI & Hệ Sinh Thái Chuyên Môn Độc Lập",
+        description:
+          "Vận hành với vai trò một thực thể kiến trúc Financial AI độc lập — hệ sinh thái dài hạn mà trang web này là giai đoạn đầu tiên.",
+      },
+    ],
+  },
   roadmap: {
     label: "Lộ Trình",
     heading: "Nghiên Cứu Financial AI & Lộ Trình Dự Án",
@@ -682,20 +716,34 @@ const vi: Content = {
     heading: "Dan Tran — Học Viện Financial AI",
     slogan: "Học Tài Chính. Làm Chủ AI. Kiến Tạo Tương Lai.",
     intro:
-      "Một chương trình học công khai gồm 12 lộ trình học tập đã lên kế hoạch, trải dài từ nền tảng ngân hàng, thiết kế hệ thống đến Financial AI. Đây là các lộ trình đã lên kế hoạch, không phải các khóa học đã hoàn thành — một bản xem trước chương trình học trung thực, chưa phải sản phẩm hoàn chỉnh.",
+      "Một chương trình học công khai trải dài từ nền tảng ngân hàng, thiết kế hệ thống đến Financial AI — được xây dựng công khai, từng bài học đã được kiểm chứng một.",
+    introDetail:
+      "12 lộ trình học, được nhóm bên dưới thành Nền tảng Tài chính, Kiến trúc Hệ thống, Trí tuệ Nhân tạo, và Quản trị & Tư vấn. Phần lớn vẫn là bản xem trước chương trình học hơn là khóa học hoàn chỉnh — điều này được thể hiện trung thực trên từng lộ trình, không bao giờ được trình bày hoàn thiện hơn thực tế.",
     searchPlaceholder: "Tìm kiếm khóa học...",
     allCategoriesLabel: "Tất cả lộ trình",
-    prioritizedLabel: "Ưu tiên triển khai trước",
-    statusLabels: {
-      planned: "Đã Lên Kế Hoạch",
-      draft: "Đang Soạn Thảo",
-      published: "Đã Phát Hành",
+    categoryLabels: {
+      "Finance Foundations": "Nền tảng Tài chính",
+      "System Architecture": "Kiến trúc Hệ thống",
+      "Artificial Intelligence": "Trí tuệ Nhân tạo",
+      "Governance & Consulting": "Quản trị & Tư vấn",
     },
+    prioritizedLabel: "Ưu tiên triển khai trước",
+    featuredLabel: "Nổi bật",
+    featuredHeading: "Lộ Trình Học Nổi Bật",
+    featuredIntro: "Ba lộ trình đang được xây dựng trước tiên — hãy bắt đầu từ đây.",
+    availableLabel: "Đã có nội dung",
+    comingSoonLabel: "Sắp ra mắt",
     lessonsPublishedLabel: "{n} bài học đã phát hành",
-    noLessonsYet: "Lộ trình này chưa có bài học nào được phát hành.",
+    noLessonsYet: "Sắp ra mắt",
+    comingSoonBody: "Lộ trình này chưa có bài học nào được phát hành. Dưới đây là nội dung dự kiến:",
     curriculumPreviewLabel: "Chương trình học dự kiến",
+    learningObjectivesLabel: "Bạn sẽ học được gì",
     viewCourseLabel: "Xem lộ trình",
     backToAcademyLabel: "← Quay lại Học viện",
+    prevLessonLabel: "Bài trước",
+    nextLessonLabel: "Bài tiếp theo",
+    prerequisitesLabel: "Kiến thức nền hữu ích",
+    relatedCompetenciesLabel: "Năng lực liên quan",
     courseNotFoundTitle: "Không tìm thấy lộ trình",
     courseNotFoundBody: "Lộ trình học này chưa tồn tại.",
     lessonNotFoundTitle: "Bài học chưa khả dụng",
@@ -705,10 +753,15 @@ const vi: Content = {
   },
   latestVideo: {
     label: "11",
-    heading: "Video Mới Nhất",
-    subtitle: "Video mới nhất được đăng trên kênh YouTube của tôi.",
+    heading: "Video & Bài viết Mới Nhất",
+    subtitle: "Video mới nhất trên kênh YouTube của tôi, cùng bài viết mới nhất.",
     watchLabel: "Xem trên YouTube",
     viewChannelLabel: "Xem tất cả video",
+    videoUnavailableTitle: "Video mới nhất hiện chưa thể hiển thị",
+    videoUnavailableText:
+      "Không thể kết nối tới nguồn YouTube lúc này — hãy truy cập trực tiếp kênh để xem video mới nhất.",
+    insightsCardLabel: "Từ blog",
+    readArticleLabel: "Đọc bài viết",
   },
   blog: {
     label: "01",
@@ -727,6 +780,7 @@ const vi: Content = {
     email: "doanhtran0801@gmail.com",
     linkedin: "LinkedIn",
     youtube: "YouTube",
+    facebook: "Facebook",
     form: {
       name: "Họ tên",
       email: "Email",

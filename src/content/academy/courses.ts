@@ -51,7 +51,7 @@ export const COURSES: CourseMeta[] = [
   {
     slug: "requirements-engineering",
     order: 4,
-    category: "System & Solution Architecture",
+    category: "System Architecture",
     title: "Requirements Engineering",
     description:
       "Turning business needs into clear, testable technical requirements — grounded in real bridge-engineering practice.",
@@ -65,11 +65,12 @@ export const COURSES: CourseMeta[] = [
   {
     slug: "system-design",
     order: 5,
-    category: "System & Solution Architecture",
+    category: "System Architecture",
     title: "System Design",
     description:
       "Designing reliable, maintainable systems — from screen and API design to database and integration architecture.",
     prioritized: true,
+    prerequisites: ["requirements-engineering"],
     plannedTopics: [
       "Screen and API design fundamentals",
       "Database architecture patterns",
@@ -80,7 +81,7 @@ export const COURSES: CourseMeta[] = [
   {
     slug: "cloud-architecture",
     order: 6,
-    category: "System & Solution Architecture",
+    category: "System Architecture",
     title: "Cloud Architecture",
     description: "Designing and operating cloud-based systems, grounded in real AWS and GCP experience.",
     plannedTopics: [
@@ -92,7 +93,7 @@ export const COURSES: CourseMeta[] = [
   {
     slug: "financial-ai-fundamentals",
     order: 7,
-    category: "Financial AI",
+    category: "Artificial Intelligence",
     title: "Financial AI Fundamentals",
     description: "An introduction to how AI techniques apply specifically to financial services problems.",
     prioritized: true,
@@ -105,10 +106,11 @@ export const COURSES: CourseMeta[] = [
   {
     slug: "ai-solution-architecture",
     order: 8,
-    category: "Financial AI",
+    category: "Artificial Intelligence",
     title: "AI Solution Architecture",
     description: "Architecting AI-powered solutions — where this specialization is still actively developing, not an already-mastered skill.",
     prioritized: true,
+    prerequisites: ["financial-ai-fundamentals", "system-design"],
     plannedTopics: [
       "Architecture patterns for AI-powered systems",
       "RAG system design basics",
@@ -118,7 +120,7 @@ export const COURSES: CourseMeta[] = [
   {
     slug: "ai-agent-architecture",
     order: 9,
-    category: "Financial AI",
+    category: "Artificial Intelligence",
     title: "AI Agent Architecture",
     description: "Designing agentic workflows — an active-learning area, not yet backed by shipped production systems.",
     plannedTopics: [
@@ -130,7 +132,7 @@ export const COURSES: CourseMeta[] = [
   {
     slug: "financial-ai-governance",
     order: 10,
-    category: "Financial AI",
+    category: "Governance & Consulting",
     title: "Financial AI Governance",
     description: "Guardrails, audit logging, and model risk management for AI systems operating in a financial context.",
     plannedTopics: [
@@ -142,7 +144,7 @@ export const COURSES: CourseMeta[] = [
   {
     slug: "enterprise-ai-platform",
     order: 11,
-    category: "Financial AI",
+    category: "Governance & Consulting",
     title: "Enterprise AI Platform",
     description: "What it takes to run AI capabilities as a platform inside a larger enterprise.",
     plannedTopics: [
@@ -154,7 +156,7 @@ export const COURSES: CourseMeta[] = [
   {
     slug: "financial-ai-consulting",
     order: 12,
-    category: "Financial AI",
+    category: "Governance & Consulting",
     title: "Financial AI Consulting",
     description: "How to advise organizations adopting Financial AI — connecting business problems to AI-enabled solutions.",
     plannedTopics: [

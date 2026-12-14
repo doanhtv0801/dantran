@@ -29,7 +29,7 @@ const zh: Content = {
     professionalHeadline: "银行系统工程师 | Financial AI 与 FinTech 架构",
     eyebrow: "金融 × 科技 × 人工智能",
     headline: "构建金融智能",
-    description: "探索金融服务、系统架构与人工智能的交汇点,构建智能、安全且可扩展的解决方案。",
+    description: "融合金融知识、系统架构与负责任的人工智能,解决真实世界中的金融挑战。",
     techLine: "Java · Python · AWS · Cloud · AI · System Design · Technical Leadership",
     currentRoleLabel: "当前角色",
     currentRoleValue: "桥梁系统工程师 / 技术协调员",
@@ -37,7 +37,7 @@ const zh: Content = {
     specializationValue: "Financial AI Solutions Architect",
     specializationNote: "该专业方向仍在建立中——尚非已取得的职业头衔。",
     primaryCta: "探索学院",
-    secondaryCta: "了解我的专长",
+    secondaryCta: "查看我的专长",
   },
   about: {
     label: "01",
@@ -103,7 +103,17 @@ const zh: Content = {
         statusGroups: [
           {
             status: "experience",
-            items: ["需求工程", "界面设计", "API架构", "数据库架构", "云架构", "企业集成", "设计质量管理"],
+            items: [
+              "需求工程",
+              "界面设计",
+              "API架构",
+              "数据库架构",
+              "云架构",
+              "企业集成",
+              "设计质量管理",
+              "身份与访问管理(IAM)",
+              "审计日志",
+            ],
           },
           { status: "goal", items: ["事件设计(Event Design)"] },
         ],
@@ -120,8 +130,8 @@ const zh: Content = {
       {
         code: "CORE 04",
         title: "Financial AI 治理",
+        note: "IAM与审计日志方面的经验来自与AI无关的通用工程工作(详见系统与解决方案架构)——将其具体应用于AI治理仍是未来目标,尚非已具备的经验。",
         statusGroups: [
-          { status: "experience", items: ["身份与访问管理(IAM)", "审计日志"] },
           {
             status: "goal",
             items: ["AI安全", "AI护栏(Guardrails)", "人在回路(Human-in-the-loop)", "模型风险管理", "企业级AI治理"],
@@ -148,6 +158,7 @@ const zh: Content = {
       "一个为期十年(2027–2036)的基础建设,逐步积累、每一步都经过验证。部分支柱已经上线,其余则是如实呈现的路线图。",
     availableLabel: "已上线",
     roadmapLabel: "路线图",
+    roadmapSectionLabel: "长期路线图中的其他支柱",
     pillars: [
       {
         title: "专业履历",
@@ -562,6 +573,35 @@ const zh: Content = {
       "我并不将桥梁系统工程定位为唯一的专长,而是将其视为建立在软件工程背景之上的附加能力。",
     ],
   },
+  professionalRoadmap: {
+    label: "展望未来",
+    heading: "职业发展路线图",
+    intro:
+      "一个为期十年的展望,描绘我如何从当前的工程背景逐步成长为Financial AI Solutions Architecture——分阶段、有重叠地推进,而非一步到位。",
+    disclaimer: "以下每个阶段都是我正在努力实现的发展目标,而非我目前已拥有或已达成的职业头衔。",
+    phases: [
+      {
+        years: "2026–2027",
+        title: "银行系统设计与金融领域专长",
+        description: "在现有金融服务领域桥梁系统工程师经验的基础上,深化银行与金融系统设计的实践经验。",
+      },
+      {
+        years: "2028–2029",
+        title: "Financial AI 解决方案工程",
+        description: "从应用型AI实验(现有的生成式AI项目)迈向将AI能力工程化地融入金融系统。",
+      },
+      {
+        years: "2030–2032",
+        title: "Financial AI 解决方案架构",
+        description: "端到端架构设计Financial AI系统——即上方Hero中所提及的专业方向,是逐步培养而来,而非预先宣称。",
+      },
+      {
+        years: "2033–2036",
+        title: "Financial AI 架构与独立专业生态系统",
+        description: "以独立Financial AI架构实践者的身份运营——本网站正是这一长期生态系统的第一阶段。",
+      },
+    ],
+  },
   roadmap: {
     label: "路线图",
     heading: "Financial AI 研究与项目路线图",
@@ -612,20 +652,34 @@ const zh: Content = {
     heading: "Dan Tran — Financial AI 学院",
     slogan: "学习金融,精通AI,架构未来。",
     intro:
-      "一套包含12个规划学习路径的公开课程体系,涵盖银行基础、系统设计与Financial AI。这些是规划中的学习路径,而非已完成的课程——是一份诚实的课程预览,而非成品。",
+      "一套公开课程体系,涵盖银行基础、系统设计与Financial AI——公开构建,逐节课验证。",
+    introDetail:
+      "12条学习路径,分为以下四类:金融基础、系统架构、人工智能、治理与咨询。大多数路径目前仍是课程大纲预览,而非完整课程——每条路径都如实标注当前状态,绝不夸大完成度。",
     searchPlaceholder: "搜索课程...",
     allCategoriesLabel: "全部路径",
-    prioritizedLabel: "优先开展",
-    statusLabels: {
-      planned: "规划中",
-      draft: "草稿中",
-      published: "已发布",
+    categoryLabels: {
+      "Finance Foundations": "金融基础",
+      "System Architecture": "系统架构",
+      "Artificial Intelligence": "人工智能",
+      "Governance & Consulting": "治理与咨询",
     },
+    prioritizedLabel: "优先开展",
+    featuredLabel: "精选",
+    featuredHeading: "精选学习路径",
+    featuredIntro: "率先构建的三条路径——从这里开始。",
+    availableLabel: "已上线",
+    comingSoonLabel: "即将推出",
     lessonsPublishedLabel: "已发布 {n} 节课",
-    noLessonsYet: "该路径下暂无已发布的课程。",
+    noLessonsYet: "即将推出",
+    comingSoonBody: "该路径下暂无已发布的课程。以下是规划中的内容:",
     curriculumPreviewLabel: "规划中的课程大纲",
+    learningObjectivesLabel: "你将学到什么",
     viewCourseLabel: "查看路径",
     backToAcademyLabel: "← 返回学院",
+    prevLessonLabel: "上一课",
+    nextLessonLabel: "下一课",
+    prerequisitesLabel: "有帮助的背景知识",
+    relatedCompetenciesLabel: "相关核心能力",
     courseNotFoundTitle: "未找到该路径",
     courseNotFoundBody: "该学习路径尚不存在。",
     lessonNotFoundTitle: "课程暂不可用",
@@ -634,10 +688,14 @@ const zh: Content = {
   },
   latestVideo: {
     label: "11",
-    heading: "最新视频",
-    subtitle: "我YouTube频道上最新发布的视频。",
+    heading: "最新视频与洞见",
+    subtitle: "我YouTube频道上最新发布的视频,以及最新文章。",
     watchLabel: "在YouTube上观看",
     viewChannelLabel: "查看所有视频",
+    videoUnavailableTitle: "最新视频暂时无法显示",
+    videoUnavailableText: "目前无法连接到YouTube数据源——请直接前往频道查看最新视频。",
+    insightsCardLabel: "来自博客",
+    readArticleLabel: "阅读文章",
   },
   blog: {
     label: "01",
@@ -656,6 +714,7 @@ const zh: Content = {
     email: "doanhtran0801@gmail.com",
     linkedin: "LinkedIn",
     youtube: "YouTube",
+    facebook: "Facebook",
     form: {
       name: "姓名",
       email: "邮箱",

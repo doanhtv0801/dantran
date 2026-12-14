@@ -2,10 +2,56 @@ import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 import { marked } from "marked";
+import sanitizeHtml from "sanitize-html";
 import { COURSES, getCourseBySlug } from "@/content/academy/courses";
 import type { ContentStatus, CourseWithStats, Lesson, LessonFrontmatter } from "@/types/academy";
 
 const LESSONS_DIR = path.join(process.cwd(), "src/content/academy/lessons");
+
+// Phase 1.1 security hardening: lesson bodies are rendered via
+// dangerouslySetInnerHTML (see LessonDetailClient.tsx), so the HTML
+// `marked` produces from a lesson's Markdown MUST be sanitized before it
+// ever reaches that component — draft status keeps unpublished content
+// off public routes, but it is not a security boundary (lesson files are
+// still plain repository content, and this repository may be public), so
+// the rendering pipeline itself has to be safe regardless of status.
+// This is a strict allowlist, not a denylist: anything not explicitly
+// permitted (scripts, inline event handlers, style attributes, iframes,
+// forms, javascript:/data: URIs) is stripped rather than merely escaped.
+// Keep this allowlist in sync with scripts/test-markdown-security.mjs,
+// which exercises it directly against known-malicious fixtures.
+export const LESSON_HTML_SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
+  allowedTags: [
+    "p", "br", "hr",
+    "h1", "h2", "h3", "h4",
+    "ul", "ol", "li",
+    "strong", "b", "em", "i", "code", "pre",
+    "a", "blockquote",
+    "table", "thead", "tbody", "tr", "th", "td",
+    "img",
+  ],
+  allowedAttributes: {
+    a: ["href", "title"],
+    img: ["src", "alt", "title"],
+  },
+  allowedSchemes: ["http", "https", "mailto"],
+  allowedSchemesByTag: {
+    // Images must be hosted (http/https) — no data: URIs, which could
+    // otherwise be used to smuggle an SVG with embedded script content.
+    img: ["http", "https"],
+  },
+  allowProtocolRelative: false,
+  // Belt-and-braces: even if a disallowed tag somehow made it through
+  // (e.g. a future allowedTags edit), never allow its content to render
+  // as live markup — only script/style (already stripped entirely by
+  // sanitize-html's default nonTextTags) need this, everything else
+  // uses the default "discard" behavior.
+  disallowedTagsMode: "discard",
+};
+
+function sanitizeLessonHtml(html: string): string {
+  return sanitizeHtml(html, LESSON_HTML_SANITIZE_OPTIONS);
+}
 
 const VALID_STATUSES: ContentStatus[] = ["planned", "draft", "published", "archived"];
 const VALID_DIFFICULTIES = ["beginner", "intermediate", "advanced"];
@@ -96,7 +142,7 @@ export function loadAllLessons(): { lessons: Lesson[]; issues: ContentValidation
     numberSet.add(fm.lessonNumber as number);
     seenNumbersPerCourse.set(fm.courseSlug as string, numberSet);
 
-    const html = marked.parse(content, { async: false }) as string;
+    const html = sanitizeLessonHtml(marked.parse(content, { async: false }) as string);
 
     lessons.push({
       id: fm.id as string,

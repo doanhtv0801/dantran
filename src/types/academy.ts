@@ -23,11 +23,16 @@ export type CourseMeta = {
   slug: string;
   /** Sort position within its category. */
   order: number;
-  category: "Finance Foundations" | "System & Solution Architecture" | "Financial AI";
+  category: "Finance Foundations" | "System Architecture" | "Artificial Intelligence" | "Governance & Consulting";
   title: string;
   description: string;
   /** One of the three tracks explicitly prioritized to start first. */
   prioritized?: boolean;
+  /** Other course slugs that provide useful background for this track.
+   * Optional and honest — only set where there's a genuine, obvious
+   * sequential relationship between tracks, never fabricated to make the
+   * curriculum look more structured than it is. */
+  prerequisites?: string[];
   /** Short bullet list shown as the "planned curriculum" preview when the
    * course has no published lessons yet. Honest placeholders, not
    * fabricated lesson titles presented as already written. */

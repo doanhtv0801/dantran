@@ -46,7 +46,19 @@ function YouTubeEmbed({ videoId, title }: { videoId: string; title: string }) {
   );
 }
 
-export default function LessonDetailClient({ lesson, course }: { lesson: Lesson; course: CourseMeta }) {
+type AdjacentLesson = { slug: string; title: string };
+
+export default function LessonDetailClient({
+  lesson,
+  course,
+  prevLesson,
+  nextLesson,
+}: {
+  lesson: Lesson;
+  course: CourseMeta;
+  prevLesson?: AdjacentLesson;
+  nextLesson?: AdjacentLesson;
+}) {
   const { t, locale } = useLanguage();
   const { academy } = t;
   const showFallbackNotice = !lesson.translationsAvailable.includes(locale);
@@ -80,7 +92,7 @@ export default function LessonDetailClient({ lesson, course }: { lesson: Lesson;
       {lesson.learningObjectives.length > 0 && (
         <div className="mb-10 rounded-2xl border border-border bg-surface p-6">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted mb-3">
-            Learning objectives
+            {academy.learningObjectivesLabel}
           </p>
           <ul className="space-y-1.5">
             {lesson.learningObjectives.map((obj) => (
@@ -107,7 +119,7 @@ export default function LessonDetailClient({ lesson, course }: { lesson: Lesson;
       {(lesson.relatedCompetencies?.length ?? 0) > 0 && (
         <div className="mt-10 border-t border-border pt-6">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted mb-4">
-            Related competencies
+            {academy.relatedCompetenciesLabel}
           </p>
           <div className="flex flex-wrap gap-2">
             {lesson.relatedCompetencies!.map((c) => (
@@ -117,9 +129,48 @@ export default function LessonDetailClient({ lesson, course }: { lesson: Lesson;
         </div>
       )}
 
+      {(prevLesson || nextLesson) && (
+        <nav
+          aria-label="Lesson navigation"
+          className="mt-10 flex flex-col gap-3 border-t border-border pt-6 sm:flex-row sm:items-stretch sm:justify-between sm:gap-4"
+        >
+          {prevLesson ? (
+            <Link
+              href={`/academy/${course.slug}/${prevLesson.slug}`}
+              className="group flex flex-1 flex-col gap-1 rounded-2xl border border-border bg-surface p-4 text-left transition-colors hover:border-brand sm:max-w-[48%]"
+            >
+              <span className="text-xs font-semibold uppercase tracking-[0.2em] text-muted">
+                {academy.prevLessonLabel}
+              </span>
+              <span className="text-sm font-semibold text-foreground group-hover:text-brand">
+                ← {prevLesson.title}
+              </span>
+            </Link>
+          ) : (
+            <span className="flex-1 sm:max-w-[48%]" aria-hidden />
+          )}
+
+          {nextLesson ? (
+            <Link
+              href={`/academy/${course.slug}/${nextLesson.slug}`}
+              className="group flex flex-1 flex-col gap-1 rounded-2xl border border-border bg-surface p-4 text-right transition-colors hover:border-brand sm:max-w-[48%] sm:items-end"
+            >
+              <span className="text-xs font-semibold uppercase tracking-[0.2em] text-muted">
+                {academy.nextLessonLabel}
+              </span>
+              <span className="text-sm font-semibold text-foreground group-hover:text-brand">
+                {nextLesson.title} →
+              </span>
+            </Link>
+          ) : (
+            <span className="flex-1 sm:max-w-[48%]" aria-hidden />
+          )}
+        </nav>
+      )}
+
       <Link
         href={`/academy/${course.slug}`}
-        className="mt-10 inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:gap-2.5 transition-all"
+        className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:gap-2.5 transition-all"
       >
         {academy.backToAcademyLabel}
       </Link>

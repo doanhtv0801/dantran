@@ -4,6 +4,7 @@ import AboutPageContent from "@/components/AboutPageContent";
 import Strengths from "@/components/Strengths";
 import Education from "@/components/Education";
 import Languages from "@/components/Languages";
+import ProfessionalRoadmap from "@/components/ProfessionalRoadmap";
 
 const t = translations[defaultLocale];
 
@@ -20,6 +21,7 @@ export default function AboutPage() {
       <Strengths />
       <Education />
       <Languages />
+      <ProfessionalRoadmap />
     </>
   );
 }

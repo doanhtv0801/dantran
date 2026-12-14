@@ -108,6 +108,19 @@ export default function Contact() {
                   </a>
                 </dd>
               </div>
+              <div className="flex gap-3">
+                <dt className="text-muted w-28 shrink-0">{contact.facebook}</dt>
+                <dd>
+                  <a
+                    href={SOCIAL_LINKS.facebook}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-brand hover:text-foreground underline underline-offset-4"
+                  >
+                    facebook.com
+                  </a>
+                </dd>
+              </div>
             </dl>
 
             <p className="mt-8 text-xs text-muted">

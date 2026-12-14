@@ -25,9 +25,12 @@ export default function Hero() {
             <p className="text-sm sm:text-base font-bold uppercase tracking-[0.25em] text-teal-vivid mb-6">
               {t.hero.eyebrow}
             </p>
-            <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold leading-[1.08] mb-5">
-              {t.hero.headline}
+            <h1 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold leading-[1.1] mb-3">
+              {t.hero.name}
             </h1>
+            <p className="font-display text-xl sm:text-2xl md:text-3xl font-semibold leading-[1.15] text-white/95 mb-5">
+              {t.hero.headline}
+            </p>
             <p className="text-base sm:text-lg font-medium text-white/80 mb-5">
               {t.hero.professionalHeadline}
             </p>
@@ -86,10 +89,10 @@ export default function Hero() {
                 aria-hidden
               />
               <div className="absolute inset-2 rounded-full bg-navy" aria-hidden />
-              <div className="absolute inset-4 rounded-full bg-navy-soft border border-white/10 overflow-hidden relative">
+              <div className="absolute inset-4 rounded-full bg-navy-soft border border-white/10 overflow-hidden">
                 <Image
                   src="/portrait.png"
-                  alt={t.hero.name}
+                  alt="Dan Tran"
                   fill
                   sizes="(min-width: 640px) 224px, 160px"
                   className="object-cover"

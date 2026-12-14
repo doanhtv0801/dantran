@@ -144,36 +144,56 @@ export function CompetenciesTeaser() {
 export function EcosystemOverview() {
   const { t } = useLanguage();
   const { ecosystem } = t;
+  const available = ecosystem.pillars.filter((p) => p.status === "available");
+  const roadmap = ecosystem.pillars.filter((p) => p.status !== "available");
+
   return (
     <Section tone="surface">
       <Eyebrow label={ecosystem.label} text={ecosystem.heading} />
       <SectionHeading className="mb-4">{ecosystem.heading}</SectionHeading>
-      <p className="max-w-2xl text-base text-foreground/70 mb-12">{ecosystem.intro}</p>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {ecosystem.pillars.map((pillar) => {
-          const label = pillar.status === "available" ? ecosystem.availableLabel : ecosystem.roadmapLabel;
-          const body = (
-            <>
-              <StatusLabel status={pillar.status}>{label}</StatusLabel>
-              <h3 className="font-display text-lg font-semibold mt-4">{pillar.title}</h3>
-              <p className="text-sm text-foreground/70 leading-relaxed mt-2">{pillar.description}</p>
-            </>
-          );
-          return pillar.href ? (
-            <Link
-              key={pillar.title}
-              href={pillar.href}
-              className="rounded-2xl border border-border bg-white p-6 hover:border-brand transition-colors"
-            >
-              {body}
-            </Link>
-          ) : (
-            <div key={pillar.title} className="rounded-2xl border border-dashed border-border bg-white/60 p-6">
-              {body}
-            </div>
-          );
-        })}
+      <p className="max-w-2xl text-base text-foreground/70 mb-10">{ecosystem.intro}</p>
+
+      {/* Available pillars get full cards — they're real, functional
+          pages worth a proper description. */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8">
+        {available.map((pillar) => (
+          <Link
+            key={pillar.title}
+            href={pillar.href!}
+            className="rounded-2xl border border-border bg-white p-6 hover:border-brand transition-colors"
+          >
+            <StatusLabel status={pillar.status}>{ecosystem.availableLabel}</StatusLabel>
+            <h3 className="font-display text-lg font-semibold mt-4">{pillar.title}</h3>
+            <p className="text-sm text-foreground/70 leading-relaxed mt-2">{pillar.description}</p>
+          </Link>
+        ))}
       </div>
+
+      {/* Everything still on the roadmap is collapsed into one compact
+          strip of labeled chips (title only) instead of a full
+          description card each — this is what previously made the
+          homepage, especially on mobile, scroll through 7 near-identical
+          stacked cards for pages that don't exist yet. Nothing is
+          hidden: every pillar name is still shown, just without the
+          repeated "Roadmap" badge and paragraph nine times over. */}
+      {roadmap.length > 0 && (
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted mb-3">
+            {ecosystem.roadmapSectionLabel}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {roadmap.map((pillar) => (
+              <span
+                key={pillar.title}
+                title={pillar.description}
+                className="inline-flex items-center rounded-full border border-dashed border-border bg-white/60 px-3.5 py-1.5 text-sm text-foreground/70"
+              >
+                {pillar.title}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
     </Section>
   );
 }
@@ -194,27 +214,30 @@ export function AcademyTeaser({ courses }: { courses: CourseWithStats[] }) {
       <p className="max-w-2xl text-base text-foreground/70 mb-4">{academy.slogan}</p>
       <p className="max-w-2xl text-sm text-muted mb-10">{academy.intro}</p>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-        {prioritized.map((course) => (
-          <CourseCard
-            key={course.slug}
-            course={{
-              slug: course.slug,
-              title: course.title,
-              description: course.description,
-              status: course.status as Status,
-              prioritized: course.prioritized,
-              publishedLessonCount: course.publishedLessonCount,
-              plannedLessonCount: course.plannedTopics.length,
-            }}
-            statusLabel={academy.statusLabels[course.status === "archived" ? "planned" : course.status]}
-            lessonsLabel={
-              course.publishedLessonCount > 0
-                ? academy.lessonsPublishedLabel.replace("{n}", String(course.publishedLessonCount))
-                : academy.noLessonsYet
-            }
-            prioritizedLabel={academy.prioritizedLabel}
-          />
-        ))}
+        {prioritized.map((course) => {
+          const status: Status = course.status === "published" ? "published" : "planned";
+          return (
+            <CourseCard
+              key={course.slug}
+              course={{
+                slug: course.slug,
+                title: course.title,
+                description: course.description,
+                status,
+                prioritized: course.prioritized,
+                publishedLessonCount: course.publishedLessonCount,
+                plannedLessonCount: course.plannedTopics.length,
+              }}
+              statusLabel={status === "published" ? academy.availableLabel : academy.comingSoonLabel}
+              lessonsLabel={
+                course.publishedLessonCount > 0
+                  ? academy.lessonsPublishedLabel.replace("{n}", String(course.publishedLessonCount))
+                  : academy.noLessonsYet
+              }
+              prioritizedLabel={academy.prioritizedLabel}
+            />
+          );
+        })}
       </div>
       <Link
         href="/academy"
@@ -268,8 +291,16 @@ export function RoadmapTeaser() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {roadmap.items.map((item) => (
           <Card key={item.title}>
-            <StatusLabel status={item.status}>{roadmap.statusLabels[item.status]}</StatusLabel>
-            <h3 className="font-display text-base font-semibold mt-3">{item.title}</h3>
+            {/* The intro line above already states every item defaults to
+                "Planned" — repeating that badge on all 6 identical cards
+                is noise, so it's only shown when a status actually
+                deviates from the default. */}
+            {item.status !== "planned" && (
+              <StatusLabel status={item.status}>{roadmap.statusLabels[item.status]}</StatusLabel>
+            )}
+            <h3 className={`font-display text-base font-semibold ${item.status !== "planned" ? "mt-3" : ""}`}>
+              {item.title}
+            </h3>
             <p className="text-sm text-foreground/70 leading-relaxed mt-2">{item.description}</p>
           </Card>
         ))}

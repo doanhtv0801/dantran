@@ -11,23 +11,31 @@
     "validate:content": "node scripts/validate-content.mjs",
     "test:smoke": "node scripts/smoke-test.mjs",
     "pretest:smoke": "next build",
-    "verify": "npm run lint && npm run typecheck && npm run validate:content && npm run build"
+    "test:security": "node scripts/test-markdown-security.mjs",
+    "test:youtube": "node scripts/test-youtube-integration.mjs",
+    "test:e2e": "node scripts/playwright-regression.mjs",
+    "verify": "npm run lint && npm run typecheck && npm run validate:content && npm run test:security && npm run test:youtube && npm run build"
   },
   "dependencies": {
     "gray-matter": "^4.0.3",
     "marked": "^16.4.0",
     "next": "16.3.1",
     "react": "19.2.8",
-    "react-dom": "19.2.8"
+    "react-dom": "19.2.8",
+    "sanitize-html": "^2.18.2"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/sanitize-html": "^2.16.0",
     "eslint": "^9",
     "eslint-config-next": "16.3.1",
     "tailwindcss": "^4",
     "typescript": "^5"
+  },
+  "overrides": {
+    "sharp": "0.35.6"
   }
 }

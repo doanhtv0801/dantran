@@ -252,10 +252,22 @@ function YoutubeIcon() {
   );
 }
 
+function LinkedinIcon() {
+  return (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <rect x="3" y="3" width="18" height="18" rx="3" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M7.5 10v6.5M7.5 7.6v.1M11 16.5V10M11 12.5c0-1.4 1-2.5 2.3-2.5 1.3 0 2.2 1 2.2 2.5v4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 /**
  * SocialLinks: shared across Header, Footer and Contact. Centralized here
  * (previously duplicated inline in Header.tsx) per the Phase 1 design
- * system refactor.
+ * system refactor. Phase 1.1: added the missing LinkedIn icon — Phase 1
+ * only wired up Facebook and YouTube here, so LinkedIn (Dan's primary
+ * professional network) was only reachable as a plain-text link on the
+ * Contact page, not from the Header/Footer icon row.
  */
 export function SocialLinks({ className = "", dark = false }: { className?: string; dark?: boolean }) {
   const linkClass = dark
@@ -264,13 +276,13 @@ export function SocialLinks({ className = "", dark = false }: { className?: stri
   return (
     <div className={`flex items-center gap-3 ${className}`}>
       <a
-        href={SOCIAL_LINKS.facebook}
+        href={SOCIAL_LINKS.linkedin}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Facebook"
+        aria-label="LinkedIn"
         className={linkClass}
       >
-        <FacebookIcon />
+        <LinkedinIcon />
       </a>
       <a
         href={SOCIAL_LINKS.youtube}
@@ -281,6 +293,15 @@ export function SocialLinks({ className = "", dark = false }: { className?: stri
       >
         <YoutubeIcon />
       </a>
+      <a
+        href={SOCIAL_LINKS.facebook}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Facebook"
+        className={linkClass}
+      >
+        <FacebookIcon />
+      </a>
     </div>
   );
 }
@@ -289,15 +310,18 @@ export function CompetencyCard({
   code,
   title,
   groups,
+  note,
 }: {
   code: string;
   title: string;
   groups: { status: Status; statusLabel: string; items: string[] }[];
+  note?: string;
 }) {
   return (
     <Card className="flex flex-col h-full">
       <span className="section-label text-xs font-semibold text-brand">{code}</span>
       <h3 className="font-display text-xl font-semibold mt-3">{title}</h3>
+      {note && <p className="text-xs text-muted leading-relaxed mt-2">{note}</p>}
       <div className="mt-5 space-y-4">
         {groups.map((group) =>
           group.items.length === 0 ? null : (

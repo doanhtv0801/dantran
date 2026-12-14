@@ -30,7 +30,7 @@ const en: Content = {
     eyebrow: "FINANCE × TECHNOLOGY × AI",
     headline: "Building Financial Intelligence",
     description:
-      "Exploring the intersection of financial services, system architecture, and artificial intelligence to build intelligent, secure, and scalable solutions.",
+      "Bridging financial knowledge, system architecture, and responsible AI to solve real-world financial challenges.",
     techLine: "Java · Python · AWS · Cloud · AI · System Design · Technical Leadership",
     currentRoleLabel: "Current role",
     currentRoleValue: "Bridge System Engineer / Technical Coordinator",
@@ -38,7 +38,7 @@ const en: Content = {
     specializationValue: "Financial AI Solutions Architect",
     specializationNote: "A specialization in development — not yet an achieved professional title.",
     primaryCta: "Explore the Academy",
-    secondaryCta: "Explore My Expertise",
+    secondaryCta: "View My Expertise",
   },
   about: {
     label: "01",
@@ -121,6 +121,8 @@ const en: Content = {
               "Cloud Architecture",
               "Enterprise Integration",
               "Design Quality Management",
+              "Identity and Access Management",
+              "Audit Logging",
             ],
           },
           { status: "goal", items: ["Event Design"] },
@@ -141,8 +143,8 @@ const en: Content = {
       {
         code: "CORE 04",
         title: "Financial AI Governance",
+        note: "General IAM and audit-logging experience exists from non-AI engineering work (see System & Solution Architecture) — applying these specifically to AI governance is a goal, not yet demonstrated experience.",
         statusGroups: [
-          { status: "experience", items: ["Identity and Access Management", "Audit Logging"] },
           {
             status: "goal",
             items: [
@@ -181,6 +183,7 @@ const en: Content = {
       "A ten-year foundation (2027–2036), built one verified piece at a time. Some pillars are live today; others are an honest roadmap.",
     availableLabel: "Available",
     roadmapLabel: "Roadmap",
+    roadmapSectionLabel: "Also on the long-term roadmap",
     pillars: [
       {
         title: "Professional Profile",
@@ -688,6 +691,40 @@ const en: Content = {
       "Rather than positioning Bridge System Engineering as my only specialization, it represents an additional capability built on top of my software-engineering background.",
     ],
   },
+  professionalRoadmap: {
+    label: "Looking Ahead",
+    heading: "Professional Development Roadmap",
+    intro:
+      "A ten-year view of how I intend to grow from my current engineering background toward Financial AI Solutions Architecture — in deliberate, overlapping phases, not a single leap.",
+    disclaimer:
+      "Every phase below is a development goal I'm working toward, not a professional title I currently hold or have already achieved.",
+    phases: [
+      {
+        years: "2026–2027",
+        title: "Banking System Design & Financial Domain Expertise",
+        description:
+          "Deepening hands-on banking and financial-systems design work, building on my existing Bridge System Engineer experience in financial services.",
+      },
+      {
+        years: "2028–2029",
+        title: "Financial AI Solutions Engineering",
+        description:
+          "Moving from applied AI experimentation (my existing Generative AI projects) toward engineering AI-powered features into financial systems.",
+      },
+      {
+        years: "2030–2032",
+        title: "Financial AI Solutions Architecture",
+        description:
+          "Architecting Financial AI systems end-to-end — the specialization named in the Hero above, developed rather than claimed in advance.",
+      },
+      {
+        years: "2033–2036",
+        title: "Financial AI Architecture & Independent Professional Ecosystem",
+        description:
+          "Operating as an independent Financial AI architecture practice — the long-term ecosystem this site is the first phase of.",
+      },
+    ],
+  },
   roadmap: {
     label: "Roadmap",
     heading: "Financial AI Research & Project Roadmap",
@@ -740,20 +777,35 @@ const en: Content = {
     heading: "Dan Tran — Financial AI Academy",
     slogan: "Learn Finance. Master AI. Architect the Future.",
     intro:
-      "A public curriculum of 12 planned learning tracks spanning banking fundamentals, system design, and Financial AI. These are planned tracks, not completed courses — an honest curriculum preview, not a finished product.",
+      "A public curriculum spanning banking fundamentals, system design, and Financial AI — built in the open, one verified lesson at a time.",
+    introDetail:
+      "12 learning tracks, grouped below into Finance Foundations, System Architecture, Artificial Intelligence, and Governance & Consulting. Most are still curriculum previews rather than finished courses — that's shown honestly on each track, never dressed up as more complete than it is.",
     searchPlaceholder: "Search courses...",
     allCategoriesLabel: "All tracks",
-    prioritizedLabel: "Starting first",
-    statusLabels: {
-      planned: "Planned",
-      draft: "In Draft",
-      published: "Published",
+    categoryLabels: {
+      "Finance Foundations": "Finance Foundations",
+      "System Architecture": "System Architecture",
+      "Artificial Intelligence": "Artificial Intelligence",
+      "Governance & Consulting": "Governance & Consulting",
     },
+    prioritizedLabel: "Starting first",
+    featuredLabel: "Featured",
+    featuredHeading: "Featured Learning Tracks",
+    featuredIntro: "The three tracks being built out first — start here.",
+    availableLabel: "Available",
+    comingSoonLabel: "Coming soon",
     lessonsPublishedLabel: "{n} lessons published",
-    noLessonsYet: "No lessons published yet for this track.",
+    noLessonsYet: "Coming soon",
+    comingSoonBody:
+      "No lessons are published for this track yet. Here's what it's planned to cover:",
     curriculumPreviewLabel: "Planned curriculum",
+    learningObjectivesLabel: "What you'll learn",
     viewCourseLabel: "View track",
     backToAcademyLabel: "← Back to Academy",
+    prevLessonLabel: "Previous lesson",
+    nextLessonLabel: "Next lesson",
+    prerequisitesLabel: "Helpful background",
+    relatedCompetenciesLabel: "Related competencies",
     courseNotFoundTitle: "Track not found",
     courseNotFoundBody: "This learning track doesn't exist yet.",
     lessonNotFoundTitle: "Lesson not available",
@@ -763,10 +815,15 @@ const en: Content = {
   },
   latestVideo: {
     label: "11",
-    heading: "Latest Video",
-    subtitle: "The most recent upload from my YouTube channel.",
+    heading: "Latest Video & Insights",
+    subtitle: "The most recent upload from my YouTube channel, and the latest article.",
     watchLabel: "Watch on YouTube",
     viewChannelLabel: "View all videos",
+    videoUnavailableTitle: "Latest video unavailable right now",
+    videoUnavailableText:
+      "The YouTube feed couldn't be reached at the moment — visit the channel directly to see the latest uploads.",
+    insightsCardLabel: "From the blog",
+    readArticleLabel: "Read the article",
   },
   blog: {
     label: "01",
@@ -785,6 +842,7 @@ const en: Content = {
     email: "doanhtran0801@gmail.com",
     linkedin: "LinkedIn",
     youtube: "YouTube",
+    facebook: "Facebook",
     form: {
       name: "Name",
       email: "Email",

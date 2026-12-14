@@ -20,6 +20,7 @@ export default function CompetenciesPageContent() {
             key={item.code}
             code={item.code}
             title={item.title}
+            note={item.note}
             groups={item.statusGroups.map((g) => ({
               status: g.status,
               statusLabel: competencies.statusLabels[g.status],
