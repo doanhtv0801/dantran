@@ -38,8 +38,19 @@ export default function AcademyCatalogClient({ courses }: { courses: CourseWithS
     [courses]
   );
 
+  const isDefaultView = category === "all" && query.trim() === "";
+
   const filtered = useMemo(() => {
     return courses.filter((c) => {
+      // Phase 1.2 §9: in the default (unfiltered, unsearched) view, the
+      // featured tracks are already shown in full above — don't also
+      // repeat those same cards in the full catalog grid right below
+      // them, which was especially costly on mobile (the same 3 cards
+      // twice before reaching the rest of the catalog). Every course is
+      // still reachable: switching to any explicit category filter, or
+      // typing a search query, shows the complete matching set again,
+      // featured courses included, so nothing is actually hidden.
+      if (isDefaultView && c.prioritized) return false;
       const matchesCategory = category === "all" || c.category === category;
       const matchesQuery =
         query.trim() === "" ||
@@ -47,7 +58,7 @@ export default function AcademyCatalogClient({ courses }: { courses: CourseWithS
         c.description.toLowerCase().includes(query.toLowerCase());
       return matchesCategory && matchesQuery;
     });
-  }, [courses, query, category]);
+  }, [courses, query, category, isDefaultView]);
 
   function cardProps(course: CourseWithStats) {
     const status = learnerStatus(course.status);
@@ -62,10 +73,19 @@ export default function AcademyCatalogClient({ courses }: { courses: CourseWithS
         plannedLessonCount: course.plannedTopics.length,
       },
       statusLabel: status === "published" ? academy.availableLabel : academy.comingSoonLabel,
+      // Phase 1.2 §9: only pass a lessonsLabel when it adds truthful
+      // information beyond the status badge above. For a published
+      // course that's a real count ("{n} lessons published"). For an
+      // unpublished one there is nothing further to report yet — the
+      // status badge above already reads "Coming soon", so repeating the
+      // same words in a second line directly below it was pure
+      // duplication rather than new information. Omitting it here (the
+      // card itself treats `undefined` as "render nothing") removes that
+      // duplication without touching the badge or the course's status.
       lessonsLabel:
         course.publishedLessonCount > 0
           ? academy.lessonsPublishedLabel.replace("{n}", String(course.publishedLessonCount))
-          : academy.noLessonsYet,
+          : undefined,
       prioritizedLabel: academy.prioritizedLabel,
     };
   }

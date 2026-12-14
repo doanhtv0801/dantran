@@ -229,10 +229,14 @@ export function AcademyTeaser({ courses }: { courses: CourseWithStats[] }) {
                 plannedLessonCount: course.plannedTopics.length,
               }}
               statusLabel={status === "published" ? academy.availableLabel : academy.comingSoonLabel}
+              // Phase 1.2 §9: as in the Academy catalog card, omit this
+              // when it would just repeat the status badge above
+              // ("Coming soon" / "Coming soon") instead of adding a
+              // truthful published-lesson count.
               lessonsLabel={
                 course.publishedLessonCount > 0
                   ? academy.lessonsPublishedLabel.replace("{n}", String(course.publishedLessonCount))
-                  : academy.noLessonsYet
+                  : undefined
               }
               prioritizedLabel={academy.prioritizedLabel}
             />

@@ -358,7 +358,11 @@ export function CourseCard({
 }: {
   course: CourseSummary;
   statusLabel: string;
-  lessonsLabel: string;
+  // Phase 1.2 §9: omit this (undefined) when it would just repeat the
+  // status badge above word-for-word (e.g. both reading "Coming soon") —
+  // only pass a value here when it says something the badge doesn't,
+  // such as a truthful published-lesson count.
+  lessonsLabel?: string;
   prioritizedLabel?: string;
 }) {
   return (
@@ -376,7 +380,7 @@ export function CourseCard({
         {course.title}
       </h3>
       <p className="text-sm text-foreground/75 leading-relaxed mt-2 flex-1">{course.description}</p>
-      <p className="text-xs text-muted mt-4">{lessonsLabel}</p>
+      {lessonsLabel && <p className="text-xs text-muted mt-4">{lessonsLabel}</p>}
     </Link>
   );
 }

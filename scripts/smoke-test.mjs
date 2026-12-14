@@ -34,17 +34,50 @@ const ROUTES = [
   { path: "/sitemap.xml", expect: "<urlset" },
 ];
 
-function waitForServer(timeoutMs) {
+// Phase 1.2 bugfix: this previously resolved as soon as ANY HTTP response
+// came back from BASE, without checking whether it was our own spawned
+// `next start` child that answered it. If PORT was already occupied by a
+// leftover process from an earlier, improperly-terminated run (see the
+// spawn/kill comments in main() below), our own `next start` fails
+// immediately with EADDRINUSE and exits non-zero — but the stale process
+// already on the port keeps answering fetches, so this resolved
+// "successfully" anyway and every route check below silently ran against
+// stale, pre-existing content instead of the build just produced. Racing
+// readiness against the spawned process's own exit catches that case
+// instead of masking it.
+function waitForServer(timeoutMs, serverProcess, getLog) {
   const start = Date.now();
   return new Promise((resolve, reject) => {
+    let settled = false;
+    const onExit = (code, signal) => {
+      if (settled) return;
+      settled = true;
+      reject(
+        new Error(
+          `Server process exited (code ${code}, signal ${signal}) before becoming ready — ` +
+            `is port ${PORT} already in use by another process?\n--- server log ---\n${getLog()}`
+        )
+      );
+    };
+    serverProcess.once("exit", onExit);
+
     const tick = async () => {
+      if (settled) return;
       try {
         const res = await fetch(BASE);
-        if (res.status) return resolve();
+        if (res.status) {
+          settled = true;
+          serverProcess.removeListener("exit", onExit);
+          return resolve();
+        }
       } catch {
         // not up yet
       }
-      if (Date.now() - start > timeoutMs) return reject(new Error("Server did not start in time"));
+      if (Date.now() - start > timeoutMs) {
+        settled = true;
+        serverProcess.removeListener("exit", onExit);
+        return reject(new Error(`Server did not start in time\n--- server log ---\n${getLog()}`));
+      }
       setTimeout(tick, 500);
     };
     tick();
@@ -53,8 +86,16 @@ function waitForServer(timeoutMs) {
 
 async function main() {
   console.log(`Starting production server on port ${PORT}...`);
+  // `detached: true` makes this child the leader of its own process
+  // group, so it (and the real `next-server` process npx itself spawns
+  // under it) can be torn down as a whole group in `finally` below —
+  // sending SIGTERM to just the immediate `npx` child does not reliably
+  // reach the actual Next.js server process, which was observed in this
+  // sandbox to leave an orphaned `next-server` listening on PORT after
+  // this script exited, silently serving stale content to a later run.
   const server = spawn("npx", ["next", "start", "-p", String(PORT)], {
     stdio: ["ignore", "pipe", "pipe"],
+    detached: true,
   });
 
   let serverLog = "";
@@ -63,7 +104,7 @@ async function main() {
 
   const failures = [];
   try {
-    await waitForServer(30000);
+    await waitForServer(30000, server, () => serverLog.split("\n").slice(-40).join("\n"));
 
     for (const route of ROUTES) {
       const res = await fetch(`${BASE}${route.path}`);
@@ -88,7 +129,15 @@ async function main() {
       );
     }
   } finally {
-    server.kill("SIGTERM");
+    // Kill the whole process group (negative pid), not just the `npx`
+    // child — see the spawn comment above. Falls back to killing just the
+    // direct child if group-kill isn't available (e.g. already exited),
+    // so this never throws and blocks cleanup.
+    try {
+      process.kill(-server.pid, "SIGTERM");
+    } catch {
+      server.kill("SIGTERM");
+    }
   }
 
   if (failures.length > 0) {

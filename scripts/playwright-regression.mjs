@@ -1,20 +1,37 @@
 #!/usr/bin/env node
 /**
- * Minimal Playwright browser regression suite for Phase 1.1 (brief §11).
+ * Minimal Playwright browser regression suite (brief §11 in Phase 1.1,
+ * made reproducible from a fresh clone in Phase 1.2 §7).
  *
  * Run via `npm run test:e2e`. Not a replacement for a real CI-wired test
  * runner (there is still no @playwright/test / Jest / Vitest harness in
- * this repo — see the release-readiness report's Known Limitations), but
- * it exercises real rendered pages in a real Chromium instance rather than
+ * this repo — see the release report's Known Limitations), but it
+ * exercises real rendered pages in a real Chromium instance rather than
  * just fetching HTML, which the existing `test:smoke` script already does.
  *
- * Why a hand-rolled runner instead of `@playwright/test`: this project has
- * no test-runner dependency at all yet, and adding one is a bigger call
- * than this phase's "no unrelated dependency changes" instruction should
- * absorb silently. The `playwright` *library* (not the test runner) is
- * already globally available in the dev/CI environment this was built in,
- * so this script drives it directly and reports pass/fail itself, the
- * same pattern `scripts/smoke-test.mjs` already established.
+ * REPRODUCIBILITY (Phase 1.2): `playwright` is a declared devDependency
+ * (see package.json) — `npm ci` installs the exact library version this
+ * script was tested against, the same as every other dependency. Node's
+ * normal ESM resolution finds it directly. The one extra one-time step a
+ * fresh clone (or CI) needs, that `npm ci` alone does not do, is
+ * installing the actual browser binary:
+ *
+ *     npx playwright install --with-deps chromium
+ *
+ * ("--with-deps" additionally installs the OS-level libraries Chromium
+ * needs on a bare Linux CI image; omit it on a dev machine that already
+ * has them, e.g. via a previous `playwright install`.) This is a one-time
+ * per-environment step, not run automatically on every `npm install`,
+ * since it downloads a real browser binary (tens of MB) — see this
+ * repo's README "Testing" section and the CI workflow
+ * (.github/workflows/quality-checks.yml) for where it's actually invoked.
+ *
+ * Why a hand-rolled runner instead of `@playwright/test`: this project
+ * has no test-runner dependency, and adding one (with its own config,
+ * reporters, parallelism model) is a bigger call than this task needs —
+ * the `playwright` *library* alone drives a real browser just fine, and
+ * this script reports pass/fail itself, the same pattern
+ * `scripts/smoke-test.mjs` already established.
  *
  * TEST FIXTURES: four temporary lesson Markdown files are written to
  * src/content/academy/lessons/ for the duration of this run only (needed
@@ -24,23 +41,20 @@
  * runs). They are clearly labeled as QA fixtures in their own title text,
  * are excluded from every other validation script via the normal
  * draft/archived status rules where applicable, and are deleted again at
- * the end of this script's run (success or failure) so they never reach a
- * git commit. Per the brief: "Test fixtures must not become publicly
- * published content."
+ * the end of this script's run (success, failure, OR a crash before the
+ * browser even launches — see the `finally` blocks and the top-level
+ * `.catch()` below) so they never reach a git commit. Per the brief:
+ * "Test fixtures must not become publicly published content." After
+ * removing the fixtures, this script also performs one more clean
+ * `next build` so the `.next` output left on disk when the script exits
+ * is guaranteed fixture-free — without this, a stale build could still
+ * statically serve the now-deleted fixture lesson pages via `next start`
+ * even though their source files are gone.
  */
 import fs from "node:fs";
 import path from "node:path";
 import { spawn } from "node:child_process";
-import { createRequire } from "node:module";
-
-// The globally pre-installed `playwright` package resolves via Node's CJS
-// `require` (which honors NODE_PATH) but not via ESM `import` from this
-// project directory (ESM resolution ignores NODE_PATH) — see the
-// environment notes this was developed against. `createRequire` gives
-// this ESM script a working CJS-style resolver without adding
-// `playwright` as a project dependency.
-const require = createRequire(import.meta.url);
-const { chromium } = require("playwright");
+import { chromium } from "playwright";
 
 const ROOT = process.cwd();
 const LESSONS_DIR = path.join(ROOT, "src/content/academy/lessons");
@@ -87,13 +101,23 @@ const FIXTURE_FILES = [
         "Confirm previous/next lesson navigation links to the correct adjacent lessons",
         "Confirm the lesson template's learning-objectives block renders",
       ],
+      // Phase 1.2 §8: a deliberately fake, clearly-non-real test value (16
+      // characters — real YouTube IDs are always exactly 11 — so it can
+      // never be mistaken for or collide with an actual video) used ONLY
+      // to exercise the click-to-load embed UI mechanics (thumbnail
+      // rendering, click-to-load, no-iframe-before-interaction). This is
+      // NOT a claim that this video exists or that any YouTube channel
+      // verification happened — see the release report's YouTube
+      // Integration Verification section for what was and wasn't actually
+      // verified against the real channel.
+      youtubeVideoId: "QAFixtureNotReal",
       status: "published",
       locale: "en",
       translationsAvailable: ["en"],
       relatedCompetencies: ["Artificial Intelligence"],
       relatedProjects: [],
     },
-    body: "## QA Fixture\n\nThis is the middle fixture lesson, used to verify that both a Previous link (back to Part 1) and a Next link (forward to Part 3) render correctly.\n",
+    body: "## QA Fixture\n\nThis is the middle fixture lesson, used to verify that both a Previous link (back to Part 1) and a Next link (forward to Part 3) render correctly, and (via its fake `youtubeVideoId`) that the click-to-load video embed UI mechanics work correctly.\n",
   },
   {
     name: "_qa-fixture-financial-ai-fundamentals-92.md",
@@ -173,17 +197,51 @@ function removeFixtures() {
   console.log(`Removed ${FIXTURE_FILES.length} temporary QA fixture lesson(s).`);
 }
 
-function waitForServer(timeoutMs) {
+// Phase 1.2 bugfix: this previously resolved as soon as ANY HTTP response
+// came back from BASE, without checking whether it was our own spawned
+// `next start` child that answered it. If the port was already occupied by
+// an unrelated leftover process (e.g. an orphaned server from a prior,
+// interrupted run), our own `next start` fails immediately with
+// EADDRINUSE and exits non-zero — but the stale process on the port keeps
+// answering fetches, so this function resolved "successfully" anyway and
+// every check below silently ran against stale, pre-existing content
+// instead of the build we just produced. Passing the child process in lets
+// us race readiness against its own exit: if it exits before the app comes
+// up, we reject immediately with the captured log instead of masking the
+// failure.
+function waitForServer(timeoutMs, serverProcess, getLog) {
   const start = Date.now();
   return new Promise((resolve, reject) => {
+    let settled = false;
+    const onExit = (code, signal) => {
+      if (settled) return;
+      settled = true;
+      reject(
+        new Error(
+          `Server process exited (code ${code}, signal ${signal}) before becoming ready — ` +
+            `is port ${PORT} already in use by another process?\n--- server log ---\n${getLog()}`
+        )
+      );
+    };
+    serverProcess.once("exit", onExit);
+
     const tick = async () => {
+      if (settled) return;
       try {
         const res = await fetch(BASE);
-        if (res.status) return resolve();
+        if (res.status) {
+          settled = true;
+          serverProcess.removeListener("exit", onExit);
+          return resolve();
+        }
       } catch {
         // not up yet
       }
-      if (Date.now() - start > timeoutMs) return reject(new Error("Server did not start in time"));
+      if (Date.now() - start > timeoutMs) {
+        settled = true;
+        serverProcess.removeListener("exit", onExit);
+        return reject(new Error(`Server did not start in time\n--- server log ---\n${getLog()}`));
+      }
       setTimeout(tick, 500);
     };
     tick();
@@ -217,6 +275,11 @@ function assert(cond, message) {
   if (!cond) throw new Error(message);
 }
 
+// Set inside the outer `finally` below so it survives even when the outer
+// `try` throws uncaught (e.g. a crash before any `check()` even runs) — the
+// rebuild must still be attempted in that case, not skipped.
+let rebuildError = null;
+
 async function main() {
   fs.mkdirSync(SCREENSHOTS_DIR, { recursive: true });
   writeFixtures();
@@ -226,15 +289,24 @@ async function main() {
     await run("npx", ["next", "build"]);
 
     console.log(`\nStarting production server on port ${PORT}...`);
+    // `detached: true` makes this child the leader of its own process
+    // group, so it (and anything npx itself spawns under it, i.e. the
+    // real `next-server` process) can be torn down as a whole group below
+    // — sending SIGTERM to just the immediate `npx` child does not
+    // reliably reach the actual Next.js server process it launches, which
+    // was observed in this sandbox to leave an orphaned `next-server`
+    // listening on PORT after this script exited, silently serving stale
+    // content to the next run (see waitForServer's comment above).
     const server = spawn("npx", ["next", "start", "-p", String(PORT)], {
       stdio: ["ignore", "pipe", "pipe"],
+      detached: true,
     });
     let serverLog = "";
     server.stdout.on("data", (d) => (serverLog += d.toString()));
     server.stderr.on("data", (d) => (serverLog += d.toString()));
 
     try {
-      await waitForServer(30000);
+      await waitForServer(30000, server, () => serverLog.split("\n").slice(-40).join("\n"));
 
       const browser = await chromium.launch();
 
@@ -515,7 +587,110 @@ async function main() {
         await context.close();
       }
 
-      // --- 13. Legacy anchors ----------------------------------------------
+      // --- 13. Lesson video embed: click-to-load mechanics -----------------
+      // Phase 1.2 §8: closes the gaps the brief called out specifically —
+      // thumbnail rendering for a given video ID, click-to-load iframe
+      // behavior, no iframe before interaction, resilience to a thumbnail
+      // load failure, and a lesson with no video ID at all rendering no
+      // video section. Uses qa-fixture-two's fake, clearly-non-real
+      // `youtubeVideoId` (see FIXTURE_FILES above) — this is a MOCKED,
+      // locally-controlled check of the embed component's own UI logic,
+      // not a real YouTube connectivity test. It proves nothing about
+      // whether the real channel/video exists, and claims nothing about
+      // that; see the release report's YouTube Integration Verification
+      // section for what real external connectivity was and wasn't
+      // actually checked.
+      {
+        const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+        const page = await context.newPage();
+
+        await check("Lesson video: no iframe is present before any user interaction", async () => {
+          await page.goto(`${BASE}/academy/financial-ai-fundamentals/qa-fixture-two`, {
+            waitUntil: "load",
+          });
+          const iframeCount = await page.locator("iframe").count();
+          assert(iframeCount === 0, `expected 0 iframes before interaction, found ${iframeCount}`);
+        });
+
+        await check("Lesson video: click-to-load thumbnail renders for the given video ID", async () => {
+          const playButton = page.locator('button[aria-label^="Play:"]');
+          await playButton.waitFor({ state: "visible", timeout: 5000 });
+          const thumbnail = playButton.locator("img");
+          const src = await thumbnail.getAttribute("src");
+          assert(
+            src && /youtube\.com.*QAFixtureNotReal/.test(decodeURIComponent(src)),
+            `expected the thumbnail to reference the fixture's video ID, got "${src}"`
+          );
+        });
+
+        await check("Lesson video: clicking the thumbnail loads the iframe embed", async () => {
+          await page.locator('button[aria-label^="Play:"]').click();
+          const iframe = page.locator("iframe");
+          await iframe.waitFor({ state: "attached", timeout: 5000 });
+          const src = await iframe.getAttribute("src");
+          assert(
+            src && src.includes("youtube-nocookie.com/embed/QAFixtureNotReal"),
+            `expected a youtube-nocookie embed src, got "${src}"`
+          );
+        });
+
+        await check("Lesson video: a failed thumbnail load doesn't break the click-to-load control", async () => {
+          // Deterministically simulate a thumbnail load failure (rather
+          // than relying on real network conditions, which differ between
+          // this sandbox and a normal CI/dev environment) by intercepting
+          // and aborting just the thumbnail image request.
+          //
+          // Note: `next/image` proxies external images through this app's
+          // own `/_next/image?url=<encoded-url>&w=...&q=...` route rather
+          // than requesting `img.youtube.com` directly from the browser, so
+          // a route pattern targeting `img.youtube.com` directly would
+          // never match the real request and this check would silently
+          // test nothing. Match the same-origin optimizer path instead and
+          // filter by the fixture's video ID inside the handler so only
+          // this thumbnail (not unrelated `/_next/image` traffic) is
+          // aborted.
+          const thumbnailPattern = "**/_next/image**";
+          await page.route(thumbnailPattern, (route) => {
+            const url = route.request().url();
+            if (url.includes("QAFixtureNotReal")) return route.abort();
+            return route.continue();
+          });
+          await page.goto(`${BASE}/academy/financial-ai-fundamentals/qa-fixture-two`, {
+            waitUntil: "load",
+          });
+          const playButton = page.locator('button[aria-label^="Play:"]');
+          await playButton.waitFor({ state: "visible", timeout: 5000 });
+          // The control must stay present and clickable even though its
+          // thumbnail image failed to load — a broken thumbnail must never
+          // take down the whole play affordance.
+          await playButton.click();
+          const iframe = page.locator("iframe");
+          await iframe.waitFor({ state: "attached", timeout: 5000 });
+          const src = await iframe.getAttribute("src");
+          assert(
+            src && src.includes("youtube-nocookie.com/embed/QAFixtureNotReal"),
+            "clicking play after a thumbnail failure should still load the real embed"
+          );
+          await page.unroute(thumbnailPattern);
+        });
+
+        await check("A lesson with no video ID renders no video section at all", async () => {
+          // qa-fixture-one has no youtubeVideoId set (see FIXTURE_FILES).
+          await page.goto(`${BASE}/academy/financial-ai-fundamentals/qa-fixture-one`, {
+            waitUntil: "load",
+          });
+          const iframeCount = await page.locator("iframe").count();
+          const playButtonCount = await page.locator('button[aria-label^="Play:"]').count();
+          assert(
+            iframeCount === 0 && playButtonCount === 0,
+            `expected no video UI at all for a lesson with no youtubeVideoId (iframes=${iframeCount}, playButtons=${playButtonCount})`
+          );
+        });
+
+        await context.close();
+      }
+
+      // --- 14. Legacy anchors ----------------------------------------------
       {
         const context = await browser.newContext();
         const page = await context.newPage();
@@ -533,7 +708,7 @@ async function main() {
         await context.close();
       }
 
-      // --- 14. Blog route ----------------------------------------------------
+      // --- 15. Blog route ----------------------------------------------------
       {
         const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
         const page = await context.newPage();
@@ -551,7 +726,7 @@ async function main() {
         await context.close();
       }
 
-      // --- 15. YouTube error / fallback state ------------------------------
+      // --- 16. Homepage YouTube error / fallback state ---------------------
       {
         const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
         const page = await context.newPage();
@@ -570,7 +745,7 @@ async function main() {
         await context.close();
       }
 
-      // --- 16. Contact mailto fallback ---------------------------------------
+      // --- 17. Contact mailto fallback ---------------------------------------
       {
         const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
         const page = await context.newPage();
@@ -593,20 +768,54 @@ async function main() {
 
       await browser.close();
     } finally {
-      server.kill("SIGTERM");
+      // Kill the whole process group (negative pid), not just the `npx`
+      // child, so the actual `next-server` process launched underneath it
+      // is reliably terminated too — see the spawn comment above. Falls
+      // back to killing just the direct child if group-kill isn't
+      // available (e.g. already exited, or an OS without POSIX process
+      // groups), so this never throws and blocks cleanup.
+      try {
+        process.kill(-server.pid, "SIGTERM");
+      } catch {
+        server.kill("SIGTERM");
+      }
       if (results.some((r) => !r.pass)) {
         console.error("\n--- server log (tail) ---\n" + serverLog.split("\n").slice(-40).join("\n"));
       }
     }
   } finally {
     removeFixtures();
+
+    // Phase 1.2 §7: guarantee the .next output left on disk is fixture-free.
+    // Placed INSIDE this `finally` (not after the try/finally statement) so
+    // it still runs even when the try above threw uncaught — e.g. a crash
+    // before a single `check()` ran — not only on the clean-completion path.
+    // A failed or crashed test run must still not leave a stale,
+    // fixture-contaminated build sitting on disk.
+    console.log("\nRebuilding without QA fixtures (so the final .next output is guaranteed fixture-free)...");
+    try {
+      await run("npx", ["next", "build"]);
+      console.log("Clean, fixture-free production build regenerated.");
+    } catch (err) {
+      rebuildError = err instanceof Error ? err.message : String(err);
+      console.error("Post-cleanup rebuild FAILED:", rebuildError);
+    }
   }
 
+  // Reached only if the try block above completed without throwing — an
+  // uncaught crash skips straight to the top-level `.catch()` below, after
+  // the `finally` above has already removed fixtures and attempted the
+  // rebuild.
   const failed = results.filter((r) => !r.pass);
   console.log(`\n${results.length - failed.length}/${results.length} checks passed.`);
   if (failed.length > 0) {
     console.error(`\n${failed.length} FAILURE(S):`);
     for (const f of failed) console.error(`  - ${f.name}: ${f.error}`);
+  }
+  if (rebuildError) {
+    console.error(`\nThe post-cleanup rebuild failed, so the .next output on disk may not be trustworthy: ${rebuildError}`);
+  }
+  if (failed.length > 0 || rebuildError) {
     process.exit(1);
   }
   process.exit(0);
@@ -635,6 +844,12 @@ async function screenshotBoth(context, urlPath, name) {
 }
 
 main().catch((err) => {
+  // Safety net for a crash that happens before writeFixtures() runs, or
+  // genuinely outside the try/finally in main() (e.g. a bug in main()
+  // itself). In the normal crash path the finally in main() has already
+  // called removeFixtures() and attempted the rebuild by the time an
+  // exception reaches here — this second removeFixtures() call is a no-op
+  // in that case (it checks fs.existsSync first).
   console.error(err);
   removeFixtures();
   process.exit(1);
