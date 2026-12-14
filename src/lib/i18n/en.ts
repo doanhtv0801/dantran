@@ -7,7 +7,12 @@ const en: Content = {
       "Japan-based software engineer with 9+ years of IT experience in enterprise software development, cloud technologies, and cross-cultural technical leadership.",
   },
   nav: {
+    home: "Home",
+    academy: "Academy",
+    insights: "Insights",
     about: "About",
+    competencies: "Competencies",
+    ventures: "Ventures",
     highlights: "Highlights",
     experience: "Experience",
     skills: "Skills",
@@ -21,14 +26,19 @@ const en: Content = {
   },
   hero: {
     name: "Dan Tran",
-    title:
-      "Senior Software Engineer | Cloud & AI | Bridge System Engineer | Technical Lead",
-    tagline:
-      "Building reliable software, connecting engineering teams, and bridging technology across cultures.",
+    professionalHeadline: "Banking System Engineer | Financial AI & FinTech Architecture",
+    eyebrow: "FINANCE × TECHNOLOGY × AI",
+    headline: "Building Financial Intelligence",
     description:
-      "Japan-based software engineer with 9+ years of IT experience, specializing in enterprise software development, backend engineering, cloud technologies, technical coordination, and cross-cultural software delivery.",
+      "Bridging financial knowledge, system architecture, and responsible AI to solve real-world financial challenges.",
     techLine: "Java · Python · AWS · Cloud · AI · System Design · Technical Leadership",
-    cta: "Let's connect",
+    currentRoleLabel: "Current role",
+    currentRoleValue: "Bridge System Engineer / Technical Coordinator",
+    specializationLabel: "Long-term specialization",
+    specializationValue: "Financial AI Solutions Architect",
+    specializationNote: "A specialization in development — not yet an achieved professional title.",
+    primaryCta: "Explore the Academy",
+    secondaryCta: "View My Expertise",
   },
   about: {
     label: "01",
@@ -43,6 +53,10 @@ const en: Content = {
     ],
     growthLabel: "My next area of growth is the intersection of:",
     growthLine: "Software Engineering × Cloud × AI × Technical Leadership",
+    homeTeaserHeading: "A software engineer building toward Financial AI",
+    homeTeaserText:
+      "9+ years across Japan's IT industry — from enterprise Java systems to cloud infrastructure to bridge engineering at a financial technology company. My full profile, education, and languages live on the About page.",
+    readFullProfileLabel: "Read my full profile",
   },
   highlights: {
     label: "02",
@@ -52,6 +66,173 @@ const en: Content = {
       { value: "9+ Years", label: "Professional IT experience" },
       { value: "4 Languages", label: "Vietnamese · Japanese · English · Chinese" },
       { value: "10+ Projects", label: "Enterprise and software development projects" },
+    ],
+  },
+  missionVision: {
+    label: "Mission",
+    heading: "Mission & Vision",
+    missionLabel: "Mission",
+    mission:
+      "Transform complex financial challenges into intelligent, secure, and scalable AI solutions that create sustainable business value.",
+    visionLabel: "Vision",
+    vision:
+      "Contribute to a future where financial intelligence is accessible, reliable, and beneficial to individuals and businesses.",
+    valuesLabel: "Core Values",
+    values: [
+      "Trust & Integrity",
+      "Business Value First",
+      "Engineering Excellence",
+      "Responsible AI",
+      "Continuous Mastery",
+    ],
+  },
+  competencies: {
+    label: "Core Competencies",
+    heading: "Five Core Competencies",
+    subtitle:
+      "What's professional experience, what's a personal project or active study, and what's a future development goal — distinguished honestly, not blended together.",
+    statusLabels: {
+      experience: "Professional Experience",
+      project: "Personal Project",
+      learning: "Active Learning",
+      goal: "Future Goal",
+    },
+    homeCtaLabel: "View all competencies",
+    items: [
+      {
+        code: "CORE 01",
+        title: "Financial Domain Expertise",
+        statusGroups: [
+          { status: "experience", items: ["Banking", "FinTech", "Financial Data Analysis"] },
+          { status: "goal", items: ["Financial Planning", "Financial Engineering"] },
+        ],
+      },
+      {
+        code: "CORE 02",
+        title: "System & Solution Architecture",
+        statusGroups: [
+          {
+            status: "experience",
+            items: [
+              "Requirements Engineering",
+              "Screen Design",
+              "API Architecture",
+              "Database Architecture",
+              "Cloud Architecture",
+              "Enterprise Integration",
+              "Design Quality Management",
+              "Identity and Access Management",
+              "Audit Logging",
+            ],
+          },
+          { status: "goal", items: ["Event Design"] },
+        ],
+      },
+      {
+        code: "CORE 03",
+        title: "Artificial Intelligence",
+        statusGroups: [
+          { status: "project", items: ["Generative AI"] },
+          { status: "learning", items: ["Machine Learning", "Large Language Models"] },
+          {
+            status: "goal",
+            items: ["RAG", "AI Agents", "Agentic Workflows", "AI Solution Architecture"],
+          },
+        ],
+      },
+      {
+        code: "CORE 04",
+        title: "Financial AI Governance",
+        note: "General IAM and audit-logging experience exists from non-AI engineering work (see System & Solution Architecture) — applying these specifically to AI governance is a goal, not yet demonstrated experience.",
+        statusGroups: [
+          {
+            status: "goal",
+            items: [
+              "AI Security",
+              "AI Guardrails",
+              "Human-in-the-loop",
+              "Model Risk Management",
+              "Enterprise AI Governance",
+            ],
+          },
+        ],
+      },
+      {
+        code: "CORE 05",
+        title: "Business Consulting",
+        statusGroups: [
+          {
+            status: "experience",
+            items: [
+              "Business Problem Analysis",
+              "Business Process Modeling",
+              "Requirements Analysis",
+              "Solution Consulting",
+              "Stakeholder Management",
+            ],
+          },
+          { status: "goal", items: ["Cost-Benefit Analysis", "AI Transformation"] },
+        ],
+      },
+    ],
+  },
+  ecosystem: {
+    label: "The Ecosystem",
+    heading: "The Financial Intelligence Ecosystem",
+    intro:
+      "A ten-year foundation (2027–2036), built one verified piece at a time. Some pillars are live today; others are an honest roadmap.",
+    availableLabel: "Available",
+    roadmapLabel: "Roadmap",
+    roadmapSectionLabel: "Also on the long-term roadmap",
+    pillars: [
+      {
+        title: "Professional Profile",
+        description: "Verified experience, case studies, and core competencies.",
+        status: "available",
+        href: "/about",
+      },
+      {
+        title: "Financial AI Academy",
+        description:
+          "A public curriculum spanning banking, system design, and Financial AI — in progress.",
+        status: "available",
+        href: "/academy",
+      },
+      {
+        title: "Financial AI Knowledge Hub",
+        description: "A searchable reference for Financial AI concepts and terminology.",
+        status: "roadmap",
+      },
+      {
+        title: "Financial AI Architecture Library",
+        description: "Reusable reference architectures for Financial AI systems.",
+        status: "roadmap",
+      },
+      {
+        title: "Financial AI Solutions Lab",
+        description: "Working prototypes exploring Financial AI product ideas.",
+        status: "roadmap",
+      },
+      {
+        title: "Financial AI Research",
+        description: "Longer-form research and analysis on Financial AI topics.",
+        status: "roadmap",
+      },
+      {
+        title: "Financial AI Products",
+        description: "Planned products — see the roadmap below for current status.",
+        status: "roadmap",
+      },
+      {
+        title: "Financial AI Consulting",
+        description: "Advisory services for organizations adopting Financial AI.",
+        status: "roadmap",
+      },
+      {
+        title: "Personal Business Operating System",
+        description: "The operational backbone connecting all of the above.",
+        status: "roadmap",
+      },
     ],
   },
   experience: {
@@ -314,6 +495,9 @@ const en: Content = {
   caseStudies: {
     label: "05",
     heading: "Featured Case Studies",
+    homeIntro:
+      "Four engagements from an enterprise financial services platform to AWS-based e-commerce — client and system names withheld per the confidentiality notes on each entry.",
+    viewAllLabel: "View all case studies",
     items: [
       {
         number: "01",
@@ -410,6 +594,12 @@ const en: Content = {
       },
     ],
   },
+  ventures: {
+    label: "Ventures",
+    heading: "Previous Ventures & AI Experiments",
+    intro:
+      "Five independently-built products from outside my day job — language learning, a career-change portfolio, and two AI-powered IELTS coaching tools. They aren't Financial AI products, but two of them are concrete proof of the one-person, AI-native product pattern I plan to reuse in the Financial AI Products pillar.",
+  },
   education: {
     label: "07",
     heading: "Education",
@@ -501,12 +691,139 @@ const en: Content = {
       "Rather than positioning Bridge System Engineering as my only specialization, it represents an additional capability built on top of my software-engineering background.",
     ],
   },
+  professionalRoadmap: {
+    label: "Looking Ahead",
+    heading: "Professional Development Roadmap",
+    intro:
+      "A ten-year view of how I intend to grow from my current engineering background toward Financial AI Solutions Architecture — in deliberate, overlapping phases, not a single leap.",
+    disclaimer:
+      "Every phase below is a development goal I'm working toward, not a professional title I currently hold or have already achieved.",
+    phases: [
+      {
+        years: "2026–2027",
+        title: "Banking System Design & Financial Domain Expertise",
+        description:
+          "Deepening hands-on banking and financial-systems design work, building on my existing Bridge System Engineer experience in financial services.",
+      },
+      {
+        years: "2028–2029",
+        title: "Financial AI Solutions Engineering",
+        description:
+          "Moving from applied AI experimentation (my existing Generative AI projects) toward engineering AI-powered features into financial systems.",
+      },
+      {
+        years: "2030–2032",
+        title: "Financial AI Solutions Architecture",
+        description:
+          "Architecting Financial AI systems end-to-end — the specialization named in the Hero above, developed rather than claimed in advance.",
+      },
+      {
+        years: "2033–2036",
+        title: "Financial AI Architecture & Independent Professional Ecosystem",
+        description:
+          "Operating as an independent Financial AI architecture practice — the long-term ecosystem this site is the first phase of.",
+      },
+    ],
+  },
+  roadmap: {
+    label: "Roadmap",
+    heading: "Financial AI Research & Project Roadmap",
+    intro:
+      "Planned work, not shipped products. Every item below is Planned unless marked otherwise — no financial data, metrics, or customers exist yet.",
+    statusLabels: {
+      planned: "Planned",
+      research: "Research",
+      prototype: "Prototype",
+      "in-development": "In Development",
+      published: "Published",
+    },
+    items: [
+      {
+        title: "Financial Calculation Engine",
+        description:
+          "A reusable core for common financial calculations — the computational foundation other roadmap items would build on.",
+        status: "planned",
+      },
+      {
+        title: "AI Financial Life Planner",
+        description: "An assistant for exploring personal financial planning scenarios.",
+        status: "planned",
+      },
+      {
+        title: "Banking Knowledge RAG",
+        description: "A retrieval-augmented system over banking and FinTech reference material.",
+        status: "planned",
+      },
+      {
+        title: "Financial AI Agent",
+        description: "An agentic workflow prototype for a narrow Financial AI task.",
+        status: "planned",
+      },
+      {
+        title: "AI Design Document Consistency Checker",
+        description: "A tool that checks system design documents for internal consistency.",
+        status: "planned",
+      },
+      {
+        title: "Financial AI Governance Platform",
+        description:
+          "Tooling for AI guardrails, audit logging, and model risk management in a Financial AI context.",
+        status: "planned",
+      },
+    ],
+  },
+  academy: {
+    label: "Academy",
+    heading: "Dan Tran — Financial AI Academy",
+    slogan: "Learn Finance. Master AI. Architect the Future.",
+    intro:
+      "A public curriculum spanning banking fundamentals, system design, and Financial AI — built in the open, one verified lesson at a time.",
+    introDetail:
+      "12 learning tracks, grouped below into Finance Foundations, System Architecture, Artificial Intelligence, and Governance & Consulting. Most are still curriculum previews rather than finished courses — that's shown honestly on each track, never dressed up as more complete than it is.",
+    searchPlaceholder: "Search courses...",
+    allCategoriesLabel: "All tracks",
+    categoryLabels: {
+      "Finance Foundations": "Finance Foundations",
+      "System Architecture": "System Architecture",
+      "Artificial Intelligence": "Artificial Intelligence",
+      "Governance & Consulting": "Governance & Consulting",
+    },
+    prioritizedLabel: "Starting first",
+    featuredLabel: "Featured",
+    featuredHeading: "Featured Learning Tracks",
+    featuredIntro: "The three tracks being built out first — start here.",
+    availableLabel: "Available",
+    comingSoonLabel: "Coming soon",
+    lessonsPublishedLabel: "{n} lessons published",
+    noLessonsYet: "Coming soon",
+    comingSoonBody:
+      "No lessons are published for this track yet. Here's what it's planned to cover:",
+    curriculumPreviewLabel: "Planned curriculum",
+    learningObjectivesLabel: "What you'll learn",
+    viewCourseLabel: "View track",
+    backToAcademyLabel: "← Back to Academy",
+    prevLessonLabel: "Previous lesson",
+    nextLessonLabel: "Next lesson",
+    prerequisitesLabel: "Helpful background",
+    relatedCompetenciesLabel: "Related competencies",
+    courseNotFoundTitle: "Track not found",
+    courseNotFoundBody: "This learning track doesn't exist yet.",
+    lessonNotFoundTitle: "Lesson not available",
+    lessonNotFoundBody: "This lesson hasn't been published yet, or doesn't exist.",
+    fallbackLanguageNotice:
+      "This content is only available in English so far. Vietnamese, Japanese, and Chinese translations will be added over time.",
+  },
   latestVideo: {
     label: "11",
-    heading: "Latest Video",
-    subtitle: "The most recent upload from my YouTube channel.",
+    heading: "Latest Video & Insights",
+    subtitle: "The most recent upload from my YouTube channel, and the latest article.",
     watchLabel: "Watch on YouTube",
     viewChannelLabel: "View all videos",
+    videoUnavailableTitle: "Latest video unavailable right now",
+    videoUnavailableText:
+      "The YouTube feed couldn't be reached at the moment — visit the channel directly to see the latest uploads.",
+    insightsCardLabel: "From the blog",
+    readArticleLabel: "Read the article",
   },
   blog: {
     label: "01",
@@ -525,17 +842,25 @@ const en: Content = {
     email: "doanhtran0801@gmail.com",
     linkedin: "LinkedIn",
     youtube: "YouTube",
+    facebook: "Facebook",
     form: {
       name: "Name",
       email: "Email",
       company: "Company",
       message: "Message",
       submit: "Send message",
+      sendViaEmailApp: "Send via email app",
       sending: "Sending...",
       success: "Thanks! Your message has been sent — I'll get back to you soon.",
       error: "Something went wrong. Please try again or email me directly.",
+      mailtoHint:
+        "Online submission isn't connected yet — this opens your email app with the message pre-filled instead.",
     },
     directEmailNote: "Prefer email? Reach me directly at",
+    homeTeaserHeading: "Let's talk Financial AI",
+    homeTeaserText:
+      "Open to conversations about Financial AI, system architecture, and technical leadership opportunities.",
+    homeCtaLabel: "Get in touch",
   },
   footer: {
     copyright: "© 2026 Dan Tran (Trần Văn Doanh). All rights reserved.",

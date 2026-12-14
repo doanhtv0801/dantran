@@ -7,7 +7,12 @@ const ja: Content = {
       "日本を拠点とするソフトウェアエンジニア。IT業界で9年以上の経験を持ち、エンタープライズソフトウェア開発、クラウド技術、異文化間の技術リーダーシップを強みとする。",
   },
   nav: {
+    home: "ホーム",
+    academy: "アカデミー",
+    insights: "インサイト",
     about: "自己紹介",
+    competencies: "コアコンピテンシー",
+    ventures: "これまでのベンチャー",
     highlights: "ハイライト",
     experience: "職務経歴",
     skills: "スキル",
@@ -21,12 +26,19 @@ const ja: Content = {
   },
   hero: {
     name: "Dan Tran",
-    title: "シニアソフトウェアエンジニア | クラウド & AI | ブリッジシステムエンジニア | テクニカルリード",
-    tagline: "信頼性の高いソフトウェアを構築し、エンジニアリングチームをつなぎ、文化を超えてテクノロジーの橋渡しをする。",
+    professionalHeadline: "バンキングシステムエンジニア | Financial AI & FinTechアーキテクチャ",
+    eyebrow: "金融 × テクノロジー × AI",
+    headline: "Financial Intelligence を構築する",
     description:
-      "日本を拠点とするソフトウェアエンジニア。IT業界で9年以上の経験を持ち、エンタープライズソフトウェア開発、バックエンドエンジニアリング、クラウド技術、技術コーディネーション、異文化間でのソフトウェア開発に強みを持つ。",
+      "金融の専門知識、システムアーキテクチャ、そして責任あるAIを結びつけ、現実の金融課題を解決する。",
     techLine: "Java · Python · AWS · Cloud · AI · System Design · Technical Leadership",
-    cta: "コンタクトを取る",
+    currentRoleLabel: "現在の役割",
+    currentRoleValue: "ブリッジシステムエンジニア / テクニカルコーディネーター",
+    specializationLabel: "長期的な専門領域",
+    specializationValue: "Financial AI Solutions Architect",
+    specializationNote: "現在構築中の専門領域であり、既に達成した職位ではありません。",
+    primaryCta: "アカデミーを見る",
+    secondaryCta: "私の専門性を見る",
   },
   about: {
     label: "01",
@@ -41,6 +53,10 @@ const ja: Content = {
     ],
     growthLabel: "次に注力していきたい領域は、以下の交差点にあります:",
     growthLine: "Software Engineering × Cloud × AI × Technical Leadership",
+    homeTeaserHeading: "Financial AIへと歩みを進めるソフトウェアエンジニア",
+    homeTeaserText:
+      "日本のIT業界で9年以上——エンタープライズJavaシステムからクラウドインフラ、金融テクノロジー企業でのブリッジエンジニアリングまで。詳しいプロフィール、学歴、言語については自己紹介ページをご覧ください。",
+    readFullProfileLabel: "プロフィール全体を見る",
   },
   highlights: {
     label: "02",
@@ -50,6 +66,150 @@ const ja: Content = {
       { value: "9年以上", label: "ITプロフェッショナルとしての実務経験" },
       { value: "4か国語", label: "ベトナム語・日本語・英語・中国語" },
       { value: "10件以上", label: "エンタープライズおよびソフトウェア開発プロジェクト" },
+    ],
+  },
+  missionVision: {
+    label: "ミッション",
+    heading: "ミッション & ビジョン",
+    missionLabel: "ミッション",
+    mission:
+      "複雑な金融課題を、持続可能なビジネス価値を生み出すインテリジェントで安全かつスケーラブルなAIソリューションへと転換する。",
+    visionLabel: "ビジョン",
+    vision: "金融インテリジェンスが個人や企業にとってアクセスしやすく、信頼でき、有益なものとなる未来の実現に貢献する。",
+    valuesLabel: "コアバリュー",
+    values: ["信頼と誠実性", "ビジネス価値を最優先に", "エンジニアリングの卓越性", "責任あるAI", "継続的な研鑽"],
+  },
+  competencies: {
+    label: "コアコンピテンシー",
+    heading: "5つのコアコンピテンシー",
+    subtitle:
+      "プロフェッショナルとしての経験、個人プロジェクトや積極的な学習、そして将来の目標を、曖昧に混同せず正直に区別する。",
+    statusLabels: {
+      experience: "実務経験",
+      project: "個人プロジェクト",
+      learning: "学習中",
+      goal: "将来の目標",
+    },
+    homeCtaLabel: "すべてのコンピテンシーを見る",
+    items: [
+      {
+        code: "CORE 01",
+        title: "金融ドメイン専門知識",
+        statusGroups: [
+          { status: "experience", items: ["銀行業務", "FinTech", "金融データ分析"] },
+          { status: "goal", items: ["ファイナンシャルプランニング", "金融工学"] },
+        ],
+      },
+      {
+        code: "CORE 02",
+        title: "システム & ソリューションアーキテクチャ",
+        statusGroups: [
+          {
+            status: "experience",
+            items: [
+              "要件定義",
+              "画面設計",
+              "APIアーキテクチャ",
+              "データベースアーキテクチャ",
+              "クラウドアーキテクチャ",
+              "エンタープライズ統合",
+              "設計品質管理",
+              "IDおよびアクセス管理(IAM)",
+              "監査ログ",
+            ],
+          },
+          { status: "goal", items: ["イベント設計"] },
+        ],
+      },
+      {
+        code: "CORE 03",
+        title: "人工知能",
+        statusGroups: [
+          { status: "project", items: ["Generative AI"] },
+          { status: "learning", items: ["機械学習", "大規模言語モデル(LLM)"] },
+          { status: "goal", items: ["RAG", "AIエージェント", "エージェンティックワークフロー", "AIソリューションアーキテクチャ"] },
+        ],
+      },
+      {
+        code: "CORE 04",
+        title: "Financial AIガバナンス",
+        note: "IAMや監査ログの経験はAIとは無関係な一般的なエンジニアリング業務から得たものです(詳細はシステム & ソリューションアーキテクチャを参照)。これらを特にAIガバナンスへ適用することはまだ達成した経験ではなく、目標です。",
+        statusGroups: [
+          {
+            status: "goal",
+            items: ["AIセキュリティ", "AIガードレール", "Human-in-the-loop", "モデルリスク管理", "エンタープライズAIガバナンス"],
+          },
+        ],
+      },
+      {
+        code: "CORE 05",
+        title: "ビジネスコンサルティング",
+        statusGroups: [
+          {
+            status: "experience",
+            items: ["ビジネス課題分析", "ビジネスプロセスモデリング", "要件分析", "ソリューションコンサルティング", "ステークホルダーマネジメント"],
+          },
+          { status: "goal", items: ["費用対効果分析", "AIトランスフォーメーション"] },
+        ],
+      },
+    ],
+  },
+  ecosystem: {
+    label: "エコシステム",
+    heading: "Financial Intelligence エコシステム",
+    intro:
+      "10年間(2027年〜2036年)かけて、検証済みの要素を一つずつ積み上げていく基盤。一部の柱はすでに稼働しており、その他は正直なロードマップとして示している。",
+    availableLabel: "提供中",
+    roadmapLabel: "ロードマップ",
+    roadmapSectionLabel: "その他、長期ロードマップ上の柱",
+    pillars: [
+      {
+        title: "プロフェッショナルプロフィール",
+        description: "検証済みの実務経験、ケーススタディ、コアコンピテンシー。",
+        status: "available",
+        href: "/about",
+      },
+      {
+        title: "Financial AI アカデミー",
+        description: "銀行業務、システム設計、Financial AIにわたる公開カリキュラム——現在構築中。",
+        status: "available",
+        href: "/academy",
+      },
+      {
+        title: "Financial AI ナレッジハブ",
+        description: "Financial AIの概念と用語を検索できるリファレンス。",
+        status: "roadmap",
+      },
+      {
+        title: "Financial AI アーキテクチャライブラリ",
+        description: "Financial AIシステム向けの再利用可能なリファレンスアーキテクチャ。",
+        status: "roadmap",
+      },
+      {
+        title: "Financial AI ソリューションラボ",
+        description: "Financial AI製品アイデアを検証する試作プロジェクト。",
+        status: "roadmap",
+      },
+      {
+        title: "Financial AI リサーチ",
+        description: "Financial AIに関する長文のリサーチと分析。",
+        status: "roadmap",
+      },
+      {
+        title: "Financial AI プロダクト",
+        description: "計画中のプロダクト——現在の状況は下記のロードマップを参照。",
+        status: "roadmap",
+      },
+      {
+        title: "Financial AI コンサルティング",
+        description: "Financial AI導入組織向けのアドバイザリーサービス。",
+        status: "roadmap",
+      },
+      {
+        title: "パーソナル・ビジネス・オペレーティングシステム",
+        description: "上記すべてを結びつける運用基盤。",
+        status: "roadmap",
+      },
     ],
   },
   experience: {
@@ -242,6 +402,9 @@ const ja: Content = {
   caseStudies: {
     label: "05",
     heading: "主要ケーススタディ",
+    homeIntro:
+      "エンタープライズ金融サービスプラットフォームからAWSベースのEコマースまで、4つの案件。各項目の機密保持に関する注記に従い、顧客名およびシステム名は非公開としている。",
+    viewAllLabel: "すべてのケーススタディを見る",
     items: [
       {
         number: "01",
@@ -330,6 +493,12 @@ const ja: Content = {
       },
     ],
   },
+  ventures: {
+    label: "ベンチャー",
+    heading: "これまでのベンチャー & AI実験",
+    intro:
+      "本業以外で独自に開発した5つのプロダクト——語学学習、キャリアチェンジのポートフォリオ、AIを活用したIELTSコーチングツール2件。Financial AIプロダクトではないが、そのうち2件は、Financial AIプロダクトの柱で再現を計画している「一人でAIネイティブなプロダクトを作る」パターンの具体的な証明となっている。",
+  },
   education: {
     label: "07",
     heading: "学歴",
@@ -414,12 +583,135 @@ const ja: Content = {
       "ブリッジシステムエンジニアリングを唯一の専門性として位置づけるのではなく、ソフトウェアエンジニアリングという基盤の上に築かれた付加的な能力として捉えています。",
     ],
   },
+  professionalRoadmap: {
+    label: "これからの展望",
+    heading: "キャリア開発ロードマップ",
+    intro:
+      "現在のエンジニアリング経験からFinancial AI Solutions Architectureへと至る、10年間の展望——一足飛びではなく、意図的に重なり合う段階を経て。",
+    disclaimer:
+      "以下の各フェーズは、現在取り組んでいる開発目標であり、すでに保有している、または達成済みの職位ではありません。",
+    phases: [
+      {
+        years: "2026–2027年",
+        title: "銀行システム設計 & 金融ドメイン専門知識",
+        description:
+          "金融サービス領域における既存のブリッジシステムエンジニアとしての経験を基盤に、銀行・金融システム設計の実務経験を深めていく。",
+      },
+      {
+        years: "2028–2029年",
+        title: "Financial AI ソリューションエンジニアリング",
+        description:
+          "応用的なAI実験(既存のGenerative AIプロジェクト)から、金融システムへAI機能を組み込むエンジニアリングへと移行する。",
+      },
+      {
+        years: "2030–2032年",
+        title: "Financial AI ソリューションアーキテクチャ",
+        description:
+          "Financial AIシステムをエンドツーエンドで設計する——上記Heroに記載した専門領域は、前もって名乗るものではなく、育てていくものである。",
+      },
+      {
+        years: "2033–2036年",
+        title: "Financial AI アーキテクチャ & 独立したプロフェッショナルエコシステム",
+        description:
+          "独立したFinancial AIアーキテクチャの実践者として活動する——本サイトはその長期的エコシステムの第一段階である。",
+      },
+    ],
+  },
+  roadmap: {
+    label: "ロードマップ",
+    heading: "Financial AI リサーチ & プロジェクトロードマップ",
+    intro:
+      "以下は計画段階の取り組みであり、提供済みのプロダクトではない。特記がない限りすべて「計画中」のステータスであり、金融データ・指標・顧客はまだ存在しない。",
+    statusLabels: {
+      planned: "計画中",
+      research: "リサーチ中",
+      prototype: "試作段階",
+      "in-development": "開発中",
+      published: "公開済み",
+    },
+    items: [
+      {
+        title: "Financial Calculation Engine",
+        description: "一般的な金融計算のための再利用可能なコアエンジン——他のロードマップ項目の計算基盤となる。",
+        status: "planned",
+      },
+      {
+        title: "AI Financial Life Planner",
+        description: "個人のファイナンシャルプランニングのシナリオを検討するアシスタント。",
+        status: "planned",
+      },
+      {
+        title: "Banking Knowledge RAG",
+        description: "銀行・FinTechの参考資料に対する検索拡張生成(RAG)システム。",
+        status: "planned",
+      },
+      {
+        title: "Financial AI Agent",
+        description: "特定のFinancial AIタスク向けのエージェンティックワークフロー試作。",
+        status: "planned",
+      },
+      {
+        title: "AI Design Document Consistency Checker",
+        description: "システム設計文書の内部一貫性をチェックするツール。",
+        status: "planned",
+      },
+      {
+        title: "Financial AI Governance Platform",
+        description: "Financial AIの文脈におけるAIガードレール、監査ログ、モデルリスク管理のためのツール群。",
+        status: "planned",
+      },
+    ],
+  },
+  academy: {
+    label: "アカデミー",
+    heading: "Dan Tran — Financial AI アカデミー",
+    slogan: "金融を学び、AIを極め、未来を設計する。",
+    intro:
+      "銀行業務の基礎、システム設計、Financial AIにわたる公開カリキュラム——検証済みのレッスンを一つずつ、オープンに積み上げていく。",
+    introDetail:
+      "12の学習トラックを、金融基礎(Finance Foundations)、システムアーキテクチャ(System Architecture)、人工知能(Artificial Intelligence)、ガバナンス & コンサルティング(Governance & Consulting)の4分野にグループ化。多くはまだ完成したコースではなくカリキュラムのプレビューであり、各トラックでその状態を誠実に表示している。",
+    searchPlaceholder: "コースを検索...",
+    allCategoriesLabel: "すべてのトラック",
+    categoryLabels: {
+      "Finance Foundations": "金融基礎",
+      "System Architecture": "システムアーキテクチャ",
+      "Artificial Intelligence": "人工知能",
+      "Governance & Consulting": "ガバナンス & コンサルティング",
+    },
+    prioritizedLabel: "最初に着手",
+    featuredLabel: "注目",
+    featuredHeading: "注目の学習トラック",
+    featuredIntro: "最初に構築を進めている3つのトラック——ここから始めてください。",
+    availableLabel: "公開中",
+    comingSoonLabel: "近日公開",
+    lessonsPublishedLabel: "{n}件のレッスンを公開中",
+    noLessonsYet: "近日公開",
+    comingSoonBody: "このトラックにはまだ公開されたレッスンがありません。以下は予定している内容です。",
+    curriculumPreviewLabel: "計画中のカリキュラム",
+    learningObjectivesLabel: "学べること",
+    viewCourseLabel: "トラックを見る",
+    backToAcademyLabel: "← アカデミーに戻る",
+    prevLessonLabel: "前のレッスン",
+    nextLessonLabel: "次のレッスン",
+    prerequisitesLabel: "参考になる前提知識",
+    relatedCompetenciesLabel: "関連するコアコンピテンシー",
+    courseNotFoundTitle: "トラックが見つかりません",
+    courseNotFoundBody: "この学習トラックはまだ存在しません。",
+    lessonNotFoundTitle: "レッスンは利用できません",
+    lessonNotFoundBody: "このレッスンはまだ公開されていないか、存在しません。",
+    fallbackLanguageNotice: "このコンテンツは現在英語のみで提供されています。ベトナム語・日本語・中国語への翻訳は順次追加されます。",
+  },
   latestVideo: {
     label: "11",
-    heading: "最新動画",
-    subtitle: "YouTubeチャンネルの最新アップロード動画。",
+    heading: "最新動画 & インサイト",
+    subtitle: "YouTubeチャンネルの最新アップロード動画と、最新の記事。",
     watchLabel: "YouTubeで見る",
     viewChannelLabel: "すべての動画を見る",
+    videoUnavailableTitle: "現在、最新動画を表示できません",
+    videoUnavailableText:
+      "YouTubeのフィードに接続できませんでした — 最新の動画はチャンネルから直接ご覧ください。",
+    insightsCardLabel: "ブログから",
+    readArticleLabel: "記事を読む",
   },
   blog: {
     label: "01",
@@ -438,17 +730,23 @@ const ja: Content = {
     email: "doanhtran0801@gmail.com",
     linkedin: "LinkedIn",
     youtube: "YouTube",
+    facebook: "Facebook",
     form: {
       name: "お名前",
       email: "メールアドレス",
       company: "会社名",
       message: "メッセージ",
       submit: "送信する",
+      sendViaEmailApp: "メールアプリで送信",
       sending: "送信中...",
       success: "ありがとうございます。メッセージを送信しました。近日中にご返信いたします。",
       error: "送信に失敗しました。もう一度お試しいただくか、直接メールでご連絡ください。",
+      mailtoHint: "オンライン送信はまだ接続されていません——この操作では、内容が入力された状態でお使いのメールアプリが開きます。",
     },
     directEmailNote: "メールで直接ご連絡される場合はこちら：",
+    homeTeaserHeading: "Financial AIについて話しましょう",
+    homeTeaserText: "Financial AI、システムアーキテクチャ、技術リーダーシップに関する機会について、お気軽にご連絡ください。",
+    homeCtaLabel: "お問い合わせ",
   },
   footer: {
     copyright: "© 2026 Dan Tran(チャン・ヴァン・ドァン). All rights reserved.",

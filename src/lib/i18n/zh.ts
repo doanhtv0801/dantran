@@ -7,7 +7,12 @@ const zh: Content = {
       "常驻日本的软件工程师,拥有9年以上IT行业经验,专注于企业级软件开发、云计算技术以及跨文化技术领导力。",
   },
   nav: {
+    home: "首页",
+    academy: "学院",
+    insights: "洞察",
     about: "关于我",
+    competencies: "核心能力",
+    ventures: "过往项目",
     highlights: "职业亮点",
     experience: "工作经历",
     skills: "专长",
@@ -21,12 +26,18 @@ const zh: Content = {
   },
   hero: {
     name: "Dan Tran",
-    title: "高级软件工程师 | 云计算与人工智能 | 桥梁系统工程师 | 技术负责人",
-    tagline: "构建可靠的软件,连接工程团队,跨越文化搭建技术的桥梁。",
-    description:
-      "常驻日本的软件工程师,拥有9年以上IT行业经验,专注于企业级软件开发、后端工程、云计算技术、技术协调以及跨文化软件交付。",
+    professionalHeadline: "银行系统工程师 | Financial AI 与 FinTech 架构",
+    eyebrow: "金融 × 科技 × 人工智能",
+    headline: "构建金融智能",
+    description: "融合金融知识、系统架构与负责任的人工智能,解决真实世界中的金融挑战。",
     techLine: "Java · Python · AWS · Cloud · AI · System Design · Technical Leadership",
-    cta: "联系我",
+    currentRoleLabel: "当前角色",
+    currentRoleValue: "桥梁系统工程师 / 技术协调员",
+    specializationLabel: "长期专业方向",
+    specializationValue: "Financial AI Solutions Architect",
+    specializationNote: "该专业方向仍在建立中——尚非已取得的职业头衔。",
+    primaryCta: "探索学院",
+    secondaryCta: "查看我的专长",
   },
   about: {
     label: "01",
@@ -41,6 +52,10 @@ const zh: Content = {
     ],
     growthLabel: "我下一步的成长方向在于以下领域的交汇点:",
     growthLine: "Software Engineering × Cloud × AI × Technical Leadership",
+    homeTeaserHeading: "一名正在迈向Financial AI的软件工程师",
+    homeTeaserText:
+      "在日本IT行业拥有9年以上经验——从企业级Java系统到云基础设施,再到在一家金融科技公司担任桥梁工程师。完整的履历、教育背景和语言能力详见「关于我」页面。",
+    readFullProfileLabel: "查看完整履历",
   },
   highlights: {
     label: "02",
@@ -50,6 +65,148 @@ const zh: Content = {
       { value: "9年以上", label: "专业IT行业经验" },
       { value: "4种语言", label: "越南语 · 日语 · 英语 · 中文" },
       { value: "10+个项目", label: "企业级与软件开发项目" },
+    ],
+  },
+  missionVision: {
+    label: "使命",
+    heading: "使命与愿景",
+    missionLabel: "使命",
+    mission: "将复杂的金融挑战转化为智能、安全且可扩展的AI解决方案,创造可持续的商业价值。",
+    visionLabel: "愿景",
+    vision: "致力于让金融智能变得易于获取、值得信赖,并为个人与企业带来切实价值的未来。",
+    valuesLabel: "核心价值观",
+    values: ["信任与诚信", "商业价值优先", "卓越工程", "负责任的人工智能", "持续精进"],
+  },
+  competencies: {
+    label: "核心能力",
+    heading: "五大核心能力",
+    subtitle: "诚实区分专业经验、个人项目或正在积极学习的内容,以及未来发展目标——而非笼统混淆。",
+    statusLabels: {
+      experience: "专业经验",
+      project: "个人项目",
+      learning: "积极学习中",
+      goal: "未来目标",
+    },
+    homeCtaLabel: "查看全部核心能力",
+    items: [
+      {
+        code: "CORE 01",
+        title: "金融领域专长",
+        statusGroups: [
+          { status: "experience", items: ["银行业务", "FinTech", "金融数据分析"] },
+          { status: "goal", items: ["财务规划", "金融工程"] },
+        ],
+      },
+      {
+        code: "CORE 02",
+        title: "系统与解决方案架构",
+        statusGroups: [
+          {
+            status: "experience",
+            items: [
+              "需求工程",
+              "界面设计",
+              "API架构",
+              "数据库架构",
+              "云架构",
+              "企业集成",
+              "设计质量管理",
+              "身份与访问管理(IAM)",
+              "审计日志",
+            ],
+          },
+          { status: "goal", items: ["事件设计(Event Design)"] },
+        ],
+      },
+      {
+        code: "CORE 03",
+        title: "人工智能",
+        statusGroups: [
+          { status: "project", items: ["Generative AI"] },
+          { status: "learning", items: ["机器学习", "大语言模型(LLM)"] },
+          { status: "goal", items: ["RAG", "AI智能体(AI Agents)", "智能体工作流", "AI解决方案架构"] },
+        ],
+      },
+      {
+        code: "CORE 04",
+        title: "Financial AI 治理",
+        note: "IAM与审计日志方面的经验来自与AI无关的通用工程工作(详见系统与解决方案架构)——将其具体应用于AI治理仍是未来目标,尚非已具备的经验。",
+        statusGroups: [
+          {
+            status: "goal",
+            items: ["AI安全", "AI护栏(Guardrails)", "人在回路(Human-in-the-loop)", "模型风险管理", "企业级AI治理"],
+          },
+        ],
+      },
+      {
+        code: "CORE 05",
+        title: "业务咨询",
+        statusGroups: [
+          {
+            status: "experience",
+            items: ["业务问题分析", "业务流程建模", "需求分析", "解决方案咨询", "相关方管理"],
+          },
+          { status: "goal", items: ["成本效益分析", "AI转型"] },
+        ],
+      },
+    ],
+  },
+  ecosystem: {
+    label: "生态系统",
+    heading: "金融智能生态系统",
+    intro:
+      "一个为期十年(2027–2036)的基础建设,逐步积累、每一步都经过验证。部分支柱已经上线,其余则是如实呈现的路线图。",
+    availableLabel: "已上线",
+    roadmapLabel: "路线图",
+    roadmapSectionLabel: "长期路线图中的其他支柱",
+    pillars: [
+      {
+        title: "专业履历",
+        description: "经过验证的工作经验、案例研究与核心能力。",
+        status: "available",
+        href: "/about",
+      },
+      {
+        title: "Financial AI 学院",
+        description: "涵盖银行基础、系统设计与Financial AI的公开课程体系——建设中。",
+        status: "available",
+        href: "/academy",
+      },
+      {
+        title: "Financial AI 知识中心",
+        description: "关于Financial AI概念与术语的可检索参考资料库。",
+        status: "roadmap",
+      },
+      {
+        title: "Financial AI 架构库",
+        description: "可复用的Financial AI系统参考架构。",
+        status: "roadmap",
+      },
+      {
+        title: "Financial AI 解决方案实验室",
+        description: "探索Financial AI产品构想的可运行原型。",
+        status: "roadmap",
+      },
+      {
+        title: "Financial AI 研究",
+        description: "围绕Financial AI主题的深度研究与分析。",
+        status: "roadmap",
+      },
+      {
+        title: "Financial AI 产品",
+        description: "规划中的产品——当前状态详见下方路线图。",
+        status: "roadmap",
+      },
+      {
+        title: "Financial AI 咨询",
+        description: "面向采用Financial AI的组织提供的顾问服务。",
+        status: "roadmap",
+      },
+      {
+        title: "个人业务操作系统",
+        description: "连接以上所有支柱的运营骨架。",
+        status: "roadmap",
+      },
     ],
   },
   experience: {
@@ -238,6 +395,9 @@ const zh: Content = {
   caseStudies: {
     label: "05",
     heading: "重点案例研究",
+    homeIntro:
+      "四个项目,涵盖企业金融服务平台到基于AWS的电子商务——根据各条目的保密说明,客户与系统名称已隐去。",
+    viewAllLabel: "查看全部案例研究",
     items: [
       {
         number: "01",
@@ -324,6 +484,12 @@ const zh: Content = {
       },
     ],
   },
+  ventures: {
+    label: "项目",
+    heading: "过往项目与AI实验",
+    intro:
+      "五个在本职工作之外独立开发的产品——语言学习、职业转型作品集,以及两款AI驱动的雅思辅导工具。它们并非Financial AI产品,但其中两个是「一人AI原生产品」模式的具体证明,我计划在Financial AI产品这一支柱中复用这一模式。",
+  },
   education: {
     label: "07",
     heading: "教育背景",
@@ -407,12 +573,129 @@ const zh: Content = {
       "我并不将桥梁系统工程定位为唯一的专长,而是将其视为建立在软件工程背景之上的附加能力。",
     ],
   },
+  professionalRoadmap: {
+    label: "展望未来",
+    heading: "职业发展路线图",
+    intro:
+      "一个为期十年的展望,描绘我如何从当前的工程背景逐步成长为Financial AI Solutions Architecture——分阶段、有重叠地推进,而非一步到位。",
+    disclaimer: "以下每个阶段都是我正在努力实现的发展目标,而非我目前已拥有或已达成的职业头衔。",
+    phases: [
+      {
+        years: "2026–2027",
+        title: "银行系统设计与金融领域专长",
+        description: "在现有金融服务领域桥梁系统工程师经验的基础上,深化银行与金融系统设计的实践经验。",
+      },
+      {
+        years: "2028–2029",
+        title: "Financial AI 解决方案工程",
+        description: "从应用型AI实验(现有的生成式AI项目)迈向将AI能力工程化地融入金融系统。",
+      },
+      {
+        years: "2030–2032",
+        title: "Financial AI 解决方案架构",
+        description: "端到端架构设计Financial AI系统——即上方Hero中所提及的专业方向,是逐步培养而来,而非预先宣称。",
+      },
+      {
+        years: "2033–2036",
+        title: "Financial AI 架构与独立专业生态系统",
+        description: "以独立Financial AI架构实践者的身份运营——本网站正是这一长期生态系统的第一阶段。",
+      },
+    ],
+  },
+  roadmap: {
+    label: "路线图",
+    heading: "Financial AI 研究与项目路线图",
+    intro:
+      "以下为规划中的工作,而非已上线的产品。除非另有说明,所有条目均为「规划中」状态——目前尚无任何财务数据、指标或客户。",
+    statusLabels: {
+      planned: "规划中",
+      research: "研究中",
+      prototype: "原型阶段",
+      "in-development": "开发中",
+      published: "已发布",
+    },
+    items: [
+      {
+        title: "Financial Calculation Engine",
+        description: "一个可复用的通用金融计算核心——作为其他路线图项目的计算基础。",
+        status: "planned",
+      },
+      {
+        title: "AI Financial Life Planner",
+        description: "一个用于探索个人财务规划方案的智能助手。",
+        status: "planned",
+      },
+      {
+        title: "Banking Knowledge RAG",
+        description: "一个基于银行与FinTech参考资料的检索增强生成(RAG)系统。",
+        status: "planned",
+      },
+      {
+        title: "Financial AI Agent",
+        description: "针对某一具体Financial AI任务的智能体工作流原型。",
+        status: "planned",
+      },
+      {
+        title: "AI Design Document Consistency Checker",
+        description: "一个检查系统设计文档内部一致性的工具。",
+        status: "planned",
+      },
+      {
+        title: "Financial AI Governance Platform",
+        description: "面向Financial AI场景的AI护栏、审计日志与模型风险管理工具。",
+        status: "planned",
+      },
+    ],
+  },
+  academy: {
+    label: "学院",
+    heading: "Dan Tran — Financial AI 学院",
+    slogan: "学习金融,精通AI,架构未来。",
+    intro:
+      "一套公开课程体系,涵盖银行基础、系统设计与Financial AI——公开构建,逐节课验证。",
+    introDetail:
+      "12条学习路径,分为以下四类:金融基础、系统架构、人工智能、治理与咨询。大多数路径目前仍是课程大纲预览,而非完整课程——每条路径都如实标注当前状态,绝不夸大完成度。",
+    searchPlaceholder: "搜索课程...",
+    allCategoriesLabel: "全部路径",
+    categoryLabels: {
+      "Finance Foundations": "金融基础",
+      "System Architecture": "系统架构",
+      "Artificial Intelligence": "人工智能",
+      "Governance & Consulting": "治理与咨询",
+    },
+    prioritizedLabel: "优先开展",
+    featuredLabel: "精选",
+    featuredHeading: "精选学习路径",
+    featuredIntro: "率先构建的三条路径——从这里开始。",
+    availableLabel: "已上线",
+    comingSoonLabel: "即将推出",
+    lessonsPublishedLabel: "已发布 {n} 节课",
+    noLessonsYet: "即将推出",
+    comingSoonBody: "该路径下暂无已发布的课程。以下是规划中的内容:",
+    curriculumPreviewLabel: "规划中的课程大纲",
+    learningObjectivesLabel: "你将学到什么",
+    viewCourseLabel: "查看路径",
+    backToAcademyLabel: "← 返回学院",
+    prevLessonLabel: "上一课",
+    nextLessonLabel: "下一课",
+    prerequisitesLabel: "有帮助的背景知识",
+    relatedCompetenciesLabel: "相关核心能力",
+    courseNotFoundTitle: "未找到该路径",
+    courseNotFoundBody: "该学习路径尚不存在。",
+    lessonNotFoundTitle: "课程暂不可用",
+    lessonNotFoundBody: "该课程尚未发布,或并不存在。",
+    fallbackLanguageNotice: "此内容目前仅提供英文版本。越南语、日语和中文翻译将陆续补充。",
+  },
   latestVideo: {
     label: "11",
-    heading: "最新视频",
-    subtitle: "我YouTube频道上最新发布的视频。",
+    heading: "最新视频与洞见",
+    subtitle: "我YouTube频道上最新发布的视频,以及最新文章。",
     watchLabel: "在YouTube上观看",
     viewChannelLabel: "查看所有视频",
+    videoUnavailableTitle: "最新视频暂时无法显示",
+    videoUnavailableText: "目前无法连接到YouTube数据源——请直接前往频道查看最新视频。",
+    insightsCardLabel: "来自博客",
+    readArticleLabel: "阅读文章",
   },
   blog: {
     label: "01",
@@ -431,17 +714,23 @@ const zh: Content = {
     email: "doanhtran0801@gmail.com",
     linkedin: "LinkedIn",
     youtube: "YouTube",
+    facebook: "Facebook",
     form: {
       name: "姓名",
       email: "邮箱",
       company: "公司",
       message: "留言",
       submit: "发送信息",
+      sendViaEmailApp: "通过邮件应用发送",
       sending: "发送中...",
       success: "谢谢！您的留言已发送，我会尽快回复您。",
       error: "发生错误，请重试，或直接发邮件给我。",
+      mailtoHint: "在线提交功能尚未接入——此操作将打开您的邮件应用，并自动填入留言内容。",
     },
     directEmailNote: "更喜欢邮件联系？欢迎直接发送至",
+    homeTeaserHeading: "聊聊Financial AI",
+    homeTeaserText: "欢迎就Financial AI、系统架构及技术领导力相关机会进行交流。",
+    homeCtaLabel: "联系我",
   },
   footer: {
     copyright: "© 2026 Dan Tran (Trần Văn Doanh). 保留所有权利。",

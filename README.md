@@ -53,6 +53,43 @@ npm run build
 npm run start
 ```
 
+## Testing
+
+```bash
+npm ci                       # reproducible install (uses package-lock.json exactly)
+npm run lint                 # ESLint
+npx tsc --noEmit              # TypeScript, no output emitted
+npm run validate:content     # validate every Academy lesson's frontmatter
+npm run test:security        # Markdown-rendering sanitization fixtures (no browser needed)
+npm run test:youtube         # YouTube RSS integration fixtures, mocked fetch (no browser, no network)
+npm run build                 # production build
+npm run test:smoke           # builds + starts a production server + checks key routes respond correctly
+npm run test:e2e              # full Playwright browser regression suite (see below) — slowest, run last
+```
+
+`npm run test:e2e` drives a real Chromium browser against a real production build and checks
+22 end-to-end scenarios (navigation, language switching, search/filtering, lesson routing,
+accessibility, previous/next lesson links, and more). It needs one extra one-time setup step
+beyond `npm ci`, because `npm ci` installs the `playwright` *library* but not an actual browser
+binary:
+
+```bash
+npx playwright install --with-deps chromium
+```
+
+(`--with-deps` also installs the OS-level libraries Chromium needs on a bare Linux CI image;
+you can drop it on a dev machine where Playwright has already installed Chromium before.) The
+script writes a handful of clearly-labeled temporary "QA Fixture" lesson files to
+`src/content/academy/lessons/` so it has a published lesson to test against, runs the full
+suite, deletes those fixture files again, and performs one more clean production build —
+whether the tests passed, failed, or the script crashed partway through — so nothing it created
+for testing purposes is ever left behind to be committed or deployed.
+
+A minimal GitHub Actions workflow (`.github/workflows/quality-checks.yml`) runs lint, typecheck,
+content validation, the security/YouTube fixtures, the production build, and the route smoke
+test on every pull request — see that file for exactly what it checks and why `test:e2e` isn't
+included in CI by default (it's a slower full-browser suite; see the workflow's own comments).
+
 ## Confidentiality note
 
 Per the source content, client names, internal system/project names, and other confidential project details have been intentionally omitted from the Experience and Case Studies sections. Please keep it that way when adding new entries.

@@ -13,6 +13,7 @@ export default function Contact() {
   const { contact } = t;
   const [values, setValues] = useState({ name: "", email: "", company: "", message: "" });
   const [status, setStatus] = useState<Status>("idle");
+  const usingMailtoFallback = !FORMSPREE_ENDPOINT || FORMSPREE_ENDPOINT.includes("REPLACE_ME");
 
   const sendViaMailto = () => {
     const subject = encodeURIComponent(`Portfolio contact from ${values.name || ""}`);
@@ -107,6 +108,19 @@ export default function Contact() {
                   </a>
                 </dd>
               </div>
+              <div className="flex gap-3">
+                <dt className="text-muted w-28 shrink-0">{contact.facebook}</dt>
+                <dd>
+                  <a
+                    href={SOCIAL_LINKS.facebook}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-brand hover:text-foreground underline underline-offset-4"
+                  >
+                    facebook.com
+                  </a>
+                </dd>
+              </div>
             </dl>
 
             <p className="mt-8 text-xs text-muted">
@@ -159,8 +173,14 @@ export default function Contact() {
               disabled={status === "sending"}
               className="inline-flex items-center rounded-full bg-brand text-white px-6 py-3 text-sm font-semibold hover:opacity-85 transition-opacity disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              {status === "sending" ? contact.form.sending : contact.form.submit}
+              {status === "sending"
+                ? contact.form.sending
+                : usingMailtoFallback
+                  ? contact.form.sendViaEmailApp
+                  : contact.form.submit}
             </button>
+
+            {usingMailtoFallback && <p className="text-xs text-muted">{contact.form.mailtoHint}</p>}
 
             {status === "success" ? (
               <p className="text-sm text-brand">{contact.form.success}</p>

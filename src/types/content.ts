@@ -31,13 +31,60 @@ export type CaseStudy = {
   quoteAuthor?: string;
 };
 
+/**
+ * A single Core Competency item (e.g. "Banking", "Machine Learning") tagged
+ * with an honest status so the Competencies page never implies a skill is
+ * professional production experience when it is really a personal project,
+ * active study, or a forward-looking goal. See
+ * DAN_TRAN_ECOSYSTEM_PHASE1_IMPLEMENTATION_REPORT.md for the item-by-item
+ * rationale behind each classification.
+ */
+export type CompetencyStatus = "experience" | "project" | "learning" | "goal";
+
+export type Competency = {
+  code: string;
+  title: string;
+  statusGroups: {
+    status: CompetencyStatus;
+    items: string[];
+  }[];
+  /** Optional clarifying note — used when an item's classification needs
+   * a short honest caveat (e.g. distinguishing general, verified
+   * engineering experience from experience specific to this competency),
+   * so the distinction is visible rather than silently implied by
+   * where an item is or isn't listed. */
+  note?: string;
+};
+
+export type EcosystemPillarStatus = "available" | "roadmap";
+
+export type EcosystemPillar = {
+  title: string;
+  description: string;
+  status: EcosystemPillarStatus;
+  href?: string;
+};
+
+export type RoadmapStatus = "planned" | "research" | "prototype" | "in-development" | "published";
+
+export type RoadmapItem = {
+  title: string;
+  description: string;
+  status: RoadmapStatus;
+};
+
 export type Content = {
   meta: {
     title: string;
     description: string;
   };
   nav: {
+    home: string;
+    academy: string;
+    insights: string;
     about: string;
+    competencies: string;
+    ventures: string;
     highlights: string;
     experience: string;
     skills: string;
@@ -51,11 +98,18 @@ export type Content = {
   };
   hero: {
     name: string;
-    title: string;
-    tagline: string;
+    professionalHeadline: string;
+    eyebrow: string;
+    headline: string;
     description: string;
     techLine: string;
-    cta: string;
+    currentRoleLabel: string;
+    currentRoleValue: string;
+    specializationLabel: string;
+    specializationValue: string;
+    specializationNote: string;
+    primaryCta: string;
+    secondaryCta: string;
   };
   about: {
     label: string;
@@ -63,11 +117,41 @@ export type Content = {
     paragraphs: string[];
     growthLabel: string;
     growthLine: string;
+    homeTeaserHeading: string;
+    homeTeaserText: string;
+    readFullProfileLabel: string;
   };
   highlights: {
     label: string;
     heading: string;
     items: { value: string; label: string }[];
+  };
+  missionVision: {
+    label: string;
+    heading: string;
+    missionLabel: string;
+    mission: string;
+    visionLabel: string;
+    vision: string;
+    valuesLabel: string;
+    values: string[];
+  };
+  competencies: {
+    label: string;
+    heading: string;
+    subtitle: string;
+    statusLabels: Record<CompetencyStatus, string>;
+    items: Competency[];
+    homeCtaLabel: string;
+  };
+  ecosystem: {
+    label: string;
+    heading: string;
+    intro: string;
+    availableLabel: string;
+    roadmapLabel: string;
+    roadmapSectionLabel: string;
+    pillars: EcosystemPillar[];
   };
   experience: {
     label: string;
@@ -82,6 +166,8 @@ export type Content = {
   caseStudies: {
     label: string;
     heading: string;
+    homeIntro: string;
+    viewAllLabel: string;
     items: CaseStudy[];
   };
   aiProjects: {
@@ -89,6 +175,11 @@ export type Content = {
     heading: string;
     viewProjectLabel: string;
     items: { title: string; description: string; tech: string; url: string; image?: string }[];
+  };
+  ventures: {
+    label: string;
+    heading: string;
+    intro: string;
   };
   education: {
     label: string;
@@ -132,12 +223,76 @@ export type Content = {
     positioningHeading: string;
     positioningText: string[];
   };
+  // Phase 1.1: replaces CareerDirection in the actual information
+  // architecture (CareerDirection's "Senior Software Engineer / Cloud
+  // Engineer as primary identity" framing directly conflicted with the
+  // new Hero's Financial AI specialization). CareerDirection's own data
+  // above is left untouched for reference/rollback, just unrendered.
+  professionalRoadmap: {
+    label: string;
+    heading: string;
+    intro: string;
+    disclaimer: string;
+    phases: { years: string; title: string; description: string }[];
+  };
+  roadmap: {
+    label: string;
+    heading: string;
+    intro: string;
+    statusLabels: Record<RoadmapStatus, string>;
+    items: RoadmapItem[];
+  };
+  academy: {
+    label: string;
+    heading: string;
+    slogan: string;
+    intro: string;
+    introDetail: string;
+    searchPlaceholder: string;
+    allCategoriesLabel: string;
+    categoryLabels: {
+      "Finance Foundations": string;
+      "System Architecture": string;
+      "Artificial Intelligence": string;
+      "Governance & Consulting": string;
+    };
+    prioritizedLabel: string;
+    featuredLabel: string;
+    featuredHeading: string;
+    featuredIntro: string;
+    // Learner-facing status only — deliberately collapses the internal
+    // "planned" / "draft" / "archived" editorial states into one neutral
+    // "coming soon" label. Visitors don't need to know a track's internal
+    // authoring status, only whether it has something to read yet.
+    availableLabel: string;
+    comingSoonLabel: string;
+    lessonsPublishedLabel: string; // e.g. "{n} lessons published" — {n} replaced at render time
+    noLessonsYet: string;
+    comingSoonBody: string;
+    curriculumPreviewLabel: string;
+    learningObjectivesLabel: string;
+    viewCourseLabel: string;
+    backToAcademyLabel: string;
+    prevLessonLabel: string;
+    nextLessonLabel: string;
+    prerequisitesLabel: string;
+    relatedCompetenciesLabel: string;
+    courseNotFoundTitle: string;
+    courseNotFoundBody: string;
+    lessonNotFoundTitle: string;
+    lessonNotFoundBody: string;
+    fallbackLanguageNotice: string;
+  };
   latestVideo: {
     label: string;
     heading: string;
     subtitle: string;
     watchLabel: string;
     viewChannelLabel: string;
+    videoUnavailableTitle: string;
+    videoUnavailableText: string;
+    insightsCardLabel: string;
+    readArticleLabel: string;
   };
   blog: {
     label: string;
@@ -156,17 +311,23 @@ export type Content = {
     email: string;
     linkedin: string;
     youtube: string;
+    facebook: string;
     form: {
       name: string;
       email: string;
       company: string;
       message: string;
       submit: string;
+      sendViaEmailApp: string;
       sending: string;
       success: string;
       error: string;
+      mailtoHint: string;
     };
     directEmailNote: string;
+    homeTeaserHeading: string;
+    homeTeaserText: string;
+    homeCtaLabel: string;
   };
   footer: {
     copyright: string;

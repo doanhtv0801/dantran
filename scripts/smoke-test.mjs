@@ -1,0 +1,154 @@
+#!/usr/bin/env node
+/**
+ * Lightweight navigation/route smoke test. Run via `npm run test:smoke`
+ * (requires `npm run build` first — see the `pretest:smoke` script).
+ *
+ * Starts a production server on a throwaway port, fetches every route
+ * this phase is expected to serve, and fails if any of them don't return
+ * 200 or are missing an expected marker string. This is not a
+ * replacement for real tests (there is still no Jest/Vitest/Playwright
+ * suite in this repo — see the implementation report's Known
+ * Limitations), but it catches the most basic regression class: a route
+ * that 500s, a page that silently renders empty, or a draft/planned
+ * lesson that leaked into a public route.
+ */
+import { spawn } from "node:child_process";
+
+const PORT = 3977;
+const BASE = `http://localhost:${PORT}`;
+
+const ROUTES = [
+  { path: "/", expect: "Building Financial Intelligence" },
+  { path: "/about", expect: "About Me" },
+  { path: "/competencies", expect: "Five Core Competencies" },
+  { path: "/experience", expect: "Professional Experience" },
+  { path: "/case-studies", expect: "Featured Case Studies" },
+  { path: "/ventures", expect: "Previous Ventures" },
+  { path: "/academy", expect: "Financial AI Academy" },
+  { path: "/academy/financial-ai-fundamentals", expect: "Financial AI Fundamentals" },
+  { path: "/academy/does-not-exist-xyz", expect: "Track not found", expectStatus: 404 },
+  { path: "/contact", expect: "Contact" },
+  { path: "/blog", expect: "Blog" },
+  { path: "/blog/deep-practice-master-any-skill", expect: "Deep Practice" },
+  { path: "/robots.txt", expect: "Sitemap" },
+  { path: "/sitemap.xml", expect: "<urlset" },
+];
+
+// Phase 1.2 bugfix: this previously resolved as soon as ANY HTTP response
+// came back from BASE, without checking whether it was our own spawned
+// `next start` child that answered it. If PORT was already occupied by a
+// leftover process from an earlier, improperly-terminated run (see the
+// spawn/kill comments in main() below), our own `next start` fails
+// immediately with EADDRINUSE and exits non-zero — but the stale process
+// already on the port keeps answering fetches, so this resolved
+// "successfully" anyway and every route check below silently ran against
+// stale, pre-existing content instead of the build just produced. Racing
+// readiness against the spawned process's own exit catches that case
+// instead of masking it.
+function waitForServer(timeoutMs, serverProcess, getLog) {
+  const start = Date.now();
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const onExit = (code, signal) => {
+      if (settled) return;
+      settled = true;
+      reject(
+        new Error(
+          `Server process exited (code ${code}, signal ${signal}) before becoming ready — ` +
+            `is port ${PORT} already in use by another process?\n--- server log ---\n${getLog()}`
+        )
+      );
+    };
+    serverProcess.once("exit", onExit);
+
+    const tick = async () => {
+      if (settled) return;
+      try {
+        const res = await fetch(BASE);
+        if (res.status) {
+          settled = true;
+          serverProcess.removeListener("exit", onExit);
+          return resolve();
+        }
+      } catch {
+        // not up yet
+      }
+      if (Date.now() - start > timeoutMs) {
+        settled = true;
+        serverProcess.removeListener("exit", onExit);
+        return reject(new Error(`Server did not start in time\n--- server log ---\n${getLog()}`));
+      }
+      setTimeout(tick, 500);
+    };
+    tick();
+  });
+}
+
+async function main() {
+  console.log(`Starting production server on port ${PORT}...`);
+  // `detached: true` makes this child the leader of its own process
+  // group, so it (and the real `next-server` process npx itself spawns
+  // under it) can be torn down as a whole group in `finally` below —
+  // sending SIGTERM to just the immediate `npx` child does not reliably
+  // reach the actual Next.js server process, which was observed in this
+  // sandbox to leave an orphaned `next-server` listening on PORT after
+  // this script exited, silently serving stale content to a later run.
+  const server = spawn("npx", ["next", "start", "-p", String(PORT)], {
+    stdio: ["ignore", "pipe", "pipe"],
+    detached: true,
+  });
+
+  let serverLog = "";
+  server.stdout.on("data", (d) => (serverLog += d.toString()));
+  server.stderr.on("data", (d) => (serverLog += d.toString()));
+
+  const failures = [];
+  try {
+    await waitForServer(30000, server, () => serverLog.split("\n").slice(-40).join("\n"));
+
+    for (const route of ROUTES) {
+      const res = await fetch(`${BASE}${route.path}`);
+      const body = await res.text();
+      const expectedStatus = route.expectStatus ?? 200;
+      if (res.status !== expectedStatus) {
+        failures.push(`${route.path}: expected status ${expectedStatus}, got ${res.status}`);
+        continue;
+      }
+      if (route.expect && !body.includes(route.expect)) {
+        failures.push(`${route.path}: expected to find "${route.expect}" in the response body`);
+      }
+    }
+
+    // A draft lesson must never leak onto a public route.
+    const draftRes = await fetch(
+      `${BASE}/academy/financial-ai-fundamentals/what-makes-financial-ai-different`
+    );
+    if (draftRes.status !== 404) {
+      failures.push(
+        `draft lesson route returned ${draftRes.status} instead of 404 — a draft lesson leaked onto a public route`
+      );
+    }
+  } finally {
+    // Kill the whole process group (negative pid), not just the `npx`
+    // child — see the spawn comment above. Falls back to killing just the
+    // direct child if group-kill isn't available (e.g. already exited),
+    // so this never throws and blocks cleanup.
+    try {
+      process.kill(-server.pid, "SIGTERM");
+    } catch {
+      server.kill("SIGTERM");
+    }
+  }
+
+  if (failures.length > 0) {
+    console.error(`Smoke test FAILED (${failures.length} issue(s)):\n`);
+    for (const f of failures) console.error(`  - ${f}`);
+    console.error("\n--- server log (tail) ---\n" + serverLog.split("\n").slice(-40).join("\n"));
+    process.exit(1);
+  }
+
+  console.log(`Smoke test passed — ${ROUTES.length + 1} route(s) checked, 0 issues.`);
+  process.exit(0);
+}
+
+main();

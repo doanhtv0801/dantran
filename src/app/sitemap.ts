@@ -1,0 +1,51 @@
+import type { MetadataRoute } from "next";
+import { COURSES } from "@/content/academy/courses";
+import { getAllCoursesWithStats } from "@/lib/academy";
+import { blogSlugs } from "@/lib/blog";
+
+const BASE_URL = "https://dantran.vercel.app";
+
+/**
+ * Only real, publicly reachable routes are listed here — per the Phase 1
+ * brief's instruction to include "only real public routes and published
+ * content". Every /academy/[course] page is real and reachable (it shows
+ * either lessons or an honest curriculum preview), so all 12 are listed.
+ * /academy/[course]/[lesson] pages are listed only for lessons that are
+ * actually published — a draft lesson has no public route and so is
+ * correctly absent here too.
+ */
+export default function sitemap(): MetadataRoute.Sitemap {
+  const staticRoutes = [
+    "",
+    "/about",
+    "/competencies",
+    "/experience",
+    "/case-studies",
+    "/ventures",
+    "/academy",
+    "/contact",
+    "/blog",
+  ].map((route) => ({
+    url: `${BASE_URL}${route}`,
+    lastModified: new Date(),
+  }));
+
+  const courseRoutes = COURSES.map((c) => ({
+    url: `${BASE_URL}/academy/${c.slug}`,
+    lastModified: new Date(),
+  }));
+
+  const lessonRoutes = getAllCoursesWithStats().flatMap((course) =>
+    course.lessons.map((lesson) => ({
+      url: `${BASE_URL}/academy/${course.slug}/${lesson.slug}`,
+      lastModified: lesson.updatedDate ?? lesson.publishedDate ?? new Date(),
+    }))
+  );
+
+  const blogRoutes = blogSlugs.map((slug) => ({
+    url: `${BASE_URL}/blog/${slug}`,
+    lastModified: new Date(),
+  }));
+
+  return [...staticRoutes, ...courseRoutes, ...lessonRoutes, ...blogRoutes];
+}

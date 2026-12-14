@@ -1,0 +1,92 @@
+name: Quality checks
+
+# Minimal CI quality gate (Phase 1.2 §7). Intentionally does NOT build a
+# deploy step, a Vercel preview, or anything that touches production — this
+# workflow only ever reports pass/fail on a PR; it has no permission to
+# push, merge, or deploy anything, and should stay that way.
+on:
+  pull_request:
+    branches:
+      - main
+      - master
+      - "feature/**"
+  push:
+    branches:
+      - main
+      - master
+
+# Cancel superseded runs on the same PR/branch so a quick follow-up push
+# doesn't queue behind a stale run of an earlier commit.
+concurrency:
+  group: quality-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Lint, typecheck, content, security, build, smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # npm ci (not npm install) for a reproducible install from
+      # package-lock.json exactly, same as this repo's README documents.
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type check
+        run: npx tsc --noEmit
+
+      - name: Validate Academy content
+        run: npm run validate:content
+
+      - name: Markdown rendering security fixtures
+        run: npm run test:security
+
+      - name: YouTube integration fixtures (mocked, no real network call)
+        run: npm run test:youtube
+
+      - name: Production build
+        run: npm run build
+
+      - name: Route smoke test
+        run: npm run test:smoke
+
+  browser-regression:
+    name: Playwright browser regression suite
+    runs-on: ubuntu-latest
+    # Independent of the `checks` job above (not `needs:`) so a slow browser
+    # run never blocks fast feedback from the checks above — both must pass
+    # before a PR is considered green, but they run in parallel.
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # One-time-per-runner step `npm ci` does not cover: the actual browser
+      # binary (not just the `playwright` library). `--with-deps` installs
+      # the OS-level libraries Chromium needs on this bare Ubuntu image.
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      # This script builds the app (with its own temporary QA fixture
+      # lessons), runs the full 22-check suite, deletes the fixtures, and
+      # performs one more clean rebuild afterward so nothing fixture-related
+      # is ever left on disk — see scripts/playwright-regression.mjs's own
+      # header comment and the README's Testing section for the full
+      # explanation.
+      - name: Run Playwright regression suite
+        run: npm run test:e2e

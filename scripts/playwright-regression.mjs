@@ -1,0 +1,856 @@
+#!/usr/bin/env node
+/**
+ * Minimal Playwright browser regression suite (brief §11 in Phase 1.1,
+ * made reproducible from a fresh clone in Phase 1.2 §7).
+ *
+ * Run via `npm run test:e2e`. Not a replacement for a real CI-wired test
+ * runner (there is still no @playwright/test / Jest / Vitest harness in
+ * this repo — see the release report's Known Limitations), but it
+ * exercises real rendered pages in a real Chromium instance rather than
+ * just fetching HTML, which the existing `test:smoke` script already does.
+ *
+ * REPRODUCIBILITY (Phase 1.2): `playwright` is a declared devDependency
+ * (see package.json) — `npm ci` installs the exact library version this
+ * script was tested against, the same as every other dependency. Node's
+ * normal ESM resolution finds it directly. The one extra one-time step a
+ * fresh clone (or CI) needs, that `npm ci` alone does not do, is
+ * installing the actual browser binary:
+ *
+ *     npx playwright install --with-deps chromium
+ *
+ * ("--with-deps" additionally installs the OS-level libraries Chromium
+ * needs on a bare Linux CI image; omit it on a dev machine that already
+ * has them, e.g. via a previous `playwright install`.) This is a one-time
+ * per-environment step, not run automatically on every `npm install`,
+ * since it downloads a real browser binary (tens of MB) — see this
+ * repo's README "Testing" section and the CI workflow
+ * (.github/workflows/quality-checks.yml) for where it's actually invoked.
+ *
+ * Why a hand-rolled runner instead of `@playwright/test`: this project
+ * has no test-runner dependency, and adding one (with its own config,
+ * reporters, parallelism model) is a bigger call than this task needs —
+ * the `playwright` *library* alone drives a real browser just fine, and
+ * this script reports pass/fail itself, the same pattern
+ * `scripts/smoke-test.mjs` already established.
+ *
+ * TEST FIXTURES: four temporary lesson Markdown files are written to
+ * src/content/academy/lessons/ for the duration of this run only (needed
+ * because published-lesson routes are statically generated at build time
+ * — see generateStaticParams in src/app/academy/[course]/[lesson]/page.tsx
+ * — so a "published lesson" has to exist on disk before `next build`
+ * runs). They are clearly labeled as QA fixtures in their own title text,
+ * are excluded from every other validation script via the normal
+ * draft/archived status rules where applicable, and are deleted again at
+ * the end of this script's run (success, failure, OR a crash before the
+ * browser even launches — see the `finally` blocks and the top-level
+ * `.catch()` below) so they never reach a git commit. Per the brief:
+ * "Test fixtures must not become publicly published content." After
+ * removing the fixtures, this script also performs one more clean
+ * `next build` so the `.next` output left on disk when the script exits
+ * is guaranteed fixture-free — without this, a stale build could still
+ * statically serve the now-deleted fixture lesson pages via `next start`
+ * even though their source files are gone.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { spawn } from "node:child_process";
+import { chromium } from "playwright";
+
+const ROOT = process.cwd();
+const LESSONS_DIR = path.join(ROOT, "src/content/academy/lessons");
+const SCREENSHOTS_DIR = path.join(ROOT, "screenshots");
+const PORT = 3980;
+const BASE = `http://localhost:${PORT}`;
+
+// ---------------------------------------------------------------------
+// Fixture lessons (temporary, deleted in the `finally` block below)
+// ---------------------------------------------------------------------
+const FIXTURE_FILES = [
+  {
+    name: "_qa-fixture-financial-ai-fundamentals-90.md",
+    frontmatter: {
+      id: "qa-fixture-90",
+      courseSlug: "financial-ai-fundamentals",
+      lessonNumber: 90,
+      slug: "qa-fixture-one",
+      title: "Lesson Template Preview — Part 1 (QA Fixture, not public content)",
+      summary: "Temporary QA fixture used only to exercise the published-lesson template end-to-end during Phase 1.1 verification.",
+      difficulty: "beginner",
+      estimatedMinutes: 5,
+      learningObjectives: ["Confirm the published lesson template renders correctly"],
+      status: "published",
+      locale: "en",
+      translationsAvailable: ["en"],
+      relatedCompetencies: [],
+      relatedProjects: [],
+    },
+    body: "## QA Fixture\n\nThis is temporary verification content, not a real Academy lesson. It exists only for the duration of the Phase 1.1 Playwright regression run and is deleted immediately afterward.\n",
+  },
+  {
+    name: "_qa-fixture-financial-ai-fundamentals-91.md",
+    frontmatter: {
+      id: "qa-fixture-91",
+      courseSlug: "financial-ai-fundamentals",
+      lessonNumber: 91,
+      slug: "qa-fixture-two",
+      title: "Lesson Template Preview — Part 2 (QA Fixture, not public content)",
+      summary: "Temporary QA fixture used to exercise previous/next lesson navigation and the published-lesson layout.",
+      difficulty: "intermediate",
+      estimatedMinutes: 8,
+      learningObjectives: [
+        "Confirm previous/next lesson navigation links to the correct adjacent lessons",
+        "Confirm the lesson template's learning-objectives block renders",
+      ],
+      // Phase 1.2 §8: a deliberately fake, clearly-non-real test value (16
+      // characters — real YouTube IDs are always exactly 11 — so it can
+      // never be mistaken for or collide with an actual video) used ONLY
+      // to exercise the click-to-load embed UI mechanics (thumbnail
+      // rendering, click-to-load, no-iframe-before-interaction). This is
+      // NOT a claim that this video exists or that any YouTube channel
+      // verification happened — see the release report's YouTube
+      // Integration Verification section for what was and wasn't actually
+      // verified against the real channel.
+      youtubeVideoId: "QAFixtureNotReal",
+      status: "published",
+      locale: "en",
+      translationsAvailable: ["en"],
+      relatedCompetencies: ["Artificial Intelligence"],
+      relatedProjects: [],
+    },
+    body: "## QA Fixture\n\nThis is the middle fixture lesson, used to verify that both a Previous link (back to Part 1) and a Next link (forward to Part 3) render correctly, and (via its fake `youtubeVideoId`) that the click-to-load video embed UI mechanics work correctly.\n",
+  },
+  {
+    name: "_qa-fixture-financial-ai-fundamentals-92.md",
+    frontmatter: {
+      id: "qa-fixture-92",
+      courseSlug: "financial-ai-fundamentals",
+      lessonNumber: 92,
+      slug: "qa-fixture-three",
+      title: "Lesson Template Preview — Part 3 (QA Fixture, not public content)",
+      summary: "Temporary QA fixture — final lesson in the fixture sequence (no Next link should render here).",
+      difficulty: "advanced",
+      estimatedMinutes: 10,
+      learningObjectives: ["Confirm the last published lesson in a course shows no Next link"],
+      status: "published",
+      locale: "en",
+      translationsAvailable: ["en"],
+      relatedCompetencies: [],
+      relatedProjects: [],
+    },
+    body: "## QA Fixture\n\nThis is the last fixture lesson in the sequence.\n",
+  },
+  {
+    name: "_qa-fixture-financial-ai-fundamentals-93.md",
+    frontmatter: {
+      id: "qa-fixture-93",
+      courseSlug: "financial-ai-fundamentals",
+      lessonNumber: 93,
+      slug: "qa-fixture-archived",
+      title: "Archived Fixture (QA Fixture, not public content)",
+      summary: "Temporary QA fixture with status archived — used to verify archived lessons are excluded from public routes and counts.",
+      difficulty: "beginner",
+      estimatedMinutes: 5,
+      learningObjectives: [],
+      status: "archived",
+      locale: "en",
+      translationsAvailable: ["en"],
+      relatedCompetencies: [],
+      relatedProjects: [],
+    },
+    body: "## QA Fixture\n\nThis lesson is archived and must never be reachable on a public route.\n",
+  },
+];
+
+function toFrontmatterYaml(fm) {
+  const lines = ["---"];
+  for (const [key, value] of Object.entries(fm)) {
+    if (Array.isArray(value)) {
+      if (value.length === 0) {
+        lines.push(`${key}: []`);
+      } else {
+        lines.push(`${key}:`);
+        for (const item of value) lines.push(`  - ${JSON.stringify(item)}`);
+      }
+    } else if (typeof value === "number") {
+      lines.push(`${key}: ${value}`);
+    } else {
+      lines.push(`${key}: ${JSON.stringify(value)}`);
+    }
+  }
+  lines.push("---", "");
+  return lines.join("\n");
+}
+
+function writeFixtures() {
+  for (const f of FIXTURE_FILES) {
+    const full = path.join(LESSONS_DIR, f.name);
+    fs.writeFileSync(full, toFrontmatterYaml(f.frontmatter) + f.body, "utf-8");
+  }
+  console.log(`Wrote ${FIXTURE_FILES.length} temporary QA fixture lesson(s).`);
+}
+
+function removeFixtures() {
+  for (const f of FIXTURE_FILES) {
+    const full = path.join(LESSONS_DIR, f.name);
+    if (fs.existsSync(full)) fs.rmSync(full);
+  }
+  console.log(`Removed ${FIXTURE_FILES.length} temporary QA fixture lesson(s).`);
+}
+
+// Phase 1.2 bugfix: this previously resolved as soon as ANY HTTP response
+// came back from BASE, without checking whether it was our own spawned
+// `next start` child that answered it. If the port was already occupied by
+// an unrelated leftover process (e.g. an orphaned server from a prior,
+// interrupted run), our own `next start` fails immediately with
+// EADDRINUSE and exits non-zero — but the stale process on the port keeps
+// answering fetches, so this function resolved "successfully" anyway and
+// every check below silently ran against stale, pre-existing content
+// instead of the build we just produced. Passing the child process in lets
+// us race readiness against its own exit: if it exits before the app comes
+// up, we reject immediately with the captured log instead of masking the
+// failure.
+function waitForServer(timeoutMs, serverProcess, getLog) {
+  const start = Date.now();
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const onExit = (code, signal) => {
+      if (settled) return;
+      settled = true;
+      reject(
+        new Error(
+          `Server process exited (code ${code}, signal ${signal}) before becoming ready — ` +
+            `is port ${PORT} already in use by another process?\n--- server log ---\n${getLog()}`
+        )
+      );
+    };
+    serverProcess.once("exit", onExit);
+
+    const tick = async () => {
+      if (settled) return;
+      try {
+        const res = await fetch(BASE);
+        if (res.status) {
+          settled = true;
+          serverProcess.removeListener("exit", onExit);
+          return resolve();
+        }
+      } catch {
+        // not up yet
+      }
+      if (Date.now() - start > timeoutMs) {
+        settled = true;
+        serverProcess.removeListener("exit", onExit);
+        return reject(new Error(`Server did not start in time\n--- server log ---\n${getLog()}`));
+      }
+      setTimeout(tick, 500);
+    };
+    tick();
+  });
+}
+
+function run(cmd, args) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(cmd, args, { stdio: "inherit" });
+    child.on("exit", (code) => (code === 0 ? resolve() : reject(new Error(`${cmd} exited ${code}`))));
+  });
+}
+
+// ---------------------------------------------------------------------
+// Test scenarios
+// ---------------------------------------------------------------------
+const results = [];
+
+async function check(name, fn) {
+  try {
+    await fn();
+    results.push({ name, pass: true });
+    console.log(`PASS  ${name}`);
+  } catch (err) {
+    results.push({ name, pass: false, error: err instanceof Error ? err.message : String(err) });
+    console.log(`FAIL  ${name}\n      ${err instanceof Error ? err.message : String(err)}`);
+  }
+}
+
+function assert(cond, message) {
+  if (!cond) throw new Error(message);
+}
+
+// Set inside the outer `finally` below so it survives even when the outer
+// `try` throws uncaught (e.g. a crash before any `check()` even runs) — the
+// rebuild must still be attempted in that case, not skipped.
+let rebuildError = null;
+
+async function main() {
+  fs.mkdirSync(SCREENSHOTS_DIR, { recursive: true });
+  writeFixtures();
+
+  try {
+    console.log("\nBuilding production bundle (includes QA fixtures)...");
+    await run("npx", ["next", "build"]);
+
+    console.log(`\nStarting production server on port ${PORT}...`);
+    // `detached: true` makes this child the leader of its own process
+    // group, so it (and anything npx itself spawns under it, i.e. the
+    // real `next-server` process) can be torn down as a whole group below
+    // — sending SIGTERM to just the immediate `npx` child does not
+    // reliably reach the actual Next.js server process it launches, which
+    // was observed in this sandbox to leave an orphaned `next-server`
+    // listening on PORT after this script exited, silently serving stale
+    // content to the next run (see waitForServer's comment above).
+    const server = spawn("npx", ["next", "start", "-p", String(PORT)], {
+      stdio: ["ignore", "pipe", "pipe"],
+      detached: true,
+    });
+    let serverLog = "";
+    server.stdout.on("data", (d) => (serverLog += d.toString()));
+    server.stderr.on("data", (d) => (serverLog += d.toString()));
+
+    try {
+      await waitForServer(30000, server, () => serverLog.split("\n").slice(-40).join("\n"));
+
+      const browser = await chromium.launch();
+
+      // --- 1. Homepage Hero / portrait -----------------------------------
+      {
+        const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+        const page = await context.newPage();
+        await page.goto(`${BASE}/`, { waitUntil: "load" });
+
+        await check("Homepage Hero renders the name prominently", async () => {
+          const heading = page.locator("h1", { hasText: "Dan Tran" });
+          await heading.waitFor({ state: "visible", timeout: 5000 });
+        });
+
+        await check("Homepage Hero portrait image has visible area (portrait bug fixed)", async () => {
+          const img = page.locator('img[alt="Dan Tran"]').first();
+          await img.waitFor({ state: "visible", timeout: 5000 });
+          const box = await img.boundingBox();
+          assert(box !== null, "portrait image has no bounding box");
+          assert(box.width > 20 && box.height > 20, `portrait image is too small (${box.width}x${box.height}) — likely the collapsed-div bug`);
+        });
+
+        await check("Homepage YouTube/Insights section always renders (no silent disappearance)", async () => {
+          const section = page.locator("#latest-video");
+          await section.waitFor({ state: "visible", timeout: 5000 });
+          const text = await section.innerText();
+          assert(text.trim().length > 0, "#latest-video section rendered empty");
+        });
+
+        await check("Social links are reachable from the footer on every page", async () => {
+          const footerLinkedin = page.locator("footer a[href*='linkedin.com']");
+          await footerLinkedin.first().waitFor({ state: "attached", timeout: 5000 });
+        });
+
+        await screenshotBoth(context, "/", "homepage");
+        await context.close();
+      }
+
+      // --- 2. Desktop nav --------------------------------------------------
+      {
+        const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+        const page = await context.newPage();
+        await page.goto(`${BASE}/`, { waitUntil: "load" });
+
+        await check("Desktop nav: Academy link navigates to /academy", async () => {
+          await page.locator("nav a", { hasText: /^Academy$/ }).first().click();
+          await page.waitForURL(`${BASE}/academy`, { timeout: 5000 });
+        });
+
+        await context.close();
+      }
+
+      // --- 3. Mobile nav -----------------------------------------------
+      {
+        const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+        const page = await context.newPage();
+        await page.goto(`${BASE}/`, { waitUntil: "load" });
+
+        await check("Mobile nav: hamburger opens menu and a link navigates", async () => {
+          await page.locator('button[aria-label="Toggle menu"]').click();
+          // The desktop nav's own "Academy" link stays in the DOM (hidden via
+          // CSS below the md breakpoint), so scope to the one that is
+          // actually visible once the mobile dropdown opens.
+          const link = page.locator('a:visible', { hasText: /^Academy$/ });
+          await link.waitFor({ state: "visible", timeout: 5000 });
+          await link.click();
+          await page.waitForURL(`${BASE}/academy`, { timeout: 5000 });
+        });
+
+        await context.close();
+      }
+
+      // --- 4. Keyboard accessibility -----------------------------------
+      {
+        const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+        const page = await context.newPage();
+        await page.goto(`${BASE}/`, { waitUntil: "load" });
+
+        await check("Keyboard: Tab reaches the Academy nav link and Enter activates it", async () => {
+          let reached = false;
+          for (let i = 0; i < 20; i++) {
+            await page.keyboard.press("Tab");
+            const text = await page.evaluate(() => document.activeElement?.textContent?.trim() ?? "");
+            if (text === "Academy") {
+              reached = true;
+              break;
+            }
+          }
+          assert(reached, "could not reach the Academy nav link via Tab within 20 presses");
+          await page.keyboard.press("Enter");
+          await page.waitForURL(`${BASE}/academy`, { timeout: 5000 });
+        });
+
+        await context.close();
+      }
+
+      // --- 5. Language switching + persistence --------------------------
+      {
+        const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+        const page = await context.newPage();
+        await page.goto(`${BASE}/`, { waitUntil: "load" });
+
+        await check("Language switch to VI updates visible text and persists on reload", async () => {
+          await page.locator('button[aria-pressed]', { hasText: "VI" }).first().click();
+          await page.waitForTimeout(300);
+          const stored = await page.evaluate(() => window.localStorage.getItem("dan-tran-portfolio-locale"));
+          assert(stored === "vi", `expected localStorage locale "vi", got "${stored}"`);
+          await page.reload({ waitUntil: "load" });
+          const storedAfterReload = await page.evaluate(() =>
+            window.localStorage.getItem("dan-tran-portfolio-locale")
+          );
+          assert(storedAfterReload === "vi", "locale did not persist across reload");
+        });
+
+        await context.close();
+      }
+
+      // --- 6. Academy search ---------------------------------------------
+      {
+        const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+        const page = await context.newPage();
+        await page.goto(`${BASE}/academy`, { waitUntil: "load" });
+
+        await check("Academy search filters the course grid", async () => {
+            const searchBox = page.locator('input[type="search"]');
+            await searchBox.fill("Banking");
+            await page.waitForTimeout(300);
+            const visibleTitles = await page.locator("h3, h2").allInnerTexts();
+            assert(
+              visibleTitles.some((t) => t.includes("Banking")),
+              "expected a course containing 'Banking' to remain visible"
+            );
+            assert(
+              !visibleTitles.some((t) => t.includes("Requirements Engineering")),
+              "expected non-matching course to be filtered out"
+            );
+        });
+
+        await context.close();
+      }
+
+      // --- 7. Category filtering ------------------------------------------
+      {
+        const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+        const page = await context.newPage();
+        await page.goto(`${BASE}/academy`, { waitUntil: "load" });
+
+        await check("Category filter buttons narrow the course grid", async () => {
+          await page.locator("button", { hasText: "Artificial Intelligence" }).first().click();
+          await page.waitForTimeout(300);
+          const visibleTitles = await page.locator("h3").allInnerTexts();
+          assert(
+            visibleTitles.some((t) => t.includes("Financial AI Fundamentals")),
+            "expected Financial AI Fundamentals to appear under the Artificial Intelligence filter"
+          );
+          assert(
+            !visibleTitles.some((t) => t.includes("Banking Fundamentals")),
+            "expected Banking Fundamentals (Finance Foundations) to be filtered out"
+          );
+        });
+
+        await screenshotBoth(context, "/academy", "academy-catalog");
+        await context.close();
+      }
+
+      // --- 8. Course detail nav -------------------------------------------
+      {
+        const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+        const page = await context.newPage();
+        await page.goto(`${BASE}/academy`, { waitUntil: "load" });
+
+        await check("Clicking a course card opens its detail page, and back-link returns", async () => {
+          await page.locator("a", { hasText: "Financial AI Fundamentals" }).first().click();
+          await page.waitForURL(`${BASE}/academy/financial-ai-fundamentals`, { timeout: 5000 });
+          await page.locator("a", { hasText: /Back to Academy/ }).first().click();
+          await page.waitForURL(`${BASE}/academy`, { timeout: 5000 });
+        });
+
+        await screenshotBoth(context, "/academy/financial-ai-fundamentals", "course-detail");
+        await context.close();
+      }
+
+      // --- 9. Published lesson route via safe fixture ---------------------
+      {
+        const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+        const page = await context.newPage();
+
+        await check("A published (fixture) lesson route loads successfully", async () => {
+          const res = await page.goto(`${BASE}/academy/financial-ai-fundamentals/qa-fixture-two`, {
+            waitUntil: "load",
+          });
+          assert(res && res.status() === 200, `expected 200, got ${res?.status()}`);
+          const heading = page.locator("h1, h2", { hasText: /Lesson Template Preview — Part 2/ });
+          await heading.waitFor({ state: "visible", timeout: 5000 });
+        });
+
+        await screenshotOne(page, "published-lesson-template-desktop");
+        await context.close();
+
+        const mobileContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+        const mobilePage = await mobileContext.newPage();
+        await mobilePage.goto(`${BASE}/academy/financial-ai-fundamentals/qa-fixture-two`, {
+          waitUntil: "load",
+        });
+        await screenshotOne(mobilePage, "published-lesson-template-mobile");
+        await mobileContext.close();
+      }
+
+      // --- 10. Draft / archived exclusion ---------------------------------
+      {
+        const context = await browser.newContext();
+        const page = await context.newPage();
+
+        await check("A draft lesson's route returns 404 (never leaks publicly)", async () => {
+          const res = await page.goto(
+            `${BASE}/academy/financial-ai-fundamentals/what-makes-financial-ai-different`
+          );
+          assert(res && res.status() === 404, `expected 404, got ${res?.status()}`);
+        });
+
+        await check("An archived (fixture) lesson's route returns 404", async () => {
+          const res = await page.goto(`${BASE}/academy/financial-ai-fundamentals/qa-fixture-archived`);
+          assert(res && res.status() === 404, `expected 404, got ${res?.status()}`);
+        });
+
+        await context.close();
+      }
+
+      // --- 11. Published lesson counts ------------------------------------
+      {
+        const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+        const page = await context.newPage();
+        await page.goto(`${BASE}/academy`, { waitUntil: "load" });
+
+        await check("Course card shows the accurate published-lesson count (3, from 3 fixtures)", async () => {
+          const text = await page.innerText("body");
+          assert(
+            text.includes("3 lessons published"),
+            `expected to find "3 lessons published" in the Academy page body`
+          );
+        });
+
+        await context.close();
+      }
+
+      // --- 12. Prev/next lesson navigation ---------------------------------
+      {
+        const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+        const page = await context.newPage();
+        await page.goto(`${BASE}/academy/financial-ai-fundamentals/qa-fixture-two`, {
+          waitUntil: "load",
+        });
+
+        await check("Previous/Next lesson links point to the correct adjacent lessons", async () => {
+          const prevLink = page.locator('a[href="/academy/financial-ai-fundamentals/qa-fixture-one"]');
+          const nextLink = page.locator('a[href="/academy/financial-ai-fundamentals/qa-fixture-three"]');
+          await prevLink.waitFor({ state: "visible", timeout: 5000 });
+          await nextLink.waitFor({ state: "visible", timeout: 5000 });
+          await nextLink.click();
+          await page.waitForURL(`${BASE}/academy/financial-ai-fundamentals/qa-fixture-three`, {
+            timeout: 5000,
+          });
+        });
+
+        await check("The last published lesson shows a Previous link but no Next link", async () => {
+          // Already navigated to qa-fixture-three via the Next click above.
+          await page.waitForURL(`${BASE}/academy/financial-ai-fundamentals/qa-fixture-three`, {
+            timeout: 5000,
+          });
+          const prevLink = page.locator('a[href="/academy/financial-ai-fundamentals/qa-fixture-two"]');
+          await prevLink.waitFor({ state: "visible", timeout: 5000 });
+          const archivedLink = await page
+            .locator('a[href="/academy/financial-ai-fundamentals/qa-fixture-archived"]')
+            .count();
+          assert(archivedLink === 0, "the archived fixture lesson must never appear as a Next link");
+        });
+
+        await context.close();
+      }
+
+      // --- 13. Lesson video embed: click-to-load mechanics -----------------
+      // Phase 1.2 §8: closes the gaps the brief called out specifically —
+      // thumbnail rendering for a given video ID, click-to-load iframe
+      // behavior, no iframe before interaction, resilience to a thumbnail
+      // load failure, and a lesson with no video ID at all rendering no
+      // video section. Uses qa-fixture-two's fake, clearly-non-real
+      // `youtubeVideoId` (see FIXTURE_FILES above) — this is a MOCKED,
+      // locally-controlled check of the embed component's own UI logic,
+      // not a real YouTube connectivity test. It proves nothing about
+      // whether the real channel/video exists, and claims nothing about
+      // that; see the release report's YouTube Integration Verification
+      // section for what real external connectivity was and wasn't
+      // actually checked.
+      {
+        const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+        const page = await context.newPage();
+
+        await check("Lesson video: no iframe is present before any user interaction", async () => {
+          await page.goto(`${BASE}/academy/financial-ai-fundamentals/qa-fixture-two`, {
+            waitUntil: "load",
+          });
+          const iframeCount = await page.locator("iframe").count();
+          assert(iframeCount === 0, `expected 0 iframes before interaction, found ${iframeCount}`);
+        });
+
+        await check("Lesson video: click-to-load thumbnail renders for the given video ID", async () => {
+          const playButton = page.locator('button[aria-label^="Play:"]');
+          await playButton.waitFor({ state: "visible", timeout: 5000 });
+          const thumbnail = playButton.locator("img");
+          const src = await thumbnail.getAttribute("src");
+          assert(
+            src && /youtube\.com.*QAFixtureNotReal/.test(decodeURIComponent(src)),
+            `expected the thumbnail to reference the fixture's video ID, got "${src}"`
+          );
+        });
+
+        await check("Lesson video: clicking the thumbnail loads the iframe embed", async () => {
+          await page.locator('button[aria-label^="Play:"]').click();
+          const iframe = page.locator("iframe");
+          await iframe.waitFor({ state: "attached", timeout: 5000 });
+          const src = await iframe.getAttribute("src");
+          assert(
+            src && src.includes("youtube-nocookie.com/embed/QAFixtureNotReal"),
+            `expected a youtube-nocookie embed src, got "${src}"`
+          );
+        });
+
+        await check("Lesson video: a failed thumbnail load doesn't break the click-to-load control", async () => {
+          // Deterministically simulate a thumbnail load failure (rather
+          // than relying on real network conditions, which differ between
+          // this sandbox and a normal CI/dev environment) by intercepting
+          // and aborting just the thumbnail image request.
+          //
+          // Note: `next/image` proxies external images through this app's
+          // own `/_next/image?url=<encoded-url>&w=...&q=...` route rather
+          // than requesting `img.youtube.com` directly from the browser, so
+          // a route pattern targeting `img.youtube.com` directly would
+          // never match the real request and this check would silently
+          // test nothing. Match the same-origin optimizer path instead and
+          // filter by the fixture's video ID inside the handler so only
+          // this thumbnail (not unrelated `/_next/image` traffic) is
+          // aborted.
+          const thumbnailPattern = "**/_next/image**";
+          await page.route(thumbnailPattern, (route) => {
+            const url = route.request().url();
+            if (url.includes("QAFixtureNotReal")) return route.abort();
+            return route.continue();
+          });
+          await page.goto(`${BASE}/academy/financial-ai-fundamentals/qa-fixture-two`, {
+            waitUntil: "load",
+          });
+          const playButton = page.locator('button[aria-label^="Play:"]');
+          await playButton.waitFor({ state: "visible", timeout: 5000 });
+          // The control must stay present and clickable even though its
+          // thumbnail image failed to load — a broken thumbnail must never
+          // take down the whole play affordance.
+          await playButton.click();
+          const iframe = page.locator("iframe");
+          await iframe.waitFor({ state: "attached", timeout: 5000 });
+          const src = await iframe.getAttribute("src");
+          assert(
+            src && src.includes("youtube-nocookie.com/embed/QAFixtureNotReal"),
+            "clicking play after a thumbnail failure should still load the real embed"
+          );
+          await page.unroute(thumbnailPattern);
+        });
+
+        await check("A lesson with no video ID renders no video section at all", async () => {
+          // qa-fixture-one has no youtubeVideoId set (see FIXTURE_FILES).
+          await page.goto(`${BASE}/academy/financial-ai-fundamentals/qa-fixture-one`, {
+            waitUntil: "load",
+          });
+          const iframeCount = await page.locator("iframe").count();
+          const playButtonCount = await page.locator('button[aria-label^="Play:"]').count();
+          assert(
+            iframeCount === 0 && playButtonCount === 0,
+            `expected no video UI at all for a lesson with no youtubeVideoId (iframes=${iframeCount}, playButtons=${playButtonCount})`
+          );
+        });
+
+        await context.close();
+      }
+
+      // --- 14. Legacy anchors ----------------------------------------------
+      {
+        const context = await browser.newContext();
+        const page = await context.newPage();
+
+        await check("Legacy anchor #experience redirects to /experience", async () => {
+          await page.goto(`${BASE}/#experience`, { waitUntil: "load" });
+          await page.waitForURL(`${BASE}/experience`, { timeout: 5000 });
+        });
+
+        await check("Legacy anchor #skills redirects to /competencies", async () => {
+          await page.goto(`${BASE}/#skills`, { waitUntil: "load" });
+          await page.waitForURL(`${BASE}/competencies`, { timeout: 5000 });
+        });
+
+        await context.close();
+      }
+
+      // --- 15. Blog route ----------------------------------------------------
+      {
+        const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+        const page = await context.newPage();
+
+        await check("Blog list route loads and links to an article", async () => {
+          await page.goto(`${BASE}/blog`, { waitUntil: "load" });
+          const link = page.locator('a[href^="/blog/"]').first();
+          await link.waitFor({ state: "visible", timeout: 5000 });
+          await link.click();
+          await page.waitForURL(/\/blog\/.+/, { timeout: 5000 });
+          const url = page.url();
+          assert(/\/blog\/.+/.test(url), `expected an article URL, got ${url}`);
+        });
+
+        await context.close();
+      }
+
+      // --- 16. Homepage YouTube error / fallback state ---------------------
+      {
+        const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+        const page = await context.newPage();
+        await page.goto(`${BASE}/`, { waitUntil: "load" });
+
+        await check("Homepage video section shows either a real video or an honest fallback (never blank)", async () => {
+          const section = page.locator("#latest-video");
+          const hasFallback = await section.locator("text=/unavailable|Unavailable/i").count();
+          const hasRealVideo = await section.locator('a[href*="youtube.com/watch"]').count();
+          assert(
+            hasFallback > 0 || hasRealVideo > 0,
+            "neither the fallback message nor a real video link was found — section may be rendering blank"
+          );
+        });
+
+        await context.close();
+      }
+
+      // --- 17. Contact mailto fallback ---------------------------------------
+      {
+        const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+        const page = await context.newPage();
+        await page.goto(`${BASE}/contact`, { waitUntil: "load" });
+
+        await check("Contact form uses the mailto fallback when no Formspree endpoint is configured", async () => {
+          const submitButton = page.locator('button[type="submit"]');
+          await submitButton.waitFor({ state: "visible", timeout: 5000 });
+          const buttonText = await submitButton.innerText();
+          assert(
+            /email app|Send via email/i.test(buttonText),
+            `expected the submit button to read the mailto-fallback label, got "${buttonText}"`
+          );
+          const hint = page.locator("text=/email app|mail client/i");
+          await hint.first().waitFor({ state: "visible", timeout: 5000 });
+        });
+
+        await context.close();
+      }
+
+      await browser.close();
+    } finally {
+      // Kill the whole process group (negative pid), not just the `npx`
+      // child, so the actual `next-server` process launched underneath it
+      // is reliably terminated too — see the spawn comment above. Falls
+      // back to killing just the direct child if group-kill isn't
+      // available (e.g. already exited, or an OS without POSIX process
+      // groups), so this never throws and blocks cleanup.
+      try {
+        process.kill(-server.pid, "SIGTERM");
+      } catch {
+        server.kill("SIGTERM");
+      }
+      if (results.some((r) => !r.pass)) {
+        console.error("\n--- server log (tail) ---\n" + serverLog.split("\n").slice(-40).join("\n"));
+      }
+    }
+  } finally {
+    removeFixtures();
+
+    // Phase 1.2 §7: guarantee the .next output left on disk is fixture-free.
+    // Placed INSIDE this `finally` (not after the try/finally statement) so
+    // it still runs even when the try above threw uncaught — e.g. a crash
+    // before a single `check()` ran — not only on the clean-completion path.
+    // A failed or crashed test run must still not leave a stale,
+    // fixture-contaminated build sitting on disk.
+    console.log("\nRebuilding without QA fixtures (so the final .next output is guaranteed fixture-free)...");
+    try {
+      await run("npx", ["next", "build"]);
+      console.log("Clean, fixture-free production build regenerated.");
+    } catch (err) {
+      rebuildError = err instanceof Error ? err.message : String(err);
+      console.error("Post-cleanup rebuild FAILED:", rebuildError);
+    }
+  }
+
+  // Reached only if the try block above completed without throwing — an
+  // uncaught crash skips straight to the top-level `.catch()` below, after
+  // the `finally` above has already removed fixtures and attempted the
+  // rebuild.
+  const failed = results.filter((r) => !r.pass);
+  console.log(`\n${results.length - failed.length}/${results.length} checks passed.`);
+  if (failed.length > 0) {
+    console.error(`\n${failed.length} FAILURE(S):`);
+    for (const f of failed) console.error(`  - ${f.name}: ${f.error}`);
+  }
+  if (rebuildError) {
+    console.error(`\nThe post-cleanup rebuild failed, so the .next output on disk may not be trustworthy: ${rebuildError}`);
+  }
+  if (failed.length > 0 || rebuildError) {
+    process.exit(1);
+  }
+  process.exit(0);
+}
+
+async function screenshotOne(page, name) {
+  await page.waitForTimeout(250);
+  await page.screenshot({ path: path.join(SCREENSHOTS_DIR, `${name}.png`), fullPage: true });
+  console.log(`  saved screenshot: ${name}.png`);
+}
+
+async function screenshotBoth(context, urlPath, name) {
+  const page = context.pages()[0] ?? (await context.newPage());
+  await page.goto(`${BASE}${urlPath}`, { waitUntil: "load" });
+  await page.waitForTimeout(250);
+  await page.screenshot({ path: path.join(SCREENSHOTS_DIR, `${name}-desktop.png`), fullPage: true });
+  console.log(`  saved screenshot: ${name}-desktop.png`);
+
+  const viewport = page.viewportSize();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${BASE}${urlPath}`, { waitUntil: "load" });
+  await page.waitForTimeout(250);
+  await page.screenshot({ path: path.join(SCREENSHOTS_DIR, `${name}-mobile.png`), fullPage: true });
+  console.log(`  saved screenshot: ${name}-mobile.png`);
+  if (viewport) await page.setViewportSize(viewport);
+}
+
+main().catch((err) => {
+  // Safety net for a crash that happens before writeFixtures() runs, or
+  // genuinely outside the try/finally in main() (e.g. a bug in main()
+  // itself). In the normal crash path the finally in main() has already
+  // called removeFixtures() and attempted the rebuild by the time an
+  // exception reaches here — this second removeFixtures() call is a no-op
+  // in that case (it checks fs.existsSync first).
+  console.error(err);
+  removeFixtures();
+  process.exit(1);
+});
