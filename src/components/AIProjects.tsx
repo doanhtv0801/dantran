@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useLanguage } from "@/context/LanguageContext";
 import { Container, Eyebrow, SectionHeading, TechLine } from "./ui";
 
@@ -9,15 +10,23 @@ function monogram(title: string) {
   return letters.join("") || "P";
 }
 
+/**
+ * Renders the 5 existing personal projects under the new "Previous
+ * Ventures & AI Experiments" framing (Phase 1 brief §11). The project
+ * data itself (title/description/tech/url/image) still lives under
+ * t.aiProjects.items — only the section heading/intro now reads from the
+ * new t.ventures namespace, so no project content had to be duplicated.
+ */
 export default function AIProjects() {
   const { t } = useLanguage();
-  const { aiProjects } = t;
+  const { aiProjects, ventures } = t;
 
   return (
-    <section id="ai-projects" className="py-20 sm:py-28 bg-surface">
+    <section id="ventures" className="py-20 sm:py-28 bg-surface">
       <Container>
-        <Eyebrow label={aiProjects.label} text={t.nav.aiProjects} />
-        <SectionHeading className="mb-12">{aiProjects.heading}</SectionHeading>
+        <Eyebrow label={ventures.label} text={ventures.heading} />
+        <SectionHeading className="mb-4">{ventures.heading}</SectionHeading>
+        <p className="max-w-2xl text-base text-foreground/70 mb-12">{ventures.intro}</p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
           {aiProjects.items.map((item, i) => (
@@ -30,11 +39,12 @@ export default function AIProjects() {
             >
               <div className="relative aspect-video w-full overflow-hidden bg-brand-soft">
                 {item.image ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
+                  <Image
                     src={item.image}
                     alt={item.title}
-                    className="h-full w-full object-cover"
+                    fill
+                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                    className="object-cover"
                   />
                 ) : (
                   <div

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useLanguage } from "@/context/LanguageContext";
 import { SOCIAL_LINKS } from "@/lib/social";
 import type { LatestVideo } from "@/lib/youtube";
@@ -34,11 +35,12 @@ export default function LatestVideoClient({ video }: { video: LatestVideo | null
             rel="noopener noreferrer"
             className="group relative block aspect-video w-full overflow-hidden rounded-2xl border border-border bg-black"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <Image
               src={video.thumbnail}
               alt={video.title}
-              className="h-full w-full object-cover transition-transform group-hover:scale-105"
+              fill
+              sizes="(min-width: 768px) 480px, 100vw"
+              className="object-cover transition-transform group-hover:scale-105"
             />
             <span className="absolute inset-0 flex items-center justify-center transition-transform group-hover:scale-110">
               <PlayIcon />

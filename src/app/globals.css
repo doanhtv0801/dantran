@@ -1,16 +1,32 @@
 @import "tailwindcss";
 
+/*
+ * Financial Intelligence Ecosystem design tokens (Phase 1).
+ *
+ * --brand is intentionally an accessible-strength teal (#0f766e), not the
+ * raw "Financial Teal" (#14B8A6) named in the brief: #14B8A6 on white is
+ * ~2.5:1 contrast (fails WCAG AA). #0f766e is ~5.2-5.5:1 against both
+ * --background and --surface, so every existing component that already
+ * uses text-brand / bg-brand / border-brand (Tag, Eyebrow, Card accents,
+ * buttons, links) is re-themed to the new FinTech identity automatically,
+ * with the contrast requirement satisfied, and with zero per-component
+ * edits. The raw, brighter teal is kept as --teal-vivid for small
+ * decorative/non-text use only (icon fills, gradients on dark backgrounds).
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #14140f;
-  --muted: #6b6a63;
-  --border: #e7e5df;
-  --surface: #f7f6f1;
-  --accent: #14140f;
-  --dark: #101e42;
-  --dark-soft: #16295a;
-  --brand: #3f8fac;
-  --brand-soft: #eaf3f6;
+  --background: #f8fafc;
+  --foreground: #0b1420;
+  --muted: #5b6472;
+  --border: #e2e8f0;
+  --surface: #eef2f7;
+  --accent: #0b1420;
+  --navy: #07111f;
+  --navy-soft: #101b2f;
+  --brand: #0f766e;
+  --brand-soft: #e6f5f3;
+  --teal-vivid: #14b8a6;
+  --trust-blue: #2563eb;
+  --trust-blue-soft: #e8eefd;
 }
 
 @theme inline {
@@ -20,10 +36,13 @@
   --color-border: var(--border);
   --color-surface: var(--surface);
   --color-accent: var(--accent);
-  --color-dark: var(--dark);
-  --color-dark-soft: var(--dark-soft);
+  --color-navy: var(--navy);
+  --color-navy-soft: var(--navy-soft);
   --color-brand: var(--brand);
   --color-brand-soft: var(--brand-soft);
+  --color-teal-vivid: var(--teal-vivid);
+  --color-trust-blue: var(--trust-blue);
+  --color-trust-blue-soft: var(--trust-blue-soft);
   --font-sans: "Inter", "Helvetica Neue", Arial, "Hiragino Sans", "Hiragino Kaku Gothic ProN",
     "Noto Sans JP", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", ui-sans-serif, system-ui,
     sans-serif;
@@ -75,4 +94,34 @@ body {
   .reveal {
     animation: none;
   }
+}
+
+/* Skip-to-content link: visually hidden until keyboard-focused. */
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -3rem;
+  z-index: 100;
+  background: var(--brand);
+  color: #ffffff;
+  padding: 0.6rem 1rem;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: top 0.15s ease;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* Visible keyboard focus indicator across interactive elements. */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--trust-blue);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
