@@ -76,6 +76,7 @@ export const COURSES: CourseMeta[] = [
       "Database architecture patterns",
       "Enterprise integration approaches",
       "Design quality and review practices",
+      "Scalability and reliability patterns",
     ],
   },
   {
@@ -113,7 +114,9 @@ export const COURSES: CourseMeta[] = [
     prerequisites: ["financial-ai-fundamentals", "system-design"],
     plannedTopics: [
       "Architecture patterns for AI-powered systems",
-      "RAG system design basics",
+      "Embeddings and vector search fundamentals",
+      "RAG (Retrieval-Augmented Generation) system design",
+      "LLM application architecture — guardrails, orchestration, evaluation",
       "Where AI agents fit into a solution architecture",
     ],
   },

@@ -23,6 +23,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/case-studies",
     "/ventures",
     "/academy",
+    "/masterclasses",
     "/contact",
     "/blog",
   ].map((route) => ({

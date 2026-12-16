@@ -26,9 +26,15 @@ function PlayIcon() {
 // local, always-available data source — no network dependency) is shown
 // alongside it so "Insights" has a real presence on the homepage, not
 // just a nav link.
-export default function LatestVideoClient({ video }: { video: LatestVideo | null }) {
+export default function LatestVideoClient({
+  video,
+  relatedLesson,
+}: {
+  video: LatestVideo | null;
+  relatedLesson?: { courseSlug: string; slug: string };
+}) {
   const { t, locale } = useLanguage();
-  const { latestVideo } = t;
+  const { latestVideo, masterclasses } = t;
   const latestPost = blogPosts[0];
   const postTranslation = latestPost?.translations[locale];
 
@@ -37,7 +43,16 @@ export default function LatestVideoClient({ video }: { video: LatestVideo | null
       <Container>
         <Eyebrow label={latestVideo.label} text={latestVideo.heading} />
         <SectionHeading className="mb-4">{latestVideo.heading}</SectionHeading>
-        <p className="text-base text-foreground/70 mb-10 max-w-md">{latestVideo.subtitle}</p>
+        <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
+          <p className="text-base text-foreground/70 max-w-md">{latestVideo.subtitle}</p>
+          <Link
+            href="/masterclasses"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:gap-2.5 transition-all shrink-0"
+          >
+            {masterclasses.ctaLabel}
+            <span aria-hidden>→</span>
+          </Link>
+        </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
           {/* Video card — real video, or an honest unavailable state */}
@@ -81,6 +96,14 @@ export default function LatestVideoClient({ video }: { video: LatestVideo | null
                   >
                     {latestVideo.viewChannelLabel}
                   </a>
+                  {relatedLesson && (
+                    <Link
+                      href={`/academy/${relatedLesson.courseSlug}/${relatedLesson.slug}`}
+                      className="text-sm font-semibold text-foreground/70 hover:text-brand underline underline-offset-4"
+                    >
+                      {masterclasses.readLessonLabel}
+                    </Link>
+                  )}
                 </div>
               </div>
             </div>

@@ -2,13 +2,14 @@ import { Content } from "@/types/content";
 
 const en: Content = {
   meta: {
-    title: "Dan Tran — Senior Software Engineer | Cloud & AI | Bridge System Engineer",
+    title: "Dan Tran | Banking Technology, Financial AI & Solution Architecture",
     description:
-      "Japan-based software engineer with 9+ years of IT experience in enterprise software development, cloud technologies, and cross-cultural technical leadership.",
+      "Banking system engineer building toward Financial AI and solution architecture — 9+ years in enterprise software and cloud, developing in the open through the Financial AI Academy, Masterclass videos, and real banking/FinTech case studies.",
   },
   nav: {
     home: "Home",
     academy: "Academy",
+    masterclasses: "Masterclasses",
     insights: "Insights",
     about: "About",
     competencies: "Competencies",
@@ -806,12 +807,31 @@ const en: Content = {
     nextLessonLabel: "Next lesson",
     prerequisitesLabel: "Helpful background",
     relatedCompetenciesLabel: "Related competencies",
+    relatedLessonsLabel: "Related lessons",
     courseNotFoundTitle: "Track not found",
     courseNotFoundBody: "This learning track doesn't exist yet.",
     lessonNotFoundTitle: "Lesson not available",
     lessonNotFoundBody: "This lesson hasn't been published yet, or doesn't exist.",
     fallbackLanguageNotice:
       "This content is only available in English so far. Vietnamese, Japanese, and Chinese translations will be added over time.",
+  },
+  masterclasses: {
+    label: "Masterclasses",
+    heading: "Masterclass Library",
+    intro:
+      "Short, focused videos on banking technology, financial AI, and solution architecture — watch on YouTube, then go deeper with the related Academy lesson.",
+    searchPlaceholder: "Search masterclasses by title or topic",
+    allSeriesLabel: "All series",
+    allTracksLabel: "All tracks",
+    watchOnYouTubeLabel: "Watch on YouTube",
+    readLessonLabel: "Read the Academy lesson",
+    emptyStateTitle: "No masterclasses published yet",
+    emptyStateBody:
+      "New masterclasses are added as they're recorded and verified. In the meantime, explore the Academy or the YouTube channel directly.",
+    exploreAcademyLabel: "Explore the Academy",
+    visitChannelLabel: "Visit the YouTube channel",
+    noResultsLabel: "No masterclasses match your search.",
+    ctaLabel: "Watch Masterclasses",
   },
   latestVideo: {
     label: "11",

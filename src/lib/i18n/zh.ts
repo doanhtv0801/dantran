@@ -2,13 +2,14 @@ import { Content } from "@/types/content";
 
 const zh: Content = {
   meta: {
-    title: "Dan Tran — 高级软件工程师 | 云计算与人工智能 | 桥梁系统工程师",
+    title: "Dan Tran | 银行科技、金融AI与解决方案架构",
     description:
-      "常驻日本的软件工程师,拥有9年以上IT行业经验,专注于企业级软件开发、云计算技术以及跨文化技术领导力。",
+      "银行系统工程师,正在金融AI与解决方案架构方向深耕——凭借9年以上企业软件与云计算经验,通过Financial AI Academy、大师课视频及真实银行/FinTech案例公开学习与分享。",
   },
   nav: {
     home: "首页",
     academy: "学院",
+    masterclasses: "大师课",
     insights: "洞察",
     about: "关于我",
     competencies: "核心能力",
@@ -680,11 +681,30 @@ const zh: Content = {
     nextLessonLabel: "下一课",
     prerequisitesLabel: "有帮助的背景知识",
     relatedCompetenciesLabel: "相关核心能力",
+    relatedLessonsLabel: "相关课程",
     courseNotFoundTitle: "未找到该路径",
     courseNotFoundBody: "该学习路径尚不存在。",
     lessonNotFoundTitle: "课程暂不可用",
     lessonNotFoundBody: "该课程尚未发布,或并不存在。",
     fallbackLanguageNotice: "此内容目前仅提供英文版本。越南语、日语和中文翻译将陆续补充。",
+  },
+  masterclasses: {
+    label: "大师课",
+    heading: "大师课库",
+    intro:
+      "关于银行科技、金融AI与解决方案架构的精简视频——先在YouTube观看，再深入阅读相关的Academy课程。",
+    searchPlaceholder: "按标题或主题搜索大师课",
+    allSeriesLabel: "所有系列",
+    allTracksLabel: "所有方向",
+    watchOnYouTubeLabel: "在YouTube观看",
+    readLessonLabel: "阅读相关课程",
+    emptyStateTitle: "暂无已发布的大师课",
+    emptyStateBody:
+      "新的大师课将在录制并核实后陆续添加。在此之前，欢迎浏览Academy或直接访问YouTube频道。",
+    exploreAcademyLabel: "浏览Academy",
+    visitChannelLabel: "访问YouTube频道",
+    noResultsLabel: "没有符合搜索条件的大师课。",
+    ctaLabel: "观看大师课",
   },
   latestVideo: {
     label: "11",

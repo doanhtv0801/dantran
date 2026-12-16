@@ -204,7 +204,7 @@ export function EcosystemOverview() {
  * which can't run in this client component. */
 export function AcademyTeaser({ courses }: { courses: CourseWithStats[] }) {
   const { t } = useLanguage();
-  const { academy } = t;
+  const { academy, masterclasses } = t;
   const prioritized = courses.filter((c) => c.prioritized);
 
   return (
@@ -243,13 +243,22 @@ export function AcademyTeaser({ courses }: { courses: CourseWithStats[] }) {
           );
         })}
       </div>
-      <Link
-        href="/academy"
-        className="mt-8 inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:gap-2.5 transition-all"
-      >
-        {academy.heading}
-        <span aria-hidden>→</span>
-      </Link>
+      <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3">
+        <Link
+          href="/academy"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:gap-2.5 transition-all"
+        >
+          {academy.heading}
+          <span aria-hidden>→</span>
+        </Link>
+        <Link
+          href="/masterclasses"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-foreground/70 hover:text-brand hover:gap-2.5 transition-all"
+        >
+          {masterclasses.ctaLabel}
+          <span aria-hidden>→</span>
+        </Link>
+      </div>
     </Section>
   );
 }

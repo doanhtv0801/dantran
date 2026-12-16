@@ -81,6 +81,7 @@ export type Content = {
   nav: {
     home: string;
     academy: string;
+    masterclasses: string;
     insights: string;
     about: string;
     competencies: string;
@@ -277,11 +278,28 @@ export type Content = {
     nextLessonLabel: string;
     prerequisitesLabel: string;
     relatedCompetenciesLabel: string;
+    relatedLessonsLabel: string;
     courseNotFoundTitle: string;
     courseNotFoundBody: string;
     lessonNotFoundTitle: string;
     lessonNotFoundBody: string;
     fallbackLanguageNotice: string;
+  };
+  masterclasses: {
+    label: string;
+    heading: string;
+    intro: string;
+    searchPlaceholder: string;
+    allSeriesLabel: string;
+    allTracksLabel: string;
+    watchOnYouTubeLabel: string;
+    readLessonLabel: string;
+    emptyStateTitle: string;
+    emptyStateBody: string;
+    exploreAcademyLabel: string;
+    visitChannelLabel: string;
+    noResultsLabel: string;
+    ctaLabel: string;
   };
   latestVideo: {
     label: string;

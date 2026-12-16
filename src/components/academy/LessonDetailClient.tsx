@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useLanguage } from "@/context/LanguageContext";
 import { PageContainer, Breadcrumb, SectionHeading, Tag, StatusLabel } from "@/components/ui";
 import type { Lesson, CourseMeta } from "@/types/academy";
+import type { LessonVideo } from "@/lib/lessonVideo";
 
 function YouTubeEmbed({ videoId, title }: { videoId: string; title: string }) {
   const [loaded, setLoaded] = useState(false);
@@ -46,18 +47,28 @@ function YouTubeEmbed({ videoId, title }: { videoId: string; title: string }) {
   );
 }
 
-type AdjacentLesson = { slug: string; title: string };
+type AdjacentLesson = { slug: string; title: string; courseSlug?: string };
 
 export default function LessonDetailClient({
   lesson,
   course,
   prevLesson,
   nextLesson,
+  video,
+  relatedLessons,
 }: {
   lesson: Lesson;
   course: CourseMeta;
   prevLesson?: AdjacentLesson;
   nextLesson?: AdjacentLesson;
+  /** Resolved via resolveLessonVideo() server-side — may come from a
+   * Masterclass registry entry (relatedMasterclassId) or the lesson's own
+   * legacy youtubeVideoId. Null when the lesson has no video yet. */
+  video?: LessonVideo | null;
+  /** Other lessons this one points to via relatedLessonIds, already
+   * resolved to real published lessons (unresolved ids are silently
+   * dropped server-side — never shown as a broken link). */
+  relatedLessons?: AdjacentLesson[];
 }) {
   const { t, locale } = useLanguage();
   const { academy } = t;
@@ -105,9 +116,9 @@ export default function LessonDetailClient({
         </div>
       )}
 
-      {lesson.youtubeVideoId && (
+      {video && (
         <div className="mb-10">
-          <YouTubeEmbed videoId={lesson.youtubeVideoId} title={lesson.title} />
+          <YouTubeEmbed videoId={video.videoId} title={video.title} />
         </div>
       )}
 
@@ -126,6 +137,26 @@ export default function LessonDetailClient({
               <Tag key={c}>{c}</Tag>
             ))}
           </div>
+        </div>
+      )}
+
+      {relatedLessons && relatedLessons.length > 0 && (
+        <div className="mt-10 border-t border-border pt-6">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted mb-4">
+            {academy.relatedLessonsLabel}
+          </p>
+          <ul className="space-y-2">
+            {relatedLessons.map((rl) => (
+              <li key={`${rl.courseSlug}-${rl.slug}`}>
+                <Link
+                  href={`/academy/${rl.courseSlug}/${rl.slug}`}
+                  className="text-sm font-semibold text-brand hover:text-foreground transition-colors"
+                >
+                  {rl.title} →
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 

@@ -766,6 +766,72 @@ async function main() {
         await context.close();
       }
 
+      // --- 18. Masterclass Library (Phase 2) --------------------------------
+      {
+        const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+        const page = await context.newPage();
+        await page.goto(`${BASE}/`, { waitUntil: "load" });
+
+        await check("Desktop nav: Masterclasses link navigates to /masterclasses", async () => {
+          await page.locator("nav a", { hasText: /^Masterclasses$/ }).first().click();
+          await page.waitForURL(`${BASE}/masterclasses`, { timeout: 5000 });
+        });
+
+        await check("Masterclass Library heading renders", async () => {
+          const heading = page.locator("h2", { hasText: "Masterclass Library" });
+          await heading.waitFor({ state: "visible", timeout: 5000 });
+        });
+
+        await check("Masterclass Library shows an honest empty state (no fabricated entries)", async () => {
+          // The registry (src/content/masterclasses/entries.ts) is
+          // deliberately empty until real, verified video data is
+          // supplied — the page must say so rather than showing nothing
+          // or inventing cards. If this ever starts failing because real
+          // entries were added, replace this check with one that asserts
+          // real cards render instead of the empty state.
+          const empty = page.locator("text=/No masterclasses published yet/i");
+          await empty.waitFor({ state: "visible", timeout: 5000 });
+          const academyLink = page.locator('a[href="/academy"]', { hasText: /Explore the Academy/i });
+          await academyLink.waitFor({ state: "visible", timeout: 5000 });
+          const channelLink = page.locator('a[href*="youtube.com"]', { hasText: /Visit the YouTube channel/i });
+          await channelLink.waitFor({ state: "visible", timeout: 5000 });
+        });
+
+        await screenshotBoth(context, "/masterclasses", "masterclass-library");
+        await context.close();
+      }
+
+      // --- 19. Masterclass Library mobile nav -------------------------------
+      {
+        const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+        const page = await context.newPage();
+        await page.goto(`${BASE}/`, { waitUntil: "load" });
+
+        await check("Mobile nav: Masterclasses link is present and navigates", async () => {
+          await page.locator('button[aria-label="Toggle menu"]').click();
+          const link = page.locator('a:visible', { hasText: /^Masterclasses$/ });
+          await link.waitFor({ state: "visible", timeout: 5000 });
+          await link.click();
+          await page.waitForURL(`${BASE}/masterclasses`, { timeout: 5000 });
+        });
+
+        await context.close();
+      }
+
+      // --- 20. Sitemap includes the Masterclass Library ----------------------
+      {
+        const context = await browser.newContext();
+        const page = await context.newPage();
+
+        await check("sitemap.xml lists /masterclasses", async () => {
+          await page.goto(`${BASE}/sitemap.xml`, { waitUntil: "load" });
+          const body = await page.content();
+          assert(/\/masterclasses<\/loc>/.test(body), "expected <loc>.../masterclasses</loc> in sitemap.xml");
+        });
+
+        await context.close();
+      }
+
       await browser.close();
     } finally {
       // Kill the whole process group (negative pid), not just the `npx`

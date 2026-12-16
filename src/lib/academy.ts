@@ -142,6 +142,10 @@ export function loadAllLessons(): { lessons: Lesson[]; issues: ContentValidation
     numberSet.add(fm.lessonNumber as number);
     seenNumbersPerCourse.set(fm.courseSlug as string, numberSet);
 
+    if (fm.relatedLessonIds?.includes(fm.id as string)) {
+      issues.push({ file, message: `relatedLessonIds includes its own id "${fm.id}"` });
+    }
+
     const html = sanitizeLessonHtml(marked.parse(content, { async: false }) as string);
 
     lessons.push({
@@ -155,6 +159,8 @@ export function loadAllLessons(): { lessons: Lesson[]; issues: ContentValidation
       estimatedMinutes: fm.estimatedMinutes as number,
       learningObjectives: fm.learningObjectives ?? [],
       youtubeVideoId: fm.youtubeVideoId,
+      relatedMasterclassId: fm.relatedMasterclassId,
+      relatedLessonIds: fm.relatedLessonIds ?? [],
       status: fm.status as ContentStatus,
       locale: fm.locale as Lesson["locale"],
       translationsAvailable: fm.translationsAvailable ?? [fm.locale as Lesson["locale"]],
@@ -212,4 +218,16 @@ export function getCourseWithStats(slug: string): CourseWithStats | undefined {
 export function getPublishedLesson(courseSlug: string, lessonSlug: string): Lesson | undefined {
   const course = getCourseWithStats(courseSlug);
   return course?.lessons.find((l) => l.slug === lessonSlug);
+}
+
+/** Resolves a lesson's relatedLessonIds to real, published lessons only —
+ * an id that doesn't exist or points to a draft/planned lesson is silently
+ * dropped rather than rendered as a broken link (same "never link to
+ * something a visitor can't reach" rule as prev/next nav). */
+export function getRelatedLessons(lesson: Lesson): Lesson[] {
+  if (!lesson.relatedLessonIds || lesson.relatedLessonIds.length === 0) return [];
+  const published = getPublishedLessons();
+  return lesson.relatedLessonIds
+    .map((id) => published.find((l) => l.id === id))
+    .filter((l): l is Lesson => Boolean(l));
 }
