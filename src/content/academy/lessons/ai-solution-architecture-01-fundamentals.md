@@ -11,9 +11,10 @@ learningObjectives:
   - "Explain the difference between an AI model and a complete AI solution, and name the building blocks that close that gap"
   - "Describe why security, governance, and observability are cross-cutting concerns rather than a single layer in the stack"
   - "Explain how risk classification — not a blanket rule — determines whether a given AI output needs human review before it reaches a decision"
-status: "draft"
+status: "published"
 locale: "en"
 translationsAvailable: ["en"]
+publishedDate: "2026-12-16"
 relatedCompetencies: ["Artificial Intelligence", "System & Solution Architecture"]
 relatedLessonIds: ["ai-solution-architecture-02", "ai-solution-architecture-03"]
 relatedProjects: []
@@ -22,10 +23,7 @@ relatedProjects: []
 *All institutions, products, and figures in this lesson — including
 Meridian Bank and the Meridian Planning Assistant — are fictional, for
 illustration only. Any number given (time savings, adoption, etc.) is
-explicitly illustrative, not a measured result. This masterclass video is
-not yet verified in the Masterclass registry.* (Full editorial/status
-history for this draft is tracked separately — see
-`CONTENT_EDITORIAL_NOTES.md`, not part of the published lesson body.)
+explicitly illustrative, not a measured result.*
 
 ## Business Problem
 
@@ -151,16 +149,22 @@ context from the knowledge layer (a read-only lookup, not a business
 action) → the model is called through the model adapter → the
 orchestrator interprets the response as a **model proposal**, which is
 one of two kinds. An **informational or read-only** proposal (an
-explanation, a summary of already-visible data) returns directly as the
-response. A proposal for a **consequential action** (anything beyond
-reading data the user is already authorized to see — a transfer, an
-account change) never reaches a business tool directly: it goes through
-policy and authorization checks, then risk classification, then — if the
-classification requires it — a human-approval step, and only an
-authorized, (where required) approved proposal reaches tool execution.
-Either way, the outcome is written to the audit pipeline before it's
-considered final (see "Security and Governance" below for the full
-chain, and ARC-001 for the formal version).
+explanation, a summary of already-visible data) still passes through
+output validation — schema/content checks that apply regardless of
+risk category — before it returns as the response. A proposal for a
+**consequential action** (anything beyond reading data the user is
+already authorized to see — a transfer, an account change) never reaches
+a business tool directly: it goes through policy and authorization
+checks, then risk classification, then — if the classification requires
+it — a human-approval step. Only an authorized, (where required)
+approved proposal reaches **audit intent recording** — the proposed
+action and its authorization/approval decision written durably to the
+audit store — and only after that write succeeds does it reach tool
+execution; execution's actual outcome (succeeded, failed, or uncertain)
+is then recorded as a separate, later audit event, not an edit to the
+first one. Either way, review and authorization cannot be shortcut: see
+"Security and Governance" below for the full chain, and ARC-001 §13 for
+the formal version (including reconciliation and idempotency).
 
 ## Architecture Diagram
 
@@ -179,41 +183,53 @@ Client → API Gateway (auth) → Orchestration Layer ──► Knowledge / Data
        (e.g. an explanation)                         action (transfer, account
                  │                                   change — NOT executed yet)
                  ▼                                              │
-       Response to Client                                       ▼
-                                                   Policy and Authorization
-                                                   Checks (identity, permissions,
-                                                   resource ownership, policy —
-                                                   independent of the model)
-                                                              │
-                                                              ▼
-                                                      Risk Classification
-                                                              │
-                                                              ▼
-                                                  Requires human approval?
-                                                   │                    │
-                                                  No                   Yes
-                                                   │                    ▼
-                                                   │          Human Review Queue
-                                                   │             │    │     │
-                                                   │        Approved │  Unavailable
-                                                   │             │ Rejected  │
-                                                   │             │   │       ▼
-                                                   │             │   ▼   FAIL CLOSED
-                                                   │             │  Refused   (no
-                                                   │             │  response  execution)
-                                                   ▼             ▼
-                                             Tool Execution (business tools
-                                             & APIs — the ONLY path that can
-                                             reach them; never invoked
-                                             directly from the model's output)
-                                                       │
-                                                       ▼
-                                             Audit Outcome (recorded before
-                                             the action is considered
-                                             complete — see ARC-001 §9, §13)
-                                                       │
-                                                       ▼
-                                             Response to Client
+       Output Validation (schema/content                        ▼
+       checks — applies here too, not                Policy and Authorization
+       only to consequential actions)                  Checks (identity, permissions,
+                 │                                    resource ownership, policy —
+                 ▼                                    independent of the model)
+       Response to Client                                        │
+                                                                   ▼
+                                                           Risk Classification
+                                                                   │
+                                                                   ▼
+                                                       Requires human approval?
+                                                        │                    │
+                                                       No                   Yes
+                                                        │                    ▼
+                                                        │          Human Review Queue
+                                                        │             │    │     │
+                                                        │        Approved │  Unavailable
+                                                        │             │ Rejected  │
+                                                        │             │   │       ▼
+                                                        │             │   ▼   FAIL CLOSED
+                                                        │             │  Refused   (no
+                                                        │             │  response  execution)
+                                                        ▼             ▼
+                                                  Audit Intent Recorded (proposed
+                                                  action + authorization/approval
+                                                  decision written durably — the
+                                                  ONLY gate into execution; see
+                                                  ARC-001 §13)
+                                                        │
+                                                        ▼
+                                              Tool Execution (business tools &
+                                              APIs — carries an idempotency key
+                                              for safe retry; the ONLY path
+                                              that can reach them; never
+                                              invoked directly from the
+                                              model's output)
+                                                        │
+                                                        ▼
+                                              Execution Outcome Recorded (a
+                                              separate, appended audit event —
+                                              succeeded / failed / uncertain;
+                                              an uncertain outcome enters
+                                              reconciliation rather than being
+                                              guessed at — see ARC-001 §13)
+                                                        │
+                                                        ▼
+                                              Response to Client
 
    (Cross-cutting: security, governance, observability apply inside
     every step above — not a separate box bolted on top.)
@@ -277,13 +293,29 @@ it stops catching anything.
 For anything beyond a read-only, informational response, the control
 flow is a specific chain, not a single yes/no check: **Model Proposal →
 Policy and Authorization Checks → Risk Classification → Required Human
-Approval → Tool Execution → Audit Outcome.** Each stage can end the
-chain early — an unauthorized proposal is refused before risk
-classification even runs; a rejected or unapproved consequential action
-never reaches tool execution; and if the human-review queue itself is
-unavailable, the system fails closed (no execution), rather than treating
-"no reviewer available" as equivalent to "approved." See the Architecture
-Diagram above for the full branching, including these fallback paths.
+Approval → Audit Intent Recorded → Tool Execution → Execution Outcome
+Recorded.** Each stage can end the chain early — an unauthorized proposal
+is refused before risk classification even runs; a rejected or unapproved
+consequential action never reaches tool execution; and if the
+human-review queue itself is unavailable, the system fails closed (no
+execution), rather than treating "no reviewer available" as equivalent to
+"approved." There is no path from "proposed" to "executed" that skips
+authorization or, where required, human approval — audit intent recording
+sits between approval and execution specifically so that what was
+authorized is durably on record before anything happens, not only
+afterward. See the Architecture Diagram above for the full branching,
+including these fallback paths.
+
+Recording that an action is authorized and recording what actually
+happened when it ran are kept as two separate events, not one record
+edited in place (ARC-001 §13) — the first makes "what was approved"
+answerable even if execution never completes; the second captures the
+real outcome, including "uncertain" as its own state (e.g. a timed-out
+execution call) rather than being guessed at and forced into
+success/failure. An uncertain outcome is resolved later by a
+reconciliation process, not by assuming the best case. Execution calls
+also carry an idempotency key, so that resolving an uncertain outcome
+with a retry can't itself cause the same action to run twice.
 
 A useful way to think about it, illustrative rather than a fixed standard:
 
@@ -364,10 +396,10 @@ arithmetic is not.
 
 ## Related Content
 
-- Lesson 2 — *RAG Architecture* (`ai-solution-architecture-02`, draft):
+- Lesson 2 — *RAG Architecture* (`ai-solution-architecture-02`):
   expands the knowledge/data layer introduced here.
-- Lesson 3 — *LLM Application Architecture* (`ai-solution-architecture-03`,
-  draft): expands the application layer's guardrails, authorization, and
+- Lesson 3 — *LLM Application Architecture* (`ai-solution-architecture-03`):
+  expands the application layer's guardrails, authorization, and
   failure handling introduced here.
 - Reference Architecture ARC-001 *Financial AI Solution Architecture*
   (`src/content/architecture/`, draft, not public): the formal reference

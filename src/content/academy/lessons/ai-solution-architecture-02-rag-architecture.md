@@ -11,9 +11,10 @@ learningObjectives:
   - "Describe the two separate pipelines a RAG system needs — ingestion and retrieval — and at least one way each can fail independently"
   - "Explain why retrieval quality is a common bottleneck in RAG systems, and name retrieval and answer evaluation metrics that make that measurable"
   - "Explain why a citation is evidence of grounding, not proof of correctness, and what abstention means when evidence is insufficient"
-status: "draft"
+status: "published"
 locale: "en"
 translationsAvailable: ["en"]
+publishedDate: "2026-12-16"
 relatedCompetencies: ["Artificial Intelligence", "System & Solution Architecture"]
 relatedLessonIds: ["ai-solution-architecture-01", "ai-solution-architecture-03"]
 relatedProjects: []
@@ -21,10 +22,7 @@ relatedProjects: []
 
 *All institutions, documents, and policies in this lesson — including
 Meridian Bank and everything attributed to it — are fictional, for
-illustration only. This masterclass video is not yet verified in the
-Masterclass registry.* (Full editorial/status history for this draft is
-tracked separately — see `CONTENT_EDITORIAL_NOTES.md`, not part of the
-published lesson body.)
+illustration only.*
 
 ## Business Problem
 
@@ -150,6 +148,13 @@ system.
   and their vector representations, not the source documents themselves;
   these derived copies must retain the same access controls as their
   source (see "Security and Governance").
+- **Query-time authorization and freshness checker** — for use cases
+  where the risk warrants it, confirms the employee's access and the
+  relevant document's currency against the authoritative source at query
+  time, rather than relying solely on the index's own (potentially
+  lagging) copy of that permission/version data — this applies to a
+  cached retrieval result the same way it applies to a live one; fails
+  closed (abstains/rejects) when that confirmation can't be obtained.
 - **Retriever** — keyword, vector, or hybrid search, permission-filtered.
 - **Reranker (optional)** — second-pass relevance scoring.
 - **Context assembler** — builds the grounded prompt, with citation
@@ -168,23 +173,33 @@ system.
 
 ## Processing Flow
 
-Employee authenticates → query is issued to the retriever (keyword,
-vector, or hybrid) → results filtered to the employee's access before
-ranking → optional reranking → if nothing sufficiently relevant was
-retrieved, the system returns an explicit "insufficient evidence"
-response instead of generating → otherwise context is assembled with
-citation instructions and the model generates an answer grounded in and
-citing the retrieved chunks → **before that answer ever reaches the
-employee**, it passes through answer and citation validation: does each
-citation actually support its claim, is the cited source's version
-current (not stale or superseded), was every cited document one this
-employee is authorized to see, and do the retrieved sources conflict with
-each other? An answer that fails any of these checks does not reach the
+Employee authenticates → **where the use case's risk warrants it**, a
+query-time authorization and freshness check confirms access and source
+currency against the authoritative source before anything retrieved is
+selected for the model to see; if that confirmation can't be obtained,
+the system fails closed (abstains/rejects) rather than proceeding on the
+index's (or a cache's) own copy of that data alone → query is issued to
+the retriever (keyword, vector, or hybrid) → results filtered to the
+employee's access before ranking → optional reranking → if nothing
+sufficiently relevant was retrieved, the system returns an explicit
+"insufficient evidence" response instead of generating → otherwise
+context is assembled from authorized, current content with citation
+instructions and the model generates an answer grounded in and citing the
+retrieved chunks → **before that answer ever reaches the employee**, it
+passes through answer and citation validation: does each citation
+actually support its claim, is the cited source's version current (not
+stale or superseded), was every cited document one this employee is
+authorized to see, and do the retrieved sources conflict with each
+other? An answer that fails any of these checks does not reach the
 employee as a normal grounded answer — it returns an abstention or is
 escalated for review instead (see "Security and Governance" below) →
-whichever path it takes, the query, retrieved chunks, citations, answer,
-and validation outcome are logged before the response is returned, with
-citations visible, not hidden metadata.
+whichever path it takes, a *minimized* audit record — document/version
+identifiers, the authorization/freshness-check outcome, the
+citation-validation outcome, and whether an answer was returned, rejected,
+or abstained — is written before the response is returned, with citations
+visible to the employee, not hidden metadata. This is deliberately not an
+unrestricted dump of the full query text, every retrieved passage, and
+the complete generated answer by default (see "Security and Governance").
 
 ## Architecture Diagram
 
@@ -200,7 +215,14 @@ Embedding/Indexing ──► Retrieval Index (derived copy — inherits source
                         access controls; deletion/revocation propagates)
 
 Retrieval and Generation (per query, authenticated user):
-User Query ──► Retriever (keyword / vector / hybrid, permission-filtered)
+User Query ──► Query-time Authorization & Freshness Check (where risk
+                warrants it — applies to cached results too)
+                   │
+          ┌────────┴────────┐
+          ▼ confirmed         ▼ cannot confirm
+          │                 FAIL CLOSED (abstain/reject —
+          ▼                  never proceed on a stale copy alone)
+   Retriever (keyword / vector / hybrid, permission-filtered)
                    │
                    ▼
            Reranker (optional)
@@ -233,8 +255,10 @@ User Query ──► Retriever (keyword / vector / hybrid, permission-filtered)
    Grounded Answer + Citations (doc id, version, section)
                    │
                    ▼
-     Audit Log (query, retrieved chunks, citations, answer,
-     validation outcome)
+     Minimized Audit Record (doc/version identifiers,
+     authorization/freshness outcome, citation-validation
+     outcome, returned/rejected/abstained — NOT a default
+     dump of full query text, retrieved passages, or answer)
 ```
 
 ## Banking / FinTech Use Case
@@ -316,9 +340,20 @@ documents and a flag that they disagree, instead of a single confident
   model-generated response (see Lesson 3).
 - **Permissions apply everywhere the content does** — to retrieval
   results, to any cache of them, to the source documents, and to the logs
-  that record what was retrieved and shown. A query log that stores full
-  retrieved chunks needs the same access protection as the documents
-  themselves.
+  that record what was retrieved and shown. A cached retrieval result
+  needs the same authorization and freshness check as a freshly-retrieved
+  one before it's supplied to the model — a cache is a copy, and copies
+  go stale and outlive revoked access exactly the way an index does. A
+  query log that stores full retrieved chunks needs the same access
+  protection as the documents themselves.
+- **A hash is a minimization technique, not anonymization.** If a query
+  or other field is hashed before logging, that reduces what's stored in
+  plain text, but it does not, by itself, make the underlying value
+  unrecoverable or safe to treat as de-identified — a low-entropy or
+  guessable value can often be reversed by hashing candidate values and
+  comparing, and an unsalted or consistently-salted hash still lets the
+  same value be correlated across records. A hashed field still needs the
+  same access control as the value it came from.
 - **Freshness, versioning, and deletion are governance concerns, not just
   engineering ones** — an index serving a superseded policy version, or a
   deleted document that should no longer be retrievable, is a compliance
@@ -330,11 +365,13 @@ documents and a flag that they disagree, instead of a single confident
 - **Permission filtering at index time is necessary but not sufficient on
   its own.** The index's access-group metadata (above) can lag the
   source system's actual, current permissions — an employee's access
-  could be revoked after their last index sync. Where the use case
-  warrants it, retrieval should include a query-time authorization check
-  against the authoritative permission source, not rely solely on
-  permissions that were propagated to the index asynchronously (see
-  ARC-002 for the full treatment of this trade-off).
+  could be revoked after their last index sync. That's why, in the
+  Processing Flow above, the query-time authorization and freshness check
+  runs *before* retrieved content is selected for the model — confirming
+  access and currency against the authoritative source, not relying
+  solely on permissions that were propagated to the index (or a cache)
+  asynchronously — for use cases where the risk warrants it (see ARC-002
+  for the full treatment of this trade-off).
 - **An unsupported citation, a stale source version, an unauthorized
   source, or a conflicting set of retrieved documents should never
   silently resolve into a single confident answer.** Each of these is a
@@ -446,10 +483,10 @@ RAG System").
 ## Related Content
 
 - Lesson 1 — *AI Solution Architecture Fundamentals*
-  (`ai-solution-architecture-01`, draft): the general layered model this
+  (`ai-solution-architecture-01`): the general layered model this
   lesson's knowledge layer extends.
-- Lesson 3 — *LLM Application Architecture* (`ai-solution-architecture-03`,
-  draft): how a generated answer is validated and authorized once it
+- Lesson 3 — *LLM Application Architecture* (`ai-solution-architecture-03`):
+  how a generated answer is validated and authorized once it
   leaves this pipeline.
 - Reference Architecture ARC-002 *Banking RAG Reference Architecture*
   (`src/content/architecture/`, draft, not public): the formal reference

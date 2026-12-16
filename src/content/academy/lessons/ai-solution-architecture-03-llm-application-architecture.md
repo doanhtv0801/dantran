@@ -11,9 +11,10 @@ learningObjectives:
   - "Name the components between a user request and a model call, and between a model's response and an executed action, in a production LLM application"
   - "Explain why an action allowlist alone is not sufficient authorization, and what else the application must independently validate"
   - "Explain why model-reported confidence is not a trustworthy correctness signal, and name task-specific signals to use instead"
-status: "draft"
+status: "published"
 locale: "en"
 translationsAvailable: ["en"]
+publishedDate: "2026-12-16"
 relatedCompetencies: ["Artificial Intelligence", "System & Solution Architecture", "Financial AI Governance"]
 relatedLessonIds: ["ai-solution-architecture-01", "ai-solution-architecture-02"]
 relatedProjects: []
@@ -21,10 +22,7 @@ relatedProjects: []
 
 *All institutions, products, and figures in this lesson — including
 Meridian Bank and the Meridian AI Personal Financial Planner — are
-fictional, for illustration only. Masterclass 003's video is not yet
-verified in the Masterclass registry.* (Full editorial/status history for
-this draft is tracked separately — see `CONTENT_EDITORIAL_NOTES.md`, not
-part of the published lesson body.)
+fictional, for illustration only.*
 
 ## Business Problem
 
@@ -107,9 +105,22 @@ request order:
    reference.
 9. **Policy and authorization engine** — decides, independently of the
    model, whether a proposed action is actually permitted for this user,
-   in this context, right now (expanded on below).
+   in this context, right now, and whether it requires human approval
+   (expanded on below). Where approval is required, a dedicated **human
+   review queue** holds the decision, bound to the exact operation,
+   parameters, resource, and user context proposed — not a generic yes
+   reusable for a different request — and fails closed if the queue
+   itself is unavailable. Immediately before execution, a separate
+   **revalidation** step re-checks permissions and the relevant business
+   conditions one more time, since time may have passed since the
+   original authorization or approval decision; anything no longer valid
+   is refused rather than executed on stale authorization.
 10. **Tool executor** — the only component that actually calls a business
-    tool to perform an action, and only after authorization clears.
+    tool to perform an action, and only after authorization (and, where
+    required, human approval and revalidation) clears; never reachable
+    from a fallback path. Each call carries an **idempotency key** so a
+    safe retry — for example after an uncertain execution outcome —
+    doesn't risk performing the same action twice.
 11. **Output validation** — checks the final response for content safety,
     policy compliance, and consistency with what was actually authorized.
 12. **Error handling** — bounded retries and timeouts for transient
@@ -143,12 +154,25 @@ action, it goes to the policy/authorization engine, **not directly to the
 tool executor** → authorization independently checks identity,
 permissions, the specific tool's own permission scope, input parameters,
 ownership of the target resource, business policy, risk classification,
-and whether human approval is required for this category of action → only
-if authorized does the tool executor run → output validation checks the
-final response → on any failure (timeout, schema mismatch, authorization
-denial, guardrail rejection) the error-handling layer decides: retry,
-circuit-break, or fall back → every stage is logged for monitoring and
-evaluation.
+and whether human approval is required for this category of action → if
+approval is required, the proposal routes to the human review queue
+(approved, rejected, or — if the queue is unavailable — fails closed, no
+execution) → an authorized, (where required) approved proposal reaches
+**audit intent recording** — the proposed action and its authorization/
+approval decision written durably *before* anything executes — then
+**immediate revalidation** confirms permissions and the relevant business
+conditions still hold right now, not just at the moment of the original
+decision → only then does the tool executor run, carrying an idempotency
+key → its actual execution outcome is recorded as a separate, later audit
+event (succeeded, failed, or uncertain — an uncertain outcome enters
+reconciliation rather than being guessed at, consistent with ARC-001
+§13) → output validation checks the final response → on any failure
+(timeout, schema mismatch, authorization denial, guardrail rejection,
+revalidation mismatch) the error-handling layer decides: retry,
+circuit-break, or fall back — and a circuit-breaker fallback is never a
+way for an action still awaiting authorization or approval to bypass that
+chain, it fails closed the same as an explicit denial → every stage is
+logged for monitoring and evaluation.
 
 ## Architecture Diagram
 
@@ -179,7 +203,46 @@ Policy & Authorization Engine
   │
   ├── Not authorized ──► Output Validation (explains the refusal) ──► Response
   │
-  └── Authorized ──► Tool Executor (least-privilege) ──► Output Validation ──► Response
+  └── Authorized, approval required? ──No──┐
+                │ Yes                       │
+                ▼                           │
+       Human Review Queue                   │
+       (bound to the exact operation,       │
+        parameters, resource, user          │
+        context proposed)                   │
+          │        │         │              │
+     Approved  Rejected  Unavailable         │
+          │        │         ▼               │
+          │        │    FAIL CLOSED           │
+          │        ▼    (no execution)        │
+          │  Output Validation                │
+          │  (explains refusal) ──► Response  │
+          ▼                                   ▼
+       Audit Intent Recorded (action + authorization/approval
+       decision written durably — BEFORE execution)
+                      │
+                      ▼
+       Immediate Revalidation (permissions/conditions
+       re-checked right now; stale ──► refused, re-authorize
+       from the top, not executed on a stale decision)
+                      │
+                      ▼
+       Tool Executor (least-privilege, idempotency-keyed;
+       never reachable from a fallback path)
+                      │
+                      ▼
+       Execution Outcome Recorded (separate audit event —
+       succeeded / failed / uncertain; uncertain enters
+       reconciliation, consistent with ARC-001 §13)
+                      │
+                      ▼
+       Output Validation ──► Response to Client
+
+   (A circuit-breaker fallback during a dependency outage — [failures
+    past a defined threshold, not necessarily the first timeout] — can
+    only substitute a response on the informational path; it is never a
+    way for an action still awaiting authorization or approval to bypass
+    this chain.)
 
    (Monitoring taps every stage: latency, token usage, cost.
     Offline eval re-runs a fixed test set on every change;
@@ -305,6 +368,32 @@ action:
   human in the loop before execution, independent of whether it's
   technically "allowed."
 
+**An action requiring human approval must never reach the tool executor
+without a valid, matching approval.** "Matching" means bound to the
+exact operation, parameters, resource, and user context that were
+actually approved — not a loose yes/no a different, similar-looking
+request could reuse. **Revalidate immediately before execution, not only
+at the start of the authorization chain** — permissions and business
+conditions can change in the time between the original decision (which
+may involve a real wait for a human reviewer) and the moment of actual
+execution, so a separate revalidation step re-checks right before the
+tool executor runs, refusing rather than executing on stale
+authorization. **Fallback paths must never bypass authorization or human
+approval** — a circuit-breaker fallback is a substitute response for an
+unavailable dependency, never a substitute execution path for an action
+still awaiting a decision.
+
+**Audit controls here follow the same pattern as ARC-001's.** The
+proposed action and its authorization/approval decision are written
+durably to the audit store *before* the tool executor runs — not only
+after — so "what was approved" is answerable even if execution never
+completes. The actual execution outcome (succeeded, failed, or uncertain)
+is then recorded as a separate, later event, never as an edit to the
+first record. An uncertain outcome is resolved through reconciliation,
+not guessed at, and each tool-executor call carries an idempotency key so
+that resolving an uncertain outcome with a retry can't itself cause the
+action to run twice.
+
 **Do not rely on keyword-based prompt-injection detection or PII
 redaction alone as complete security guarantees.** Both are useful
 layers, but keyword matching is trivially evaded by rephrasing, and
@@ -397,9 +486,9 @@ itself.
 ## Related Content
 
 - Lesson 1 — *AI Solution Architecture Fundamentals*
-  (`ai-solution-architecture-01`, draft): the layered model and risk-based
+  (`ai-solution-architecture-01`): the layered model and risk-based
   human-review framing this lesson builds on.
-- Lesson 2 — *RAG Architecture* (`ai-solution-architecture-02`, draft):
+- Lesson 2 — *RAG Architecture* (`ai-solution-architecture-02`):
   where retrieved context (used in prompt/context construction here)
   comes from.
 - Reference Architecture ARC-003 *LLM Application Architecture*

@@ -201,7 +201,18 @@ Employee Query ──► Query-time Authorization & Freshness Check (against
   content, or the full answer genuinely needs to be retained for a
   specific compliance purpose, that retention is access-controlled and
   governed by an explicit policy, the same way any other sensitive
-  compliance record would be — not accumulated by default.
+  compliance record would be — not accumulated by default. **A hash is a
+  minimization technique, not anonymization.** Hashing a query (or any
+  other field) reduces what's stored in plain text, but a hash of a
+  low-entropy or guessable value (a customer's name, an account number, a
+  short free-text query) can often be reversed by hashing the same
+  candidate values and comparing, and an unsalted or consistently-salted
+  hash still lets the same underlying value be correlated across records
+  even without reversing it. Hashing on its own does not satisfy a
+  requirement to anonymize or de-identify sensitive data; a hashed field
+  still needs the same access control as the value it was derived from,
+  and true de-identification (if required) needs a deliberate technique
+  suited to that purpose, not a hash applied as a shortcut.
 
 ## 9. Data flow
 
