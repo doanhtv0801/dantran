@@ -42,14 +42,26 @@ production deployment. Fictional example only.
   identity, version, effective date, and access-control group.
 - Retrieval must filter results to the requesting user's access before
   ranking, not after.
+- **Retrieval must not rely solely on permissions propagated to the index
+  asynchronously.** Where the use case's risk warrants it, the system
+  must perform a query-time authorization check against the authoritative
+  permission source (not just the index's own, potentially lagging, copy
+  of that permission), and a query-time source-version check where
+  currency matters for the answer. These are additional checks, not a
+  replacement for permission-aware retrieval (§4, first bullet).
 - The system must abstain (state that no relevant document was found)
   rather than generate an answer when retrieval returns nothing
-  sufficiently relevant.
+  sufficiently relevant, **and must also abstain or reject when
+  authoritative permission or freshness information cannot be confirmed**
+  — fail closed, not open, when that information is unavailable.
 - Document deletion or a permission change on a source document must
-  propagate to the index — a deleted or newly-restricted document must
-  stop being retrievable.
+  propagate to the index, caches of retrieval results, and every
+  subsequent retrieval/generation request — a deleted or newly-restricted
+  document must stop being retrievable and stop being servable from any
+  cache, not only excluded from new index writes going forward.
 - Every answer must cite the specific source document, version, and
-  section it draws from.
+  section it draws from, and a citation that fails validation (§8, §9)
+  must not reach the employee as part of a normal grounded answer.
 
 ## 5. Non-functional requirements (illustrative)
 
@@ -102,30 +114,43 @@ Source Documents (identity, version, effective date, access group)
    Index freshness validation (visible "current as of" signal)
 
 Retrieval and Generation (per query, authenticated employee):
-Employee Query ──► Retriever (keyword / vector / hybrid,
-                    permission-filtered before ranking)
+Employee Query ──► Query-time Authorization & Freshness Check (against
+                    the authoritative source, not only the index's own
+                    copy of permissions — where the use case's risk
+                    warrants it)
                              │
-                             ▼
-                    Reranker (optional)
-                             │
-                             ▼
-          Sufficient evidence? ──No──► Abstention response
-                 │ Yes
-                 ▼
-          Context Assembly + Citation Instructions
-                             │
-                             ▼
-                      Generation Model
-                             │
-                             ▼
-          Citation Validation (cited section actually supports the claim)
-                             │
-                             ▼
-              Grounded Answer + Citations (doc id, version, section)
-                             │
-                             ▼
-     Audit Log (query, retrieved chunks, citations, answer — access-
-     controlled the same as the source content itself)
+                 ┌───────────┴────────────┐
+                 ▼ cannot confirm           ▼ confirmed
+          FAIL CLOSED                Retriever (keyword / vector / hybrid,
+          (abstain/reject)           permission-filtered before ranking)
+                                               │
+                                               ▼
+                                      Reranker (optional)
+                                               │
+                                               ▼
+                    Sufficient evidence? ──No──► Abstention response
+                           │ Yes
+                           ▼
+                    Context Assembly + Citation Instructions
+                                               │
+                                               ▼
+                                        Generation Model
+                                               │
+                                               ▼
+                    Citation Validation (cited section actually supports
+                    the claim, source version is current, source was
+                    authorized)
+                                               │
+                              ┌─────────────────┴─────────────────┐
+                              ▼ passes                              ▼ fails
+                    Grounded Answer + Citations              Rejection/abstention
+                    (doc id, version, section)                response (not a
+                              │                                silent failure)
+                              ▼                                        │
+            Minimized Audit Record (doc/version identifiers,           │
+            decision metadata, citation-validation outcome —           │
+            NOT a default full dump of query text, retrieved           │
+            passages, and full answer — see §8, §12) ◄─────────────────┘
 ```
 
 ## 8. Component responsibilities
@@ -145,6 +170,13 @@ Employee Query ──► Retriever (keyword / vector / hybrid,
 - **Retrieval index** — a *derived copy* of document content and
   embeddings, not the source of record; must retain the source document's
   access-control metadata, not just its text.
+- **Query-time authorization and freshness checker** — for use cases
+  where the risk warrants it, confirms the requesting employee's access
+  and the relevant document's currency against the authoritative source
+  at query time, rather than relying solely on the index's own
+  (potentially lagging) copy of that permission/version data; fails
+  closed — abstains or rejects — when that confirmation can't be
+  obtained.
 - **Retriever** — keyword, vector, or hybrid (optional) search,
   permission-filtered before ranking.
 - **Reranker (optional)** — second-pass relevance scoring.
@@ -153,22 +185,42 @@ Employee Query ──► Retriever (keyword / vector / hybrid,
   instructions (§12).
 - **Citation validator** — a check, automated where possible and
   sample-reviewed otherwise, that a generated citation actually supports
-  the claim attributed to it — distinct from merely confirming a citation
-  is present.
-- **Audit log** — every query, the chunks retrieved, the generated
-  answer, and its citations, access-controlled the same as the underlying
-  source content.
+  the claim attributed to it, that the cited source's version is current,
+  and that the cited source was one the employee was authorized to see —
+  distinct from merely confirming a citation is present. An answer that
+  fails this check does not reach the employee as a normal grounded
+  answer; it returns as a rejection or abstention instead (§7, §9).
+- **Audit log** — records a *minimized* set of fields by default: the
+  query (or a redacted/hashed form of it where the full text isn't
+  needed), document and version identifiers for what was retrieved and
+  cited, the authorization/freshness-check outcome, the citation-
+  validation outcome, and whether the answer was returned, rejected, or
+  an abstention — not an unrestricted full-text dump of every retrieved
+  passage and the complete generated answer by default (consistent with
+  ARC-001 §12's logging guidance). Where full query text, retrieved
+  content, or the full answer genuinely needs to be retained for a
+  specific compliance purpose, that retention is access-controlled and
+  governed by an explicit policy, the same way any other sensitive
+  compliance record would be — not accumulated by default.
 
 ## 9. Data flow
 
-Employee authenticates → query issued to the retriever → results filtered
-to the employee's access group before ranking → optional reranking →
-sufficiency check: if nothing adequately relevant was retrieved, return an
-explicit abstention rather than generating → context assembled with
-citation instructions → model generates an answer grounded in and citing
-the retrieved chunks → citation validation checks the cited section
-actually supports the claim → answer, retrieved chunks, and citations
-logged → answer returned to the employee with citations visible.
+Employee authenticates → where the use case's risk warrants it, a
+query-time authorization and freshness check confirms access and source
+currency against the authoritative source; if that confirmation can't be
+obtained, the system fails closed (abstains/rejects) rather than
+proceeding on the index's own copy of that data alone → query issued to
+the retriever → results filtered to the employee's access group before
+ranking → optional reranking → sufficiency check: if nothing adequately
+relevant was retrieved, return an explicit abstention rather than
+generating → context assembled with citation instructions → model
+generates an answer grounded in and citing the retrieved chunks →
+citation validation checks the cited section actually supports the claim,
+the cited version is current, and the cited source was authorized; an
+answer that fails this check is rejected/abstained rather than returned
+→ a minimized audit record is written (§8, §12) → the (possibly rejected
+or abstained) response is returned to the employee with citations visible
+when an answer is actually given.
 
 ## 10. Key design decisions and trade-offs
 
@@ -202,11 +254,27 @@ prescribed by this reference.
   the chunked text and embeddings stored there are a copy of the source
   content, and that copy must carry the same access-control requirements
   as the original, not a looser set because "it's just an index."
-- **Permissions apply everywhere the content does** — to retrieval
-  results, to any cache of them, to the source documents themselves, and
-  to the logs that record what was retrieved and shown. A query log
-  storing full retrieved chunks needs the same access protection as the
-  documents it drew from, not a separate, less-controlled logging path.
+- **Permission revocation must propagate everywhere the content does** —
+  to the retrieval index, to any cache of retrieval results, to the
+  source documents' own access controls, and to every subsequent
+  retrieval/generation request from the moment of revocation forward, not
+  only to future index rebuilds. A query log storing full retrieved
+  chunks needs the same access protection as the documents it drew from,
+  not a separate, less-controlled logging path (and per §8, full chunk
+  content isn't logged by default in the first place). Because index
+  propagation isn't instantaneous, the query-time authorization check
+  (§7, §8) exists specifically to close the gap between "a permission was
+  revoked" and "the index has caught up" — relying on index propagation
+  alone leaves exactly that gap open.
+- **Deletion of searchable content is a different thing from retention of
+  required audit records, and the two follow different policies.** When
+  a source document is deleted, it must stop being retrievable (§4) —
+  but an audit record that references it (e.g., "this answer cited
+  document X, version Y, on this date") may still need to be retained for
+  a legally or operationally required period under its own explicit
+  retention policy (ARC-001 §12), governed separately from whether the
+  document itself remains searchable. Deleting a document from the index
+  does not, by itself, delete or alter past audit records about it.
 - **Retrieved content is untrusted data, including the risk of indirect
   prompt injection.** A source document — even one the bank owns — can
   contain text engineered or accidentally worded to resemble an
@@ -239,7 +307,10 @@ prescribed by this reference.
 | Embedding/vector-store outage | System degrades to "temporarily unavailable," never silently falls back to ungrounded generation |
 | Stale index after a policy change | Event-driven ingestion (§8) plus scheduled reconciliation as a backstop, plus a visible freshness signal on every answer |
 | Access-group or version metadata missing on a chunk | Chunk is excluded from retrieval by default — fail closed, not open |
-| Document deleted or access revoked at the source | Propagates to the index (§4); until that propagation completes, the chunk should fail closed (excluded) rather than remain retrievable |
+| Document deleted or access revoked at the source | Propagates to the index, caches, and subsequent requests (§4, §12); until that propagation completes, the query-time authorization check (§7, §8) is the backstop that still fails closed |
+| Authoritative permission or freshness source unreachable at query time | Fail closed — abstain/reject rather than proceed on the index's own (potentially stale) copy alone (§4) |
+| Citation validation fails (unsupported citation, stale version, or unauthorized source) | Rejection/abstention response, never a silently-returned answer (§7, §8, §9) |
+| Conflicting retrieved documents (e.g., two source documents disagree on a point) | Escalated rather than silently resolved by the model picking one — the answer surfaces the conflict and both citations instead of merging them into one confident claim |
 
 ## 14. Evaluation strategy
 
@@ -275,14 +346,20 @@ document corpus and query patterns change over time.
 
 This system is explicitly assistive, not decision-making — it never
 auto-executes anything; it surfaces grounded, citable information for an
-employee to use in their own judgment (consistent with ARC-001 §15). No
-human-review gate is required on the retrieval/answer path itself
-*because* the system takes no action — it only informs, and the employee
-reading the answer is expected to verify the citation before acting on
-it, particularly given that citation presence is not proof of correctness
-(§12). If a future version were extended to take any action based on
-retrieved content, it would require the risk-classification and
-human-review-gate pattern from ARC-001.
+employee to use in their own judgment (consistent with ARC-001 §15).
+**Being read-only and assistive does not, by itself, exempt a use case
+from human review** — it changes *where* the review happens, not
+*whether* it's needed. For a use case where the employee reading the
+answer reliably checks the citation before acting on it, that reading-
+and-checking step functions as the review. But for a use case where the
+consequences of relying on an unverified answer are high enough (per
+ARC-001 §8's risk classification, applied to *how the answer will be
+used*, not just to this system in isolation), an additional review step
+before the employee acts may still be warranted — this reference doesn't
+assume every assistive, read-only deployment carries the same level of
+downstream consequence. If a future version were extended to take any
+action based on retrieved content, it would unambiguously require the
+risk-classification and human-review-gate pattern from ARC-001.
 
 ## 16. Known limitations
 
@@ -302,8 +379,15 @@ human-review-gate pattern from ARC-001.
 **Status: draft, not reviewed, not public.** Revised in Phase 2.1 to add
 requirements, trust boundaries, a dedicated citation-validation step, an
 evaluation strategy with illustrative scenarios, and this limitations/
-status section — following a structured external content review. No part
-of this architecture has been implemented; the Masterclass registry and
+status section — following a structured external content review. Revised
+again in Phase 2.1.1 to add a query-time authorization/freshness check
+(not relying solely on asynchronously-propagated index permissions),
+explicit fail-closed behavior when authoritative permission/freshness
+data is unavailable, a visible rejection/abstention branch after failed
+citation validation, minimized-by-default audit logging aligned with
+ARC-001, a deletion-vs-audit-retention distinction, and nuance on when an
+assistive read-only use case still warrants human review. No part of
+this architecture has been implemented; the Masterclass registry and
 production Masterclass Library remain empty (see
 `src/content/masterclasses/entries.ts`).
 
@@ -326,3 +410,23 @@ institution's tooling? Should access-group scoping be modeled as a single
 flat group per document, or does it need to support multiple overlapping
 groups (e.g., "underwriting" AND "compliance")? What's an acceptable
 automated-vs-human-sampled split for citation validation in practice?
+For which use cases is the query-time authorization/freshness check
+(§4, §7, §8) actually warranted, versus cases where index-level
+permission filtering alone is an acceptable risk trade-off given its
+added latency?
+
+## References
+
+- Lewis, P. et al. (2020). *Retrieval-Augmented Generation for
+  Knowledge-Intensive NLP Tasks.* NeurIPS 2020. [arXiv:2005.11401](https://arxiv.org/abs/2005.11401)
+  — the original RAG paper this architecture's retrieval/generation split
+  is based on.
+- Manning, C., Raghavan, P., & Schütze, H. (2008). *Introduction to
+  Information Retrieval.* Cambridge University Press. Freely available at
+  [nlp.stanford.edu/IR-book](https://nlp.stanford.edu/IR-book/) — standard
+  reference for the retrieval evaluation metrics (Recall@K, MRR) used in
+  §14's evaluation strategy.
+- OWASP GenAI Security Project — *OWASP Top 10 for LLM Applications*.
+  [owasp.org/www-project-top-10-for-large-language-model-applications](https://owasp.org/www-project-top-10-for-large-language-model-applications/)
+  — background on indirect prompt injection via retrieved content,
+  referenced in §12.

@@ -90,7 +90,7 @@ and not a full infrastructure implementation guide.
   - Between the model's output and the application's control flow — the
     model's response is always untrusted input to the authorization logic
     that follows it, regardless of which layer produced it (see ARC-003
-    §7 for the full treatment).
+    §12 for the full treatment).
 
 ## 7. Architecture overview
 
@@ -136,9 +136,25 @@ Client → API Gateway → Orchestration → Inference → Application Logic
   independent of what the model *says* (see ARC-003 for this boundary in
   full).
 - **Risk classification** — assigns an output to an illustrative category
-  (§12) that determines whether human review is required; this is a
-  distinct, inspectable step, not an implicit judgment buried in a
-  prompt.
+  that determines whether human review is required; this is a distinct,
+  inspectable step, not an implicit judgment buried in a prompt. Three
+  illustrative categories (the same framing as Academy Lesson 1, not an
+  institutional risk policy):
+
+  | Illustrative category | Typical review need |
+  |---|---|
+  | Informational | Usually none — low consequence, easily verified by the reader |
+  | Assistive | Depends on context — a human reading and acting on it themselves is a form of review |
+  | Consequential | Review (or an equivalent control) is generally warranted |
+
+  **This classification is about what the action *would do* if executed
+  — not about how the output was produced.** A malformed response or one
+  the model itself expresses low confidence in is an output-*quality*
+  problem, handled by output validation and retry/fallback (§13); it does
+  not, by itself, make an otherwise-informational output consequential,
+  and it does not excuse a genuinely consequential action from
+  classification and review just because the response happened to be
+  well-formed and confident-sounding. The two are independent concerns.
 - **Human review gate** — where a reviewer approves or rejects a
   consequential action before it takes effect.
 - **Audit pipeline** — produces tamper-evident, access-controlled
@@ -220,13 +236,15 @@ not based on this document.
   explicit policy, the same way any other sensitive compliance record
   would be, rather than accumulating by default in a general-purpose log
   store.
-- **Tamper-evident audit storage.** The audit log needs integrity
-  guarantees beyond "a database table someone could edit" — e.g.,
-  append-only storage, cryptographic chaining, or a dedicated
-  compliance-logging service, so a later question "was this record
-  altered" has a defensible answer. The specific mechanism is an
-  implementation decision outside this reference's scope; the requirement
-  that one exists is not.
+- **Tamper-evident audit storage.** The audit log is append-only as a
+  baseline expectation — a given entry is never edited in place, and an
+  outcome is recorded by appending a new, linked event rather than
+  mutating the original (§13) — strengthened further where justified by
+  cryptographic chaining or a dedicated compliance-logging service, so a
+  later question "was this record altered" has a defensible answer. The
+  specific strengthening mechanism is an implementation decision outside
+  this reference's scope; the append-only baseline and the requirement
+  that integrity be verifiable are not.
 - **Retention and access policies** for audit records should be set
   deliberately (how long, who can read them, what triggers an access
   review) rather than inherited by default from whatever the surrounding
@@ -237,28 +255,61 @@ not based on this document.
 | Failure | Handling |
 |---|---|
 | Inference layer times out | Defined fallback (retry once, or route to human) — never a silent failure |
-| Model returns a low-confidence or malformed output | Risk classification treats this as consequential by default, routing to review, regardless of the output's apparent stakes |
+| Model returns a malformed output (fails schema/output validation) | Handled as an output-*quality* failure — reject, retry, or fall back (ARC-003 §13) — independent of, and not a substitute for, the output's own risk classification (§8) |
+| Model expresses low confidence in its own output | Not treated as automatically consequential by itself (§8) — confidence is not a verified signal (ARC-003 §14); the output still goes through ordinary risk classification based on what it proposes, and through output validation based on its quality |
 | Data layer serves stale data | Explicit freshness/staleness check before use in any consequential path |
 | **Mandatory audit recording is unavailable** (the audit pipeline itself is down) | The action does not proceed. A consequential action must not be allowed to complete on the basis that "the audit write will catch up later" — if the record can't be written, the system fails closed on the action, not just on the logging |
+| **Human review queue is unavailable** for an action requiring approval | Fail closed, the same principle as the row above — the action does not proceed merely because no reviewer was available (see ARC-003 §13 for the equivalent handling at the application layer) |
+| **Execution outcome is uncertain** (the tool call's own success/failure couldn't be confirmed — e.g. a timeout on the response, not the request) | Treated as a distinct state from both "succeeded" and "failed," entering reconciliation (below) rather than being guessed at or silently retried as if it had definitely failed |
 
-**On consistency between a consequential action and its audit record —
-without claiming a simple sequential write is atomic.** "Write the audit
-record, then take the action" (or the reverse order) does not, by itself,
-guarantee the two stay consistent: a crash between the two steps can
-leave an action taken with no record, or a record with no action, and
-when the action and the audit store are different systems (very likely,
-since the audit store is intentionally separate per §8), there is no
-single database transaction that covers both. A reasonable direction —
-stated as a design consideration for a real implementation to work out in
-detail, not a prescribed infrastructure pattern — is a *write-ahead* audit
-entry: record the proposed action in a "pending" state in the audit store
-first, then attempt the action, then update the record to "completed" or
-"failed." That narrows, but does not eliminate, the inconsistency window,
-and a real implementation still needs a reconciliation process for
-records left in "pending" longer than expected. This document does not
-claim any specific mechanism *guarantees* atomicity across two separate
-systems — that would overstate what a reference architecture at this
-level of abstraction can promise.
+**Three distinct things, easy to conflate into one, that this reference
+keeps separate:**
+
+1. **Mandatory audit recording *before* consequential execution** — the
+   proposed action, its risk classification, and its authorization/
+   approval decision are written to the audit store *before* the tool
+   executor is invoked (§9). This is what the failure row above protects.
+2. **Recording the actual execution outcome** — a separate audit event,
+   written *after* the action attempt, capturing what actually happened
+   (succeeded, failed, or outcome unknown) — not an edit to the record
+   from step 1, but a new, linked event appended after it. Audit storage
+   is append-only (§12): an outcome is never recorded by mutating the
+   original pending entry in place, only by appending a further event
+   that references it.
+3. **Recovery and reconciliation when execution status is uncertain** —
+   a process, run separately from the request path, that finds audit
+   entries stuck in "pending" or "unknown outcome" longer than expected
+   and resolves them: checking the downstream system's own record of
+   whether the action actually happened, and appending the resolved
+   outcome event once it's known.
+
+**On consistency between a consequential action and its audit trail —
+without claiming a simple sequential write is atomic.** Writing a
+pending audit entry, then attempting the action, then appending an
+outcome event (per the three steps above) does not, by itself, guarantee
+all three stay perfectly consistent: a crash between any two steps can
+leave a pending entry with no outcome event yet, and when the action and
+the audit store are different systems (very likely, since the audit
+store is intentionally separate per §8), there is no single database
+transaction that covers both. Two further conceptual design
+considerations for a real implementation to work out in detail (not
+prescribed infrastructure patterns):
+
+- **Idempotency keys** — each proposed action carries a unique key so
+  that a retried execution attempt (e.g., after an uncertain-outcome
+  reconciliation) can be recognized by the downstream system as "the same
+  action," not accidentally performed twice.
+- **Duplicate-action prevention** — the tool executor checks for an
+  existing pending/completed audit entry with the same idempotency key
+  before invoking a downstream system, so a reconciliation process
+  retrying an uncertain outcome doesn't itself cause a double execution.
+
+This narrows, but does not eliminate, the inconsistency window, and a
+real implementation still needs reconciliation (step 3 above) for entries
+left unresolved longer than expected. This document does not claim any
+specific mechanism *guarantees* atomicity across two separate systems —
+that would overstate what a reference architecture at this level of
+abstraction can promise.
 
 ## 14. Evaluation strategy
 
@@ -277,7 +328,7 @@ level of abstraction can promise.
 
 ## 15. Governance and human-in-the-loop checkpoints
 
-Human review is required for outputs classified as consequential (§12),
+Human review is required for outputs classified as consequential (§8),
 not for every AI-generated output by default. The classification step
 (§8) is what makes this a deliberate, auditable decision rather than an
 implicit judgment call left to whoever built a given feature. See Academy
@@ -303,8 +354,14 @@ actually holds under adversarial input.
 requirements, boundaries, an explicit security/privacy section separating
 diagnostic logs from compliance audit records, an evaluation strategy, and
 this limitations/status section — following a structured external content
-review. No part of this architecture has been implemented or deployed;
-nothing here describes an existing system.
+review. Revised again in Phase 2.1.1 to add the illustrative risk-category
+table (previously referenced but not defined in this document), separate
+malformed-output/low-confidence handling from risk classification, add
+idempotency/duplicate-action-prevention/reconciliation as explicit design
+considerations, clarify audit storage as append-only rather than
+in-place-updated, and add this document's References section. No part of
+this architecture has been implemented or deployed; nothing here
+describes an existing system.
 
 ## 18. Related Academy lessons and Masterclasses
 
@@ -327,4 +384,20 @@ replaced with categories drawn from an actual institutional risk
 framework before this is used as a real reference? Is "mandatory audit
 recording unavailable → fail closed on the action" always the right
 default, or are there consequential-but-time-sensitive actions where that
-trade-off needs institution-specific judgment?
+trade-off needs institution-specific judgment? Is the three-step
+audit-consistency model (§13) — pending entry, appended outcome event,
+reconciliation — realistic given the audit storage technology a real
+implementation would actually use, or does it assume capabilities (e.g.,
+efficient append-and-link) that not every storage choice provides?
+
+## References
+
+- NIST (2023). *AI Risk Management Framework (AI RMF 1.0)*, NIST AI
+  100-1. [nist.gov/itl/ai-risk-management-framework](https://www.nist.gov/itl/ai-risk-management-framework)
+  — general framework for reasoning about AI risk categories and
+  governance, referenced for this document's risk-classification framing;
+  not a claim of compliance with it.
+- OWASP GenAI Security Project — *OWASP Top 10 for LLM Applications*.
+  [owasp.org/www-project-top-10-for-large-language-model-applications](https://owasp.org/www-project-top-10-for-large-language-model-applications/)
+  — background on LLM application security concerns relevant to the
+  identity/authorization boundaries in §12.

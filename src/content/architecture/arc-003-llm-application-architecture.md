@@ -101,12 +101,13 @@ Auth & Session ──► Input Validation
 Prompt/Context Construction
   │
   ▼
-Model Adapter ──► LLM Provider ──[timeout/error]──► Circuit Breaker ──► Fallback
-  │                                                   (cooldown on repeated
-  ▼                                                    failures — distinct
-Structured Output + Schema Validation                  from the fallback
-  │                                                     response itself)
-  ▼
+Model Adapter ──► LLM Provider ──[failures past a defined threshold —
+  │                                NOT necessarily the first timeout]──►
+  │                                Circuit Breaker ──► Fallback (cooldown
+  ▼                                                     response — see
+Structured Output + Schema Validation                   note below: this
+  │                                                      NEVER bypasses
+  ▼                                                      authorization)
 Proposes an action? ──No──► Output Validation ──► Response
   │ Yes
   ▼
@@ -119,15 +120,60 @@ Proposes an action? ──No──► Output Validation ──► Response
 │  approval                                                      │
 └─────────────────────────────────────────────────────────────┘
   │
-  ├── Not authorized ──► Output Validation (explains refusal) ──► Response
+  ├── Not authorized ──────────► Output Validation (explains refusal) ──► Response
   │
-  └── Authorized ──► Tool Executor (only component that calls real
-                      tools; least-privilege; never invoked directly
-                      from model output) ──► Output Validation ──► Response
+  ├── Authorized, no human approval required ────────────────────┐
+  │                                                                │
+  └── Authorized, human approval required:                        │
+         │                                                         │
+         ▼                                                         │
+   Human Review Queue — approval is bound to the EXACT operation,  │
+   parameters, resource, and user context proposed, not a generic  │
+   yes reusable for a different request                            │
+         │                                                         │
+    ┌─────┼──────────────┐                                         │
+    ▼     ▼               ▼                                        │
+ Approved Rejected    Unavailable                                  │
+    │      │               │                                       │
+    │      ▼               ▼                                       │
+    │   Refused       FAIL CLOSED                                  │
+    │   response      (no execution —                               │
+    │                  never proceeds just                          │
+    │                  because no reviewer                          │
+    │                  was available)                                │
+    └──────────────────────────────────┬────────────────────────────┘
+                                        ▼
+                    Immediate Revalidation — permissions and relevant
+                    business conditions are re-checked right before
+                    execution (time may have passed since the original
+                    check or approval; stale authorization is refused)
+                                        │
+                           ┌─────────────┴─────────────┐
+                           ▼ still valid                 ▼ no longer valid
+                    Tool Executor                  Refused response —
+                    (carries an idempotency         re-authorize from the
+                    key for safe retry;              top, never silently
+                    least-privilege; the              retried against the
+                    ONLY path that can reach           original approval
+                    a business tool — never
+                    directly from model output,
+                    and never from a fallback path)
+                           │
+                           ▼
+                    Output Validation (final response validation)
+                           │
+                           ▼
+                        Response
 
    (Monitoring: latency, token usage, cost, per request and aggregated.
-    Offline eval re-runs a fixed test set on every change;
-    online eval samples real traffic for drift.)
+    Offline eval re-runs a fixed test set on every change; online eval
+    samples real traffic for drift. The fallback path shown above (during
+    a circuit-break) applies to informational/non-actionable responses
+    only — it is never a path that executes, or substitutes for,
+    authorization or human approval on a consequential action; an action
+    requiring approval that can't get a timely decision fails closed,
+    the same as "Unavailable" above, rather than falling back to some
+    other way of proceeding.)
 ```
 
 ## 8. Component responsibilities
@@ -141,11 +187,28 @@ Proposes an action? ──No──► Output Validation ──► Response
 - **Policy and authorization engine** — a component wholly separate from
   the model and from any static action allowlist; the allowlist (if one
   exists) is one input to this engine's decision, not the decision
-  itself. Performs every check listed in §4/§12.
+  itself. Performs every check listed in §4/§12, and determines whether
+  human approval is required.
+- **Human review queue** — where a proposed action requiring approval
+  waits. Approval granted here is bound to the exact operation,
+  parameters, resource, and user context that were proposed — it is not
+  a generic "yes" that could be reused for a different or modified
+  request. An action requiring approval **never reaches the tool
+  executor** until a matching, valid approval has been recorded; if the
+  queue is unavailable, the action fails closed (§13), the same as an
+  explicit rejection in terms of what happens next (it does not execute).
+- **Revalidation step** — immediately before execution, re-checks
+  permissions and the relevant business conditions one more time, since
+  time may have passed between the original authorization/approval
+  decision and the moment of execution; anything no longer valid is
+  refused rather than executed on stale authorization.
 - **Tool executor** — the only component with actual permission to call a
-  business tool; acts strictly on the authorization engine's decision,
-  never on the model's output directly; each tool it can call is scoped
-  to least privilege.
+  business tool; acts strictly on the authorization engine's (and, where
+  applicable, the human reviewer's) decision, never on the model's output
+  directly and never reachable from a fallback path; each tool it can
+  call is scoped to least privilege, and each call carries an idempotency
+  key so a safe retry (e.g., after an uncertain outcome) doesn't risk
+  double execution.
 - **Circuit breaker** — stops sending requests to a consistently failing
   dependency for a cooldown period; a distinct mechanism from fallback.
 - **Fallback** — what the application gives the user instead, while a
@@ -162,7 +225,18 @@ See §7's diagram. The decision point that most defines this architecture:
 once the model proposes an action, control passes to the policy/
 authorization engine — never directly to the tool executor — and that
 engine's decision, not the model's phrasing, determines what happens
-next.
+next. For an action requiring human approval, control passes again, to
+the human review queue, and the tool executor is reachable only after a
+valid, matching approval is recorded there; immediately before execution,
+permissions and relevant business conditions are revalidated one more
+time, since the authorization or approval decision may no longer reflect
+current conditions by the time execution actually happens. A circuit
+breaker opening (after repeated failures, not a single timeout) can
+trigger a fallback response, but only for the informational/non-
+actionable path — it is never a way for a consequential action to bypass
+the authorization/approval chain; an action still awaiting approval when
+its dependency circuit-breaks fails closed, the same as if the review
+queue itself were unavailable.
 
 ## 10. Key design decisions and trade-offs
 
@@ -186,6 +260,16 @@ next.
   tool vs. customer-facing) getting a scope that actually fits it,
   instead of one compromise that's either too loose or too strict for at
   least one of them.
+- **A distinct revalidation step immediately before execution, not just a
+  single authorization check earlier in the flow** — adds latency and a
+  second query against current permissions/business conditions, in
+  exchange for not executing on authorization that was valid when granted
+  but may have gone stale by the time execution actually happens
+  (especially relevant when human approval introduces a real wait).
+- **Idempotency keys on every tool-executor call** — extra bookkeeping
+  (generating, propagating, and checking a key per action) in exchange
+  for a safe way to retry an action whose outcome was uncertain (§13)
+  without risking it being performed twice.
 
 ## 11. Technology choices and why
 
@@ -238,6 +322,33 @@ customer-facing chatbot are different risk surfaces (ARC-001 §15, Academy
 Lesson 3); a single global policy tends to be either too permissive for
 the riskier surface or too restrictive for the safer one.
 
+**An action requiring human approval must never reach the tool executor
+without a valid, matching approval.** "Matching" means bound to the
+exact operation, parameters, resource, and user context that were
+actually approved — an approval for "transfer up to $500 to account X"
+does not authorize a transfer of $600, or to account Y, or requested by a
+different session, even if a human approved something that superficially
+looks similar. Treating approval as a loose yes/no rather than a binding
+on specifics would let a race condition or a manipulated follow-up
+request slip an unapproved action through on the back of someone else's
+approval.
+
+**Revalidate immediately before execution, not only at the start of the
+authorization chain.** Permissions and relevant business conditions can
+change in the time between the original check (or a human approval, which
+may involve a real wait) and the moment of actual execution. Executing
+on a decision that was valid when made but is no longer valid when acted
+on is a real gap; the revalidation step (§8, §9) exists specifically to
+close it.
+
+**Fallback paths must never bypass authorization or human approval.** A
+circuit-breaker fallback response exists for when a dependency is failing
+— it is a *substitute response*, not a *substitute execution path*. An
+action still waiting on authorization or approval when its dependency
+circuit-breaks does not fall back to some simpler way of still performing
+the action; it fails closed, exactly as if the authorization engine had
+denied it or the review queue were unavailable.
+
 ## 13. Reliability and failure handling
 
 | Failure | Handling |
@@ -247,6 +358,9 @@ the riskier surface or too restrictive for the safer one.
 | Rate limiting (from the provider, or the system's own limits) | Queue or shed load explicitly; never silently drop a request without a response |
 | Repeated failures beyond what bounded retry covers | Escalate past simple retry — circuit-break and fall back, rather than retrying indefinitely |
 | Human-review queue unavailable (for an action requiring approval) | **Fail closed** — the action does not proceed merely because no reviewer was available; this is the same principle as ARC-001 §13's audit-unavailability handling, applied to the review step itself |
+| Revalidation immediately before execution finds permissions/conditions no longer match the original authorization or approval | Refused — re-authorize (and, if required, re-approve) from the top rather than executing on stale authorization or silently retrying against the original decision |
+| A dependency circuit-breaks while an action is still awaiting authorization or approval | Fails closed — the fallback response is never used as a substitute execution path for a consequential action (§12) |
+| Tool execution's outcome is uncertain (e.g., the response to the execution call timed out, not the request itself) | Not assumed to be either success or failure; the idempotency key (§8) allows a safe retry or a downstream reconciliation check, rather than guessing or blindly retrying |
 
 ## 14. Evaluation strategy
 
@@ -275,9 +389,25 @@ The policy/authorization engine (§8, §12) is the primary governance
 mechanism — it guarantees that execution is bounded by identity,
 permission, policy, and risk classification, independent of the model's
 output, rather than an open-ended "whatever the model decided." Anything
-requiring human approval routes there by construction (§4), and that
-routing fails closed, not open, if the review queue itself is unavailable
-(§13) — consistent with the audit-availability principle in ARC-001.
+requiring human approval routes to the dedicated human review queue
+(§7, §8) by construction (§4), and that routing fails closed, not open,
+if the review queue itself is unavailable (§13) — consistent with the
+audit-availability principle in ARC-001.
+
+Two components carry the actual human-in-the-loop guarantee, and they are
+deliberately kept distinct rather than folded into the policy engine
+itself. The **human review queue** is where a person makes the approval
+decision; it binds that decision to the exact operation, parameters,
+resource, and user context proposed (§8, §12), so a stale or mismatched
+approval cannot be reused for a different request. The **revalidation
+step** (§7, §8) is a separate, automated checkpoint immediately before
+execution that re-confirms permissions and business conditions still
+hold — it is not a second human checkpoint, but it exists precisely
+because a human approval and the moment of execution are not the same
+instant, and conditions can change in between. Neither component
+substitutes for the other: a valid human approval does not skip
+revalidation, and revalidation passing does not substitute for a required
+human approval.
 
 ## 16. Known limitations
 
@@ -291,6 +421,11 @@ routing fails closed, not open, if the review queue itself is unavailable
 - This document doesn't address multi-turn conversations where an action
   is proposed, modified, and re-proposed across several turns — a known
   gap for a future revision.
+- The revalidation step (§7, §8, §12) is described conceptually; it does
+  not specify how "immediately before execution" is enforced against a
+  genuinely concurrent request for the same resource, or what storage
+  backs the idempotency-key check at scale — both are implementation
+  concerns for the real system, not resolved here.
 
 ## 17. Implementation status
 
@@ -299,9 +434,17 @@ separate the LLM, output validation, policy/authorization engine, and
 tool executor into distinct components, expand the authorization checks
 beyond a single allowlist, add requirements/boundaries/evaluation
 sections, and add this limitations/status section — following a
-structured external content review. No part of this architecture has
-been implemented; Masterclass 003's video remains unverified and
-unpublished.
+structured external content review. Revised again in Phase 2.1.1 to make
+the human-approval branch explicit in the architecture diagram (an action
+requiring approval was previously described in prose but not shown as a
+distinct path before this revision), bind approval to the exact
+operation/parameters/resource/user context, add an immediate
+revalidation step before execution, add idempotency-key and safe-retry
+handling, state explicitly that fallback paths cannot bypass
+authorization or approval, and clarify that circuit breakers open after a
+defined failure threshold, not necessarily the first timeout. No part of
+this architecture has been implemented; Masterclass 003's video remains
+unverified in the Masterclass registry.
 
 ## 18. Related Academy lessons and Masterclasses
 
@@ -322,4 +465,28 @@ and does that choice change for a customer-facing surface versus an
 internal tool? What's the right escalation path when the human-review
 queue itself is backed up — is "fail closed and ask the user to try again
 later" acceptable, or does a financial application need a stronger
-guarantee here?
+guarantee here? How much time is "immediately before execution" allowed
+to span for the revalidation step (§7, §12) before a system is expected
+to re-run authorization from the top rather than treat the original
+approval as still current — and should that window be fixed or
+risk-dependent?
+
+## References
+
+- Fowler, M. *CircuitBreaker.*
+  [martinfowler.com/bliki/CircuitBreaker.html](https://martinfowler.com/bliki/CircuitBreaker.html) —
+  cites Nygard, M. *Release It!* (Pragmatic Bookshelf) for the
+  circuit-breaker pattern and the distinction between a fallback response
+  and a substitute execution path, informing this document's threshold-based
+  trip condition and the limits on what a fallback may do (§7, §12).
+- National Institute of Standards and Technology. *Artificial Intelligence
+  Risk Management Framework (AI RMF 1.0),* NIST.AI.100-1, January 2023.
+  [nist.gov/itl/ai-risk-management-framework](https://www.nist.gov/itl/ai-risk-management-framework) —
+  general framing for the governance, accountability, and human-oversight
+  considerations referenced throughout this document (§12, §15).
+- OWASP GenAI Security Project — *OWASP Top 10 for LLM Applications*.
+  [owasp.org/www-project-top-10-for-large-language-model-applications](https://owasp.org/www-project-top-10-for-large-language-model-applications/)
+  — general reference for LLM-application security risks relevant to the
+  authorization, tool-use, and output-validation boundaries this document
+  describes (§8, §12, §13). Cited by project name rather than a specific
+  numbered risk, since the ranking has changed between editions.

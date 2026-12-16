@@ -6,7 +6,7 @@ slug: "rag-architecture"
 title: "RAG Architecture"
 summary: "How Retrieval-Augmented Generation supplements a model's own knowledge with retrieved context — ingestion and retrieval as two independent pipelines, why retrieval quality is usually (not always) the real bottleneck, and why a citation is not the same thing as a correct answer."
 difficulty: "intermediate"
-estimatedMinutes: 24
+estimatedMinutes: 27
 learningObjectives:
   - "Describe the two separate pipelines a RAG system needs — ingestion and retrieval — and at least one way each can fail independently"
   - "Explain why retrieval quality is a common bottleneck in RAG systems, and name retrieval and answer evaluation metrics that make that measurable"
@@ -19,14 +19,12 @@ relatedLessonIds: ["ai-solution-architecture-01", "ai-solution-architecture-03"]
 relatedProjects: []
 ---
 
-> **Editorial note (visible only in this draft, not shown to site visitors):**
-> Revised in Phase 2.1 following a structured content-quality review.
-> `status: draft` — excluded from every public route until reviewed and
-> approved. No `relatedMasterclassId`/`youtubeVideoId` is set — the
-> corresponding video has not yet been recorded or verified. All examples
-> below use a fictional institution ("Meridian Bank") and fictional,
-> clearly labeled documents — no real client, employer, or confidential
-> information is referenced.
+*All institutions, documents, and policies in this lesson — including
+Meridian Bank and everything attributed to it — are fictional, for
+illustration only. This masterclass video is not yet verified in the
+Masterclass registry.* (Full editorial/status history for this draft is
+tracked separately — see `CONTENT_EDITORIAL_NOTES.md`, not part of the
+published lesson body.)
 
 ## Business Problem
 
@@ -157,6 +155,14 @@ system.
 - **Context assembler** — builds the grounded prompt, with citation
   instructions.
 - **Generation model** — produces the final answer.
+- **Answer/citation validator** — checks the generated answer *before* it
+  reaches the user: citation support, source-version currency, source
+  authorization, and cross-source conflicts (see Processing Flow). This
+  check is itself imperfect — automated citation-support checking is an
+  open problem, not a solved one — so it narrows, but does not eliminate,
+  the risk of an unsupported or stale citation slipping through; it is a
+  mitigation layered on top of mandatory citations, not a truth
+  guarantee.
 - **Evaluation pipeline** — measures retrieval and answer quality on an
   ongoing basis (see below).
 
@@ -164,12 +170,21 @@ system.
 
 Employee authenticates → query is issued to the retriever (keyword,
 vector, or hybrid) → results filtered to the employee's access before
-ranking → optional reranking → context assembled with citation
-instructions → if nothing sufficiently relevant was retrieved, the system
-returns an explicit "insufficient evidence" response instead of
-generating → otherwise the model generates an answer grounded in and
-citing the retrieved chunks → answer, retrieved chunks, and citations are
-logged → answer returned with citations visible, not hidden metadata.
+ranking → optional reranking → if nothing sufficiently relevant was
+retrieved, the system returns an explicit "insufficient evidence"
+response instead of generating → otherwise context is assembled with
+citation instructions and the model generates an answer grounded in and
+citing the retrieved chunks → **before that answer ever reaches the
+employee**, it passes through answer and citation validation: does each
+citation actually support its claim, is the cited source's version
+current (not stale or superseded), was every cited document one this
+employee is authorized to see, and do the retrieved sources conflict with
+each other? An answer that fails any of these checks does not reach the
+employee as a normal grounded answer — it returns an abstention or is
+escalated for review instead (see "Security and Governance" below) →
+whichever path it takes, the query, retrieved chunks, citations, answer,
+and validation outcome are logged before the response is returned, with
+citations visible, not hidden metadata.
 
 ## Architecture Diagram
 
@@ -200,10 +215,26 @@ User Query ──► Retriever (keyword / vector / hybrid, permission-filtered)
             Generation Model
                    │
                    ▼
-     Grounded Answer + Citations (doc id, version, section)
+   Answer & Citation Validation — before the answer reaches the employee:
+     · does each citation actually support its claim?
+     · is the cited source's version current, not stale/superseded?
+     · was every cited document authorized for this employee?
+     · do the retrieved sources conflict with each other?
+                   │
+         ┌─────────┼───────────────────────────────────┐
+         ▼ passes   ▼ unsupported citation /             ▼ conflicting
+                     stale version / unauthorized source     policy documents
+         │                     │                              │
+         │                     ▼                              ▼
+         │          Abstention response                Escalate for human
+         │          (not a silent failure)              review (see
+         │                                               Security/Governance)
+         ▼
+   Grounded Answer + Citations (doc id, version, section)
                    │
                    ▼
-     Audit Log (query, retrieved chunks, citations, answer)
+     Audit Log (query, retrieved chunks, citations, answer,
+     validation outcome)
 ```
 
 ## Banking / FinTech Use Case
@@ -228,9 +259,24 @@ concrete reason:** an answer with no citation is unauditable, and — just
 as important — **a citation is not proof the answer is correct.** The
 system can cite a real section and still summarize it wrong, or cite a
 superseded version if versioning isn't enforced. Grounding and citation
-make an answer *checkable*; they don't make it automatically *right*.
-Meridian still needs the loan officer to be able to open the cited
-section and confirm it says what the assistant claims.
+make an answer *checkable*; they don't make it automatically *right*, and
+the answer/citation validation step (above) that checks for this is
+itself an imperfect safeguard, not a guarantee. Meridian still needs the
+loan officer to be able to open the cited section and confirm it says
+what the assistant claims.
+
+**Second fictional example — Meridian Mortgage Document Checklist.** A
+different loan officer asks "what documents does a self-employed
+applicant need to submit for a jumbo mortgage?" Retrieval surfaces two
+fictional documents: "Meridian Mortgage Document Checklist v2.1" (general
+requirements) and "Meridian Jumbo Lending Addendum v1.0" (jumbo-specific
+requirements), and the two don't fully agree on one point — the addendum
+requires an additional year of tax returns that the general checklist
+doesn't mention. This is exactly the **conflicting policy documents**
+case the validation step is built to catch: rather than silently picking
+one source's answer, the system escalates — the officer sees both cited
+documents and a flag that they disagree, instead of a single confident
+(and potentially wrong) merged answer.
 
 ## Design Decisions and Trade-offs
 
@@ -248,6 +294,12 @@ section and confirm it says what the assistant claims.
 - **Citations are mandatory, not optional** — a design choice that
   sometimes produces a less fluent-sounding answer in exchange for
   auditability.
+- **A post-generation validation gate, not just pre-generation
+  sufficiency checking** — adds a processing step (and its own imperfect
+  false-negative/false-positive rate) after every generation call, in
+  exchange for catching unsupported citations, stale versions,
+  unauthorized sources, and cross-document conflicts that a
+  pre-generation "was there enough evidence" check alone cannot catch.
 
 ## Security and Governance
 
@@ -275,6 +327,21 @@ section and confirm it says what the assistant claims.
   "it cited a source" as sufficient verification will miss summarization
   errors and version mismatches. A citation tells a reviewer *where to
   check*, not that checking is unnecessary.
+- **Permission filtering at index time is necessary but not sufficient on
+  its own.** The index's access-group metadata (above) can lag the
+  source system's actual, current permissions — an employee's access
+  could be revoked after their last index sync. Where the use case
+  warrants it, retrieval should include a query-time authorization check
+  against the authoritative permission source, not rely solely on
+  permissions that were propagated to the index asynchronously (see
+  ARC-002 for the full treatment of this trade-off).
+- **An unsupported citation, a stale source version, an unauthorized
+  source, or a conflicting set of retrieved documents should never
+  silently resolve into a single confident answer.** Each of these is a
+  distinct failure the answer/citation validator (above) is built to
+  catch, and each should produce either an explicit abstention or an
+  escalation for human review — never a merged or best-guess answer that
+  hides the underlying disagreement or uncertainty from the reader.
 
 ## Evaluating a RAG System
 

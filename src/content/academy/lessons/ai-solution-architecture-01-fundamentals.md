@@ -19,19 +19,13 @@ relatedLessonIds: ["ai-solution-architecture-02", "ai-solution-architecture-03"]
 relatedProjects: []
 ---
 
-> **Editorial note (visible only in this draft, not shown to site visitors):**
-> Revised in Phase 2.1 following a structured content-quality review. This
-> is one of three Masterclass-aligned lesson packages drafted for Phase 2
-> (AI Solution Architecture Masterclasses 001–003). `status: draft` — excluded
-> from every public listing, course page, sitemap entry, and direct route
-> until reviewed and approved. It intentionally has no `relatedMasterclassId`
-> or `youtubeVideoId` — the corresponding masterclass video has not yet been
-> recorded or verified, and fabricating either would violate the
-> "never invent a video ID" rule. All examples below use a fictional
-> institution ("Meridian Bank") and a fictional product ("Meridian Planning
-> Assistant") — no real client, employer, or confidential information is
-> referenced. Any numbers given (time savings, adoption figures, etc.) are
-> explicitly labeled illustrative, not measured.
+*All institutions, products, and figures in this lesson — including
+Meridian Bank and the Meridian Planning Assistant — are fictional, for
+illustration only. Any number given (time savings, adoption, etc.) is
+explicitly illustrative, not a measured result. This masterclass video is
+not yet verified in the Masterclass registry.* (Full editorial/status
+history for this draft is tracked separately — see
+`CONTENT_EDITORIAL_NOTES.md`, not part of the published lesson body.)
 
 ## Business Problem
 
@@ -94,11 +88,16 @@ typically make up that wrapper:
 A production system is usually easier to reason about once you group
 those six blocks into five cooperating **layers** — data, inference,
 orchestration, application, and observability — each with a distinct job.
-That's one useful decomposition, not a universal mandatory architecture:
-a simple internal tool might collapse orchestration into the application
-layer, and a system with no retrieval step has no meaningful data layer
-at all. Use the layers that earn their place for the system you're
-actually building.
+That's one useful decomposition, **not a universal mandatory
+architecture that every AI system must implement identically**: a simple
+internal tool might collapse orchestration into the application layer, a
+system with no retrieval step has no meaningful data layer at all, and —
+worth stating plainly, since it's a common misreading of diagrams like
+this one — **not every AI system needs a dedicated retrieval store** (a
+vector database or document index). A system that only reasons over
+numbers already in a transaction record, for example, may have no
+retrieval component at all. Use the layers that earn their place for the
+system you're actually building, and skip the ones that don't.
 
 ## Technical Architecture
 
@@ -142,45 +141,82 @@ as part of what observability actually captures.
 - **Human review queue** — where outputs requiring approval land before
   they take effect.
 - **Audit/observability pipeline** — captures what happened at each stage,
-  separately from ordinary application debug logs (see ARC-001 §9 for why
+  separately from ordinary application debug logs (see ARC-001 §12 for why
   these are different things).
 
 ## Processing Flow
 
 Request arrives at the application layer → orchestration assembles
-context from the knowledge layer → the model is called through the model
-adapter → the orchestrator interprets the response → application logic
-checks it against a risk classification (see "Security and Governance"
-below) → a low-risk, informational response returns directly; a
-higher-risk one is routed to the human review queue first → the outcome,
-human-reviewed or not, is recorded by the observability pipeline before
-it's considered final.
+context from the knowledge layer (a read-only lookup, not a business
+action) → the model is called through the model adapter → the
+orchestrator interprets the response as a **model proposal**, which is
+one of two kinds. An **informational or read-only** proposal (an
+explanation, a summary of already-visible data) returns directly as the
+response. A proposal for a **consequential action** (anything beyond
+reading data the user is already authorized to see — a transfer, an
+account change) never reaches a business tool directly: it goes through
+policy and authorization checks, then risk classification, then — if the
+classification requires it — a human-approval step, and only an
+authorized, (where required) approved proposal reaches tool execution.
+Either way, the outcome is written to the audit pipeline before it's
+considered final (see "Security and Governance" below for the full
+chain, and ARC-001 for the formal version).
 
 ## Architecture Diagram
 
 ```
-                      Cross-cutting: security, governance, observability
-                      (apply inside every layer below — not a separate box)
-┌──────────────────────────────────────────────────────────────────────┐
-│  Client                                                               │
-│    │                                                                  │
-│    ▼                                                                  │
-│  API Gateway (auth, rate limiting)                                   │
-│    │                                                                  │
-│    ▼                                                                  │
-│  Orchestration Layer ──────► Knowledge / Data Layer                  │
-│    │          ▲                 (vector store / feature store / DB)  │
-│    ▼          │                                                       │
-│  AI Model Layer (inference) ───┘                                     │
-│    │                                                                  │
-│    ▼                                                                  │
-│  Application Logic ──► Business Tools & APIs (reads / scoped actions)│
-│    │                                                                  │
-│    ▼                                                                  │
-│  Risk classification                                                 │
-│    ├── Low risk  ──────────────► Response to Client                  │
-│    └── Higher risk ──► Human Review Queue ──► Approved action taken   │
-└──────────────────────────────────────────────────────────────────────┘
+Client → API Gateway (auth) → Orchestration Layer ──► Knowledge / Data
+                                     │                   Layer (read-only
+                                     ▼                    lookup — this is
+                               AI Model Layer               retrieval, NOT
+                                     │                       a business
+                                     ▼                        action)
+                              Model Proposal
+                                     │
+                 ┌───────────────────┴────────────────────────┐
+                 ▼                                              ▼
+       Informational / read-only                    Proposes a consequential
+       (e.g. an explanation)                         action (transfer, account
+                 │                                   change — NOT executed yet)
+                 ▼                                              │
+       Response to Client                                       ▼
+                                                   Policy and Authorization
+                                                   Checks (identity, permissions,
+                                                   resource ownership, policy —
+                                                   independent of the model)
+                                                              │
+                                                              ▼
+                                                      Risk Classification
+                                                              │
+                                                              ▼
+                                                  Requires human approval?
+                                                   │                    │
+                                                  No                   Yes
+                                                   │                    ▼
+                                                   │          Human Review Queue
+                                                   │             │    │     │
+                                                   │        Approved │  Unavailable
+                                                   │             │ Rejected  │
+                                                   │             │   │       ▼
+                                                   │             │   ▼   FAIL CLOSED
+                                                   │             │  Refused   (no
+                                                   │             │  response  execution)
+                                                   ▼             ▼
+                                             Tool Execution (business tools
+                                             & APIs — the ONLY path that can
+                                             reach them; never invoked
+                                             directly from the model's output)
+                                                       │
+                                                       ▼
+                                             Audit Outcome (recorded before
+                                             the action is considered
+                                             complete — see ARC-001 §9, §13)
+                                                       │
+                                                       ▼
+                                             Response to Client
+
+   (Cross-cutting: security, governance, observability apply inside
+    every step above — not a separate box bolted on top.)
 ```
 
 ## Banking / FinTech Use Case
@@ -237,6 +273,17 @@ Whether review is required depends on the use case, its risk, and any
 applicable legal or regulatory obligations — not a blanket "AI touched
 this, so a human must check it" rule, which would make review so routine
 it stops catching anything.
+
+For anything beyond a read-only, informational response, the control
+flow is a specific chain, not a single yes/no check: **Model Proposal →
+Policy and Authorization Checks → Risk Classification → Required Human
+Approval → Tool Execution → Audit Outcome.** Each stage can end the
+chain early — an unauthorized proposal is refused before risk
+classification even runs; a rejected or unapproved consequential action
+never reaches tool execution; and if the human-review queue itself is
+unavailable, the system fails closed (no execution), rather than treating
+"no reviewer available" as equivalent to "approved." See the Architecture
+Diagram above for the full branching, including these fallback paths.
 
 A useful way to think about it, illustrative rather than a fixed standard:
 

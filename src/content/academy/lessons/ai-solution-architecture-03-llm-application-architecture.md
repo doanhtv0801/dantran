@@ -6,7 +6,7 @@ slug: "llm-application-architecture"
 title: "LLM Application Architecture"
 summary: "Everything a raw model call needs around it to become a real product — from input validation through action authorization to monitoring and evaluation — and the hard boundary between what a model proposes and what the system is authorized to execute."
 difficulty: "advanced"
-estimatedMinutes: 26
+estimatedMinutes: 28
 learningObjectives:
   - "Name the components between a user request and a model call, and between a model's response and an executed action, in a production LLM application"
   - "Explain why an action allowlist alone is not sufficient authorization, and what else the application must independently validate"
@@ -19,15 +19,12 @@ relatedLessonIds: ["ai-solution-architecture-01", "ai-solution-architecture-02"]
 relatedProjects: []
 ---
 
-> **Editorial note (visible only in this draft, not shown to site visitors):**
-> Revised in Phase 2.1 following a structured content-quality review.
-> Masterclass 003 ("LLM Application Architecture") remains **planned**
-> and unverified — no video exists yet, and this lesson's `status` is
-> `draft` for the same reason as the other two: excluded from every
-> public route until reviewed and approved, with no
-> `relatedMasterclassId`/`youtubeVideoId` set. All examples below use a
-> fictional institution ("Meridian Bank") — no real client, employer, or
-> confidential information is referenced.
+*All institutions, products, and figures in this lesson — including
+Meridian Bank and the Meridian AI Personal Financial Planner — are
+fictional, for illustration only. Masterclass 003's video is not yet
+verified in the Masterclass registry.* (Full editorial/status history for
+this draft is tracked separately — see `CONTENT_EDITORIAL_NOTES.md`, not
+part of the published lesson body.)
 
 ## Business Problem
 
@@ -94,7 +91,17 @@ request order:
 7. **Structured output and schema validation** — where possible, the
    model is asked to respond in a defined schema (not free text), and the
    response is validated against that schema before anything downstream
-   trusts its shape.
+   trusts its shape. **A valid schema only proves the response is
+   well-formed — it says nothing about whether it's correct.** Four
+   different checks are easy to conflate into one and shouldn't be:
+   **schema validation** (is the response shaped the way the code
+   expects — right fields, right types), **numerical validation** (if it
+   contains numbers, do they fall in a sane range and reconcile with
+   their known inputs), **semantic correctness** (does the content
+   actually mean what it's supposed to mean, given the request), and
+   **business-policy validation** (does it comply with policy, independent
+   of whether it's numerically or semantically fine). A response can pass
+   the first and still fail any of the other three.
 8. **Business tool integration** — the connectors into real systems
    (account data, calculation engines, CRM) the model's response might
    reference.
@@ -190,18 +197,30 @@ Engine → LLM Explanation → Response Validation.**
 
 1. The question is authenticated to a specific customer.
 2. The application pulls only that customer's own authorized financial
-   inputs (account balances, existing mortgage terms) through a scoped
-   business-tool connector — never raw access to Meridian's broader data.
+   inputs through a scoped business-tool connector — never raw access to
+   Meridian's broader data. **A mortgage-overpayment affordability
+   question needs more than the mortgage terms alone:** income, regular
+   expenses, liquidity (how much is left as a buffer after the
+   overpayment), existing debt obligations, and the mortgage's own
+   assumptions (current rate, whether it's fixed or will reprice) are all
+   pulled in. **A repayment calculation by itself is not a complete
+   affordability assessment** — it answers "what would this cost," not
+   "can this customer actually sustain it" — so the application doesn't
+   present one as if it were the other.
 3. A **deterministic calculation engine** — ordinary, unit-tested code,
-   not the model — computes the actual affordability numbers: resulting
-   balance, interest saved, payoff-date change. This is the step that
-   must be numerically exact and reproducible, which is exactly what a
-   language model is not architecturally suited to guarantee.
+   not the model — computes the actual numbers: resulting mortgage
+   balance and payoff-date change, *and* the resulting monthly cash-flow
+   position after accounting for income, other expenses, and existing
+   obligations. This is the step that must be numerically exact and
+   reproducible, which is exactly what a language model is not
+   architecturally suited to guarantee — but reproducible is not the same
+   as correct (see below).
 4. The model is given the calculation engine's output and generates a
    plain-language explanation of it — never the numbers themselves.
 5. Response validation confirms every number in the final text traces
    back to the calculation engine's output, not to anything the model
-   introduced on its own.
+   introduced on its own — this is numerical validation, and it's
+   necessary but not sufficient on its own (see below).
 
 This is why financial calculations belong in a deterministic, tested
 function and not in the model: a calculation engine gives the same answer
@@ -209,6 +228,28 @@ for the same inputs every time and can be unit-tested against known cases;
 a language model's numeric output can't be guaranteed either way, and a
 wrong number from a model is dangerous precisely because it still *reads*
 as confident and precise.
+
+**Reproducible is necessary, not sufficient.** A deterministic engine
+guarantees the *same* answer for the *same* inputs — it does not, by
+itself, guarantee a *correct* answer. Correctness also depends on things
+the engine can't verify about itself: whether the input data it was given
+is actually accurate and current (a stale account balance produces a
+perfectly reproducible, perfectly wrong result); whether the financial
+formulas it implements are the right ones for the product (a standard
+amortization formula applied to a mortgage with an unusual rate-reset
+clause can be reproducibly wrong); whether its assumptions are made
+explicit rather than silently baked in (does "monthly overpayment" assume
+the payment lands before or after interest accrual that month — a
+real difference in the result, and one the customer-facing explanation
+should state, not hide); currency precision and rounding (a system that
+truncates instead of rounds, or mixes rounding conventions across two
+calculations, can drift over a multi-year projection); whether the
+applicable business rules for this specific product and customer are
+actually encoded (a prepayment penalty clause the engine doesn't know
+about); and whether the engine has actually been tested against known
+cases that exercise these specifics, not just a happy-path example.
+"Deterministic" is a property of the code; "correct" depends on all of
+the above being right too.
 
 **Supplementary example — read-only banking chatbot.** Meridian's
 customer-facing chatbot ("what's my balance," "when did my last statement
