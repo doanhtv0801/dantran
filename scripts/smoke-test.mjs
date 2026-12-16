@@ -17,6 +17,17 @@ import { spawn } from "node:child_process";
 const PORT = 3977;
 const BASE = `http://localhost:${PORT}`;
 
+// Phase 2.2 §10/§11: internal editorial/status notes must never reach a
+// published lesson's rendered body — they live in CONTENT_EDITORIAL_NOTES.md
+// instead (see src/content/CONTENT_EDITORIAL_NOTES.md). Any of these
+// strings showing up in a published lesson's HTML means that boundary
+// broke.
+const EDITORIAL_LEAK_MARKERS = [
+  "Editorial note (visible only in this draft",
+  "CONTENT_EDITORIAL_NOTES.md",
+  "not yet verified in the Masterclass registry",
+];
+
 const ROUTES = [
   { path: "/", expect: "Building Financial Intelligence" },
   { path: "/about", expect: "About Me" },
@@ -27,6 +38,26 @@ const ROUTES = [
   { path: "/academy", expect: "Financial AI Academy" },
   { path: "/academy/financial-ai-fundamentals", expect: "Financial AI Fundamentals" },
   { path: "/academy/does-not-exist-xyz", expect: "Track not found", expectStatus: 404 },
+  // Phase 2.2: the first three AI Solution Architecture lessons are now
+  // published — real-content regression coverage, not the synthetic
+  // fixtures the Playwright suite uses for its draft/published/archived
+  // status-handling cases.
+  { path: "/academy/ai-solution-architecture", expect: "AI Solution Architecture" },
+  {
+    path: "/academy/ai-solution-architecture/ai-solution-architecture-fundamentals",
+    expect: "AI Solution Architecture Fundamentals",
+    rejectIfIncludes: EDITORIAL_LEAK_MARKERS,
+  },
+  {
+    path: "/academy/ai-solution-architecture/rag-architecture",
+    expect: "RAG Architecture",
+    rejectIfIncludes: EDITORIAL_LEAK_MARKERS,
+  },
+  {
+    path: "/academy/ai-solution-architecture/llm-application-architecture",
+    expect: "LLM Application Architecture",
+    rejectIfIncludes: EDITORIAL_LEAK_MARKERS,
+  },
   { path: "/masterclasses", expect: "Masterclass Library" },
   { path: "/contact", expect: "Contact" },
   { path: "/blog", expect: "Blog" },
@@ -117,6 +148,15 @@ async function main() {
       }
       if (route.expect && !body.includes(route.expect)) {
         failures.push(`${route.path}: expected to find "${route.expect}" in the response body`);
+      }
+      if (route.rejectIfIncludes) {
+        for (const marker of route.rejectIfIncludes) {
+          if (body.includes(marker)) {
+            failures.push(
+              `${route.path}: found internal marker "${marker}" leaked into the rendered page`
+            );
+          }
+        }
       }
     }
 

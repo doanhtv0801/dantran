@@ -832,6 +832,67 @@ async function main() {
         await context.close();
       }
 
+      // --- 21. Phase 2.2: AI Solution Architecture real-content checks -------
+      // Unlike the fixture-based checks above, these exercise the three real,
+      // now-published lessons directly — added after a real mobile-rendering
+      // defect (a long ASCII diagram blowing out horizontal page width on
+      // mobile) was found and fixed during Phase 2.2's own manual
+      // verification. Kept here so that regression, not just the one-off
+      // manual check that originally caught it.
+      const AI_SOLUTION_ARCH_LESSONS = [
+        "ai-solution-architecture-fundamentals",
+        "rag-architecture",
+        "llm-application-architecture",
+      ];
+      {
+        const context = await browser.newContext();
+        const page = await context.newPage();
+
+        await check("sitemap.xml lists all 3 published AI Solution Architecture lessons", async () => {
+          await page.goto(`${BASE}/sitemap.xml`, { waitUntil: "load" });
+          const body = await page.content();
+          for (const slug of AI_SOLUTION_ARCH_LESSONS) {
+            assert(
+              body.includes(`/academy/ai-solution-architecture/${slug}</loc>`),
+              `expected <loc>.../academy/ai-solution-architecture/${slug}</loc> in sitemap.xml`
+            );
+          }
+        });
+
+        for (const slug of AI_SOLUTION_ARCH_LESSONS) {
+          await check(`Lesson "${slug}" loads, carries no editorial-note leak, and has no horizontal overflow on mobile`, async () => {
+            const res = await page.goto(`${BASE}/academy/ai-solution-architecture/${slug}`, {
+              waitUntil: "load",
+            });
+            assert(res && res.status() === 200, `expected 200, got ${res && res.status()}`);
+
+            const body = await page.content();
+            for (const marker of [
+              "Editorial note (visible only in this draft",
+              "CONTENT_EDITORIAL_NOTES.md",
+              "not yet verified in the Masterclass registry",
+            ]) {
+              assert(!body.includes(marker), `found internal marker "${marker}" leaked into the rendered page`);
+            }
+
+            const viewport = page.viewportSize();
+            await page.setViewportSize({ width: 390, height: 844 });
+            await page.goto(`${BASE}/academy/ai-solution-architecture/${slug}`, { waitUntil: "load" });
+            const overflow = await page.evaluate(
+              () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+            );
+            if (viewport) await page.setViewportSize(viewport);
+            assert(!overflow, "page has horizontal overflow at 390px mobile width (check pre/table content)");
+          });
+        }
+
+        await screenshotBoth(context, "/academy/ai-solution-architecture/ai-solution-architecture-fundamentals", "aisol-lesson1");
+        await screenshotBoth(context, "/academy/ai-solution-architecture/rag-architecture", "aisol-lesson2");
+        await screenshotBoth(context, "/academy/ai-solution-architecture/llm-application-architecture", "aisol-lesson3");
+
+        await context.close();
+      }
+
       await browser.close();
     } finally {
       // Kill the whole process group (negative pid), not just the `npx`

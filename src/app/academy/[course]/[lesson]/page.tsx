@@ -22,10 +22,34 @@ export async function generateMetadata({
   const { course: courseSlug, lesson: lessonSlug } = await params;
   const lesson = getPublishedLesson(courseSlug, lessonSlug);
   if (!lesson) return { title: t.academy.lessonNotFoundTitle };
+  const title = `${lesson.title} | ${t.academy.heading}`;
+  const url = `https://dantran.vercel.app/academy/${courseSlug}/${lessonSlug}`;
   return {
-    title: `${lesson.title} | ${t.academy.heading}`,
+    title,
     description: lesson.summary,
     alternates: { canonical: `/academy/${courseSlug}/${lessonSlug}` },
+    openGraph: {
+      type: "article",
+      siteName: "Dan Tran",
+      title,
+      description: lesson.summary,
+      url,
+      images: [
+        {
+          url: "https://dantran.vercel.app/opengraph-image",
+          width: 1200,
+          height: 630,
+          alt: "Dan Tran — Building Financial Intelligence",
+        },
+      ],
+      ...(lesson.publishedDate ? { publishedTime: lesson.publishedDate } : {}),
+      ...(lesson.updatedDate ? { modifiedTime: lesson.updatedDate } : {}),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description: lesson.summary,
+    },
   };
 }
 
