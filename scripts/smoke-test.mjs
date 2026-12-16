@@ -27,6 +27,7 @@ const ROUTES = [
   { path: "/academy", expect: "Financial AI Academy" },
   { path: "/academy/financial-ai-fundamentals", expect: "Financial AI Fundamentals" },
   { path: "/academy/does-not-exist-xyz", expect: "Track not found", expectStatus: 404 },
+  { path: "/masterclasses", expect: "Masterclass Library" },
   { path: "/contact", expect: "Contact" },
   { path: "/blog", expect: "Blog" },
   { path: "/blog/deep-practice-master-any-skill", expect: "Deep Practice" },

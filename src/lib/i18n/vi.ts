@@ -2,13 +2,14 @@ import { Content } from "@/types/content";
 
 const vi: Content = {
   meta: {
-    title: "Dan Tran — Kỹ Sư Phần Mềm Cấp Cao | Cloud & AI | Kỹ Sư Cầu Nối Hệ Thống",
+    title: "Dan Tran | Công Nghệ Ngân Hàng, Financial AI & Kiến Trúc Giải Pháp",
     description:
-      "Kỹ sư phần mềm làm việc tại Nhật Bản với hơn 9 năm kinh nghiệm CNTT trong phát triển phần mềm doanh nghiệp, công nghệ cloud và lãnh đạo kỹ thuật đa văn hóa.",
+      "Kỹ sư hệ thống ngân hàng đang xây dựng năng lực về Financial AI và kiến trúc giải pháp — với hơn 9 năm kinh nghiệm phần mềm doanh nghiệp và cloud, phát triển công khai qua Financial AI Academy, video Masterclass và các case study ngân hàng/FinTech thực tế.",
   },
   nav: {
     home: "Trang chủ",
     academy: "Học viện",
+    masterclasses: "Masterclass",
     insights: "Blog",
     about: "Giới thiệu",
     competencies: "Năng lực cốt lõi",
@@ -744,12 +745,31 @@ const vi: Content = {
     nextLessonLabel: "Bài tiếp theo",
     prerequisitesLabel: "Kiến thức nền hữu ích",
     relatedCompetenciesLabel: "Năng lực liên quan",
+    relatedLessonsLabel: "Bài học liên quan",
     courseNotFoundTitle: "Không tìm thấy lộ trình",
     courseNotFoundBody: "Lộ trình học này chưa tồn tại.",
     lessonNotFoundTitle: "Bài học chưa khả dụng",
     lessonNotFoundBody: "Bài học này chưa được phát hành, hoặc không tồn tại.",
     fallbackLanguageNotice:
       "Nội dung này hiện chỉ có bằng tiếng Anh. Bản dịch tiếng Việt, tiếng Nhật và tiếng Trung sẽ được bổ sung sau.",
+  },
+  masterclasses: {
+    label: "Masterclass",
+    heading: "Thư viện Masterclass",
+    intro:
+      "Các video ngắn, tập trung về công nghệ ngân hàng, AI tài chính và kiến trúc giải pháp — xem trên YouTube, sau đó tìm hiểu sâu hơn qua bài học Academy liên quan.",
+    searchPlaceholder: "Tìm masterclass theo tiêu đề hoặc chủ đề",
+    allSeriesLabel: "Tất cả series",
+    allTracksLabel: "Tất cả lộ trình",
+    watchOnYouTubeLabel: "Xem trên YouTube",
+    readLessonLabel: "Đọc bài học Academy",
+    emptyStateTitle: "Chưa có masterclass nào được công bố",
+    emptyStateBody:
+      "Các masterclass mới sẽ được thêm vào khi được ghi hình và xác minh. Trong lúc chờ đợi, bạn có thể khám phá Academy hoặc kênh YouTube.",
+    exploreAcademyLabel: "Khám phá Academy",
+    visitChannelLabel: "Truy cập kênh YouTube",
+    noResultsLabel: "Không có masterclass nào khớp với tìm kiếm của bạn.",
+    ctaLabel: "Xem Masterclass",
   },
   latestVideo: {
     label: "11",

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { translations, defaultLocale } from "@/lib/i18n";
 import { getCourseBySlug } from "@/content/academy/courses";
-import { getAllCoursesWithStats, getCourseWithStats, getPublishedLesson } from "@/lib/academy";
+import { getAllCoursesWithStats, getCourseWithStats, getPublishedLesson, getRelatedLessons } from "@/lib/academy";
+import { resolveLessonVideo } from "@/lib/lessonVideo";
 import LessonDetailClient from "@/components/academy/LessonDetailClient";
 
 const t = translations[defaultLocale];
@@ -47,12 +48,21 @@ export default async function LessonPage({
   const nextLesson =
     index >= 0 && index < published.length - 1 ? published[index + 1] : undefined;
 
+  const video = resolveLessonVideo(lesson);
+  const relatedLessons = getRelatedLessons(lesson).map((l) => ({
+    slug: l.slug,
+    title: l.title,
+    courseSlug: l.courseSlug,
+  }));
+
   return (
     <LessonDetailClient
       lesson={lesson}
       course={course}
       prevLesson={prevLesson ? { slug: prevLesson.slug, title: prevLesson.title } : undefined}
       nextLesson={nextLesson ? { slug: nextLesson.slug, title: nextLesson.title } : undefined}
+      video={video}
+      relatedLessons={relatedLessons}
     />
   );
 }

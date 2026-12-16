@@ -14,6 +14,7 @@ export default function Header() {
   const primaryLinks = [
     { key: "home" as const, href: "/" },
     { key: "academy" as const, href: "/academy" },
+    { key: "masterclasses" as const, href: "/masterclasses" },
     { key: "insights" as const, href: "/blog" },
   ];
 

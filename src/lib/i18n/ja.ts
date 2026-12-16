@@ -2,13 +2,14 @@ import { Content } from "@/types/content";
 
 const ja: Content = {
   meta: {
-    title: "Dan Tran — シニアソフトウェアエンジニア | クラウド & AI | ブリッジシステムエンジニア",
+    title: "Dan Tran | バンキングテクノロジー・金融AI・ソリューションアーキテクチャ",
     description:
-      "日本を拠点とするソフトウェアエンジニア。IT業界で9年以上の経験を持ち、エンタープライズソフトウェア開発、クラウド技術、異文化間の技術リーダーシップを強みとする。",
+      "銀行システムエンジニアとして金融AIとソリューションアーキテクチャの専門性を育成中。IT業界9年以上のエンタープライズ・クラウド経験を基盤に、Financial AI Academyやマスタークラス動画、実際の銀行・FinTech事例を通じてオープンに学びを発信しています。",
   },
   nav: {
     home: "ホーム",
     academy: "アカデミー",
+    masterclasses: "マスタークラス",
     insights: "インサイト",
     about: "自己紹介",
     competencies: "コアコンピテンシー",
@@ -695,11 +696,30 @@ const ja: Content = {
     nextLessonLabel: "次のレッスン",
     prerequisitesLabel: "参考になる前提知識",
     relatedCompetenciesLabel: "関連するコアコンピテンシー",
+    relatedLessonsLabel: "関連レッスン",
     courseNotFoundTitle: "トラックが見つかりません",
     courseNotFoundBody: "この学習トラックはまだ存在しません。",
     lessonNotFoundTitle: "レッスンは利用できません",
     lessonNotFoundBody: "このレッスンはまだ公開されていないか、存在しません。",
     fallbackLanguageNotice: "このコンテンツは現在英語のみで提供されています。ベトナム語・日本語・中国語への翻訳は順次追加されます。",
+  },
+  masterclasses: {
+    label: "マスタークラス",
+    heading: "マスタークラス ライブラリ",
+    intro:
+      "銀行テクノロジー、金融AI、ソリューションアーキテクチャに関する短く実践的な動画。YouTubeで視聴した後、関連するAcademyレッスンでさらに深く学べます。",
+    searchPlaceholder: "タイトルやトピックでマスタークラスを検索",
+    allSeriesLabel: "すべてのシリーズ",
+    allTracksLabel: "すべてのトラック",
+    watchOnYouTubeLabel: "YouTubeで見る",
+    readLessonLabel: "関連レッスンを読む",
+    emptyStateTitle: "公開されているマスタークラスはまだありません",
+    emptyStateBody:
+      "収録・確認が完了次第、新しいマスタークラスを追加します。それまでは、Academyまたは YouTube チャンネルをご覧ください。",
+    exploreAcademyLabel: "Academyを見る",
+    visitChannelLabel: "YouTubeチャンネルを見る",
+    noResultsLabel: "検索条件に一致するマスタークラスがありません。",
+    ctaLabel: "マスタークラスを見る",
   },
   latestVideo: {
     label: "11",

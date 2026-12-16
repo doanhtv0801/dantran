@@ -49,7 +49,22 @@ export type LessonFrontmatter = {
   difficulty: "beginner" | "intermediate" | "advanced";
   estimatedMinutes: number;
   learningObjectives: string[];
+  /** Legacy direct video link — prefer relatedMasterclassId (Phase 2) when
+   * a Masterclass registry entry exists for this lesson's video, so the
+   * video's metadata (title, duration, thumbnail) has one source of truth
+   * instead of being duplicated between the lesson and the registry. Keep
+   * this field for a lesson whose video has no corresponding Masterclass
+   * entry, or hasn't been migrated yet. */
   youtubeVideoId?: string;
+  /** Phase 2 — id of a MasterclassEntry (src/content/masterclasses) whose
+   * video and metadata this lesson embeds. Takes priority over
+   * youtubeVideoId when both are set. Must reference a real, published
+   * masterclass entry — validated by validate-content.mjs. */
+  relatedMasterclassId?: string;
+  /** Phase 2 — other lesson ids a learner might want to read next, distinct
+   * from prevLesson/nextLesson (which are same-course sequential
+   * navigation). Optional, cross-course allowed. */
+  relatedLessonIds?: string[];
   status: ContentStatus;
   locale: "en" | "vi" | "ja" | "zh";
   /** Locales this lesson has a complete translation for today. English-only

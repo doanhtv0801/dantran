@@ -35,6 +35,8 @@ learningObjectives:
   - "First concrete thing the learner should be able to do after this lesson"
   - "Second objective"
 youtubeVideoId: ""                          # optional — see §4. Omit the field entirely if there's no video yet
+relatedMasterclassId: ""                    # optional (Phase 2) — see §4a. Takes priority over youtubeVideoId
+relatedLessonIds: []                        # optional (Phase 2) — see §4b. Other lesson `id`s worth reading next
 status: "draft"                             # "planned" | "draft" | "published" | "archived" — see §3
 locale: "en"
 translationsAvailable: ["en"]               # only list locales that ACTUALLY have a finished translation
@@ -53,18 +55,34 @@ analogy or plain-language framing, no jargon.
 The precise, technically accurate version — definitions, mechanisms,
 caveats.
 
+## Architecture Diagram
+
+Optional. See §4c for how to include one safely — a hosted image or a
+fenced code block, never raw HTML or a `data:` URI.
+
 ## Banking / FinTech Use Case
 
 A concrete scenario grounded in actual banking/FinTech practice.
 
-## Practical Example
+## Terminology
 
-A worked example, code snippet, table, or walkthrough.
+A short list of key terms introduced in this lesson, each with a
+one-line plain-language definition.
+
+## Practical Example / Exercise
+
+A worked example, code snippet, table, or hands-on exercise the learner
+can try themselves.
 
 ## Quiz
 
 1. A question testing the first learning objective.
 2. A question testing the second.
+
+## Key Takeaways
+
+- The 2-4 things a learner should remember after this lesson, even if
+  they forget everything else.
 
 ## References
 
@@ -74,6 +92,8 @@ A worked example, code snippet, table, or walkthrough.
 
 Comma- or middle-dot-separated list matching the Core Competency names.
 ```
+
+**This heading structure is a recommended template, not an enforced schema.** The lesson body is rendered as one Markdown→HTML blob (§9) — there is no per-section validation, so any heading you omit simply doesn't appear on the page (graceful degradation, never an empty heading or a "coming soon" placeholder for content that doesn't exist yet). Use whichever of the headings above actually fit the lesson; don't pad one out with filler just to tick a box. Never invent content for a section just because the template suggests it — if there's no real banking use case or no real exercise to include yet, leave that heading out entirely rather than writing a vague placeholder.
 
 4. **Required fields** (the validator rejects the lesson if any are missing): `id`, `courseSlug`, `lessonNumber`, `slug`, `title`, `summary`, `difficulty`, `estimatedMinutes`, `status`, `locale`.
 
@@ -108,6 +128,25 @@ Set `youtubeVideoId` to the video's ID (the part after `v=` in a YouTube URL, e.
 
 **Never fabricate a video ID.** Only add one once a real, verified video exists for that lesson.
 
+### 4a. `relatedMasterclassId` — linking to the Masterclass registry (Phase 2)
+
+As of Phase 2, a lesson's video can instead be set by reference to the central Masterclass registry (`src/content/masterclasses/entries.ts` — see that file's own header comment for the entry format) rather than by repeating a raw `youtubeVideoId` in every lesson that shares a video. Set `relatedMasterclassId` to a real entry's `id` (e.g. `"ai-solution-architecture-001"`); `resolveLessonVideo()` (`src/lib/lessonVideo.ts`) looks it up and **takes it over `youtubeVideoId` whenever both are set**, so there's one source of truth for that video's metadata instead of two that can drift apart. If the referenced masterclass entry doesn't exist (wrong id, or the entry hasn't been added yet), the lesson simply shows no video — it never falls through to a stale or fabricated one.
+
+Use the older `youtubeVideoId` field directly only for a lesson-specific video that isn't (and won't be) part of the Masterclass Library. For anything that is or could become a masterclass, prefer `relatedMasterclassId`.
+
+### 4b. `relatedLessonIds` — cross-course "Related lessons" (Phase 2)
+
+Set `relatedLessonIds` to a list of other lessons' `id` values (not slugs) that are genuinely useful next reading — this is separate from the automatic prev/next sequential navigation within the same course, and is meant for cross-course connections a learner wouldn't otherwise discover. `getRelatedLessons()` (`src/lib/academy.ts`) resolves each id to a real, **published** lesson and silently drops any that don't resolve (wrong id, or a lesson that's still draft/archived) — never a broken link, and never a link to content a visitor can't actually reach. Don't list a lesson's own id in its own `relatedLessonIds` (the validator flags this).
+
+### 4c. Architecture diagrams — what's safe to embed
+
+There's no dedicated diagram component — a diagram is just lesson body content, same as any other Markdown. Two options both pass the sanitizer (§9):
+
+- **A hosted image**: `![Architecture diagram: ...](https://...)` — the `src` must be a real `http(s)` URL (the sanitizer strips `data:` URIs, so a diagram can't be inlined as base64).
+- **A fenced code block** for a simple text-based diagram (ASCII art, or a sequence like `Client → API Gateway → Service → Database`) — renders as preformatted text, always safe, no external asset needed.
+
+Raw `<svg>`/`<img onerror=...>`/`<iframe>` or any other inline HTML in the Markdown body is stripped by the sanitizer regardless (§9) — don't rely on it for a diagram.
+
 ## 5. Lesson translations — currently deferred (corrected in Phase 1.1)
 
 **An earlier version of this guide suggested creating a second lesson file per translated locale (e.g. a `-ja` suffixed `id`, with its own `locale` field) and wiring it to the English original via `translationsAvailable`. That approach does not actually work with the current site architecture, and the instruction has been removed rather than left to mislead a future author.**
@@ -120,7 +159,23 @@ So even if you did create a second file with a locale-suffixed slug, it would ju
 
 **What would need to change to really support this** (a Phase 2+ architecture item, not something to attempt piecemeal per-lesson): locale-aware routing (e.g. `/ja/academy/...` segments, or an equivalent mechanism that lets the server know the visitor's locale before it renders), plus a lookup that can resolve "this course + this slug + this locale" to the right file, falling back to English when no translation exists yet. Until that exists, don't create locale-suffixed lesson files — they won't be reachable through normal navigation and will just be confusing dead routes.
 
-## 6. Adding a brand-new course (rare)
+## 6. Adding a Masterclass registry entry (Phase 2)
+
+The Masterclass Library (`/masterclasses`) and the Academy's `relatedMasterclassId` field (§4a) both read from one typed registry, so a video only needs to be entered once no matter how many lessons reference it.
+
+| | Where it lives | Format |
+|---|---|---|
+| **Series** (the named groupings — System Design, Financial AI, AI Solution Architecture, Requirements Engineering, Cloud Architecture, Other Professional Development) | `src/content/masterclasses/series.ts` | Typed TypeScript |
+| **Entries** (individual videos) | `src/content/masterclasses/entries.ts` | Typed TypeScript array |
+
+1. **Confirm the video is real and verified.** Only a video that actually exists and is actually published on the channel gets `status: "published"`. **Never fabricate a `youtubeVideoId`, `publishedAt` date, duration, or title** — this is the same rule as lesson videos (§4), just enforced at the registry level instead of per-lesson. If a masterclass is planned but no video exists yet, use `status: "planned"` and leave `youtubeVideoId` empty.
+2. **Copy the import-template comment block at the top of `entries.ts`** — it shows the exact object shape (`id`, `seriesId`, `masterclassNumber`, `slug`, `title`, `summary`, `youtubeVideoId`, `publishedAt`, `durationSeconds`, `language`, `thumbnail`, `relatedCourseId`, `relatedLessonId`, `relatedCompetencies`, `tags`, `status`) and append a real entry to the `MASTERCLASS_ENTRIES` array.
+3. **`id` convention**: `<seriesId>-<3-digit number>`, e.g. `"ai-solution-architecture-001"` — stable and never reused, even once a video is archived.
+4. **Optional cross-links**: `relatedCourseId` (a course slug from `courses.ts`) and `relatedLessonId` (a lesson `id`) connect the masterclass card to "View course" / "Read the Academy lesson" links — leave either blank rather than guessing a plausible-looking id.
+5. **Validate**: `npm run validate:content` now also checks the Masterclass registry — duplicate `id`, duplicate `(seriesId, slug)`, duplicate `youtubeVideoId` (so the same video is never listed twice), an unknown `seriesId`/`relatedCourseId`/`relatedLessonId`, and a `published` entry missing `youtubeVideoId`/`publishedAt`.
+6. **Only `published` entries are ever shown publicly** (`/masterclasses`, any `relatedMasterclassId` lookup) — `planned`/`draft`/`archived` entries exist in the registry but are invisible on the live site, the same draft/publish separation lessons already use (§3).
+
+## 7. Adding a brand-new course (rare)
 
 1. Open `src/content/academy/courses.ts`.
 2. Add a new entry to the `COURSES` array:
@@ -151,11 +206,13 @@ So even if you did create a second file with a locale-suffixed slug, it would ju
 3. That's it — no page, route, or component needs to change. `/academy/new-course-slug` will work automatically (its route is generated from every entry in `COURSES` via `generateStaticParams`), and it will show the honest "no lessons published yet" empty state with your `plannedTopics` as a curriculum preview until you add lesson files for it.
 4. Do not mark a new course `prioritized: true` unless the site owner has actually said that track should be built first — this field only affects a visual "Starting First" badge in the "Featured Learning Tracks" section, but it is a real claim about priority.
 
-## 7. What never needs to change when you add content
+## 8. What never needs to change when you add content
 
 Adding or editing a lesson or course **never requires touching**: `src/components/academy/*.tsx`, `src/app/academy/**/*.tsx`, `src/lib/academy.ts`, or any shared UI component (`Card`, `StatusLabel`, etc.). If you find yourself needing to edit one of those files just to get a new lesson to show up correctly, something is wrong — check your frontmatter against §2 first, and run `npm run validate:content` to see the exact issue.
 
-## 8. Security assumptions — what the rendering pipeline does and doesn't protect against
+Likewise, adding a Masterclass registry entry (§6) never requires touching `src/components/masterclasses/*.tsx`, `src/app/masterclasses/page.tsx`, or `src/lib/masterclasses.ts` — the Masterclass Library page, its series/course filters, and the homepage's latest-masterclasses section (once built) all read live from `entries.ts`/`series.ts`.
+
+## 9. Security assumptions — what the rendering pipeline does and doesn't protect against
 
 A lesson's Markdown body is converted to HTML (`marked`) and then run through a strict allowlist sanitizer (`sanitize-html`, configured in `src/lib/academy.ts`'s `LESSON_HTML_SANITIZE_OPTIONS`) before it's ever rendered on the page. This strips anything not explicitly allowed — scripts, inline event handlers (`onclick`, `onerror`, ...), `<iframe>`/`<form>`/`<style>` tags, `javascript:`/`data:` URIs — regardless of whether it came from genuinely hostile input or an honest copy-paste accident. `scripts/test-markdown-security.mjs` (`npm run test:security`) exercises this against a set of known-hostile fixtures and a "legitimate formatting still works" negative control, and should stay green.
 
@@ -163,7 +220,7 @@ What this does **not** mean: lesson files are still trusted-author content, not 
 
 **Draft status is a routing boundary, not a confidentiality boundary.** A `draft` or `archived` lesson is correctly kept off every public route (§3), but the file itself still sits in the repository, which may be public. Never put anything in a lesson file — draft or published — that would be a problem if someone read the raw Markdown source directly (confidential client information, unverified claims, secrets, credentials). This applies to every content file in the repo, not just lessons.
 
-## 9. Quick reference — commands
+## 10. Quick reference — commands
 
 ```
 npm run validate:content   # validate every lesson file's frontmatter
