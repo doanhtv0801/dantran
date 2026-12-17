@@ -318,6 +318,24 @@ export type Content = {
     subtitle: string;
     readMoreLabel: string;
     backLabel: string;
+    // Added for the FinTech Market Intelligence phase.
+    allCategoriesLabel: string;
+    searchPlaceholder: string;
+    noResultsLabel: string;
+    readingMinutesLabel: string; // e.g. "{n} min read" — {n} replaced at render time
+    featuredLabel: string;
+    relatedArticlesLabel: string;
+    relatedAcademyLabel: string;
+    updatedLabel: string; // e.g. "Updated {date}" — {date} replaced at render time
+    categories: {
+      "japan-fintech-ecosystem": string;
+      "company-deep-dive": string;
+      "financial-ai-research": string;
+      "banking-technology": string;
+      "solution-architecture": string;
+      "market-trends": string;
+      "professional-growth": string;
+    };
   };
   contact: {
     label: string;

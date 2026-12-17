@@ -893,6 +893,113 @@ async function main() {
         await context.close();
       }
 
+      // --- 22. FinTech Market Intelligence: Blog category/search/SEO/draft-exclusion checks ---
+      // The 4 new research articles (the Japan FinTech Landscape pillar
+      // piece, the MILIZE deep dive, and the Finatext/LayerX outlines) all
+      // ship with status: "draft" pending editorial approval, so they are
+      // not routable here — these checks exercise the real mechanics
+      // (category filter, search, SEO metadata, draft 404/sitemap
+      // exclusion) against the one real published post plus the draft
+      // slugs themselves, the same "never assume, always check" pattern
+      // used throughout this project's test suite.
+      const DRAFT_BLOG_SLUGS = [
+        "japan-fintech-landscape",
+        "milize-company-deep-dive-ai-engineering",
+        "finatext-company-deep-dive-outline",
+        "layerx-company-deep-dive-outline",
+      ];
+      {
+        const context = await browser.newContext();
+        const page = await context.newPage();
+
+        await check("Blog heading reflects the FinTech Market Intelligence rebrand", async () => {
+          await page.goto(`${BASE}/blog`, { waitUntil: "load" });
+          const body = await page.content();
+          assert(body.includes("FinTech Insights"), "expected the new Blog heading/subtitle text on /blog");
+        });
+
+        for (const slug of DRAFT_BLOG_SLUGS) {
+          await check(`Draft article "${slug}" is not publicly reachable (404)`, async () => {
+            const res = await page.goto(`${BASE}/blog/${slug}`);
+            assert(res && res.status() === 404, `expected 404 for draft slug "${slug}", got ${res && res.status()}`);
+          });
+        }
+
+        await check("sitemap.xml excludes all 4 draft research articles", async () => {
+          await page.goto(`${BASE}/sitemap.xml`, { waitUntil: "load" });
+          const body = await page.content();
+          for (const slug of DRAFT_BLOG_SLUGS) {
+            assert(!body.includes(`/blog/${slug}</loc>`), `draft slug "${slug}" must not appear in sitemap.xml`);
+          }
+        });
+
+        await check("/blog listing never mentions the draft articles' titles", async () => {
+          await page.goto(`${BASE}/blog`, { waitUntil: "load" });
+          const body = await page.content();
+          for (const marker of [
+            "Japan FinTech Landscape 2026",
+            "MILIZE: Financial AI Engineering",
+            "Finatext: Financial Infrastructure",
+            "LayerX: AI-Native Business Automation",
+          ]) {
+            assert(!body.includes(marker), `draft article title "${marker}" leaked onto the public /blog listing`);
+          }
+        });
+
+        await check("Blog category filter narrows results and the search box filters by text", async () => {
+          await page.goto(`${BASE}/blog`, { waitUntil: "load" });
+          // The one real published post ("Deep Practice...") is under
+          // Professional Growth — clicking that category button must
+          // keep it visible; clicking "All" must also keep it visible.
+          const categoryButton = page.getByRole("button", { name: "Professional Growth" });
+          assert(await categoryButton.count() > 0, "expected a Professional Growth category filter button");
+          await categoryButton.click();
+          assert(
+            await page.getByText("Deep Practice: How to Master Almost Any Skill").count() > 0,
+            "expected the real published post to remain visible under its own category"
+          );
+
+          const searchBox = page.getByPlaceholder("Search articles…");
+          await searchBox.fill("zzz_no_such_article_xyz");
+          assert(
+            await page.getByText("No articles match your search.").count() > 0,
+            "expected the honest no-results message for a query that matches nothing"
+          );
+          await searchBox.fill("Deep Practice");
+          assert(
+            await page.getByText("Deep Practice: How to Master Almost Any Skill").count() > 0,
+            "expected search to find the real post by a title substring"
+          );
+        });
+
+        await check("Published blog post has OG/Twitter/canonical metadata and Article JSON-LD", async () => {
+          await page.goto(`${BASE}/blog/deep-practice-master-any-skill`, { waitUntil: "load" });
+          const body = await page.content();
+          for (const marker of [
+            'rel="canonical"',
+            'property="og:title"',
+            'property="og:image"',
+            'name="twitter:card"',
+            '"@type":"Article"',
+          ]) {
+            assert(body.includes(marker), `expected "${marker}" in the published post's <head>`);
+          }
+        });
+
+        await check("/blog has no horizontal overflow on mobile", async () => {
+          const viewport = page.viewportSize();
+          await page.setViewportSize({ width: 390, height: 844 });
+          await page.goto(`${BASE}/blog`, { waitUntil: "load" });
+          const overflow = await page.evaluate(
+            () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+          );
+          if (viewport) await page.setViewportSize(viewport);
+          assert(!overflow, "the Blog listing has horizontal overflow at 390px mobile width");
+        });
+
+        await context.close();
+      }
+
       await browser.close();
     } finally {
       // Kill the whole process group (negative pid), not just the `npx`

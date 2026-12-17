@@ -1,9 +1,11 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
-import { blogPosts } from "@/lib/blog";
-import { Container, Eyebrow, SectionHeading, Tag } from "../ui";
+import { blogPosts, estimateReadingMinutes } from "@/lib/blog";
+import { BLOG_CATEGORIES } from "@/types/blog";
+import { Container, Eyebrow, SectionHeading, Tag, StatusLabel } from "../ui";
 
 const INTL_LOCALE: Record<string, string> = {
   en: "en-US",
@@ -15,55 +17,153 @@ const INTL_LOCALE: Record<string, string> = {
 export default function BlogListClient() {
   const { t, locale } = useLanguage();
   const { blog } = t;
+  const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+
+  const featuredPost = blogPosts.find((p) => p.featured);
+  const regularPosts = blogPosts.filter((p) => p.slug !== featuredPost?.slug);
+
+  // Only show category filters for categories that actually have at
+  // least one published post — an empty filter button is noise, not a
+  // feature.
+  const availableCategories = useMemo(
+    () => BLOG_CATEGORIES.filter((cat) => regularPosts.some((p) => p.category === cat)),
+    [regularPosts]
+  );
+
+  const filteredPosts = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return regularPosts.filter((post) => {
+      if (activeCategory && post.category !== activeCategory) return false;
+      if (!q) return true;
+      const tr = post.translations[locale] ?? post.translations.en;
+      const haystack = [tr.title, tr.excerpt, ...tr.tags].join(" ").toLowerCase();
+      return haystack.includes(q);
+    });
+  }, [regularPosts, activeCategory, query, locale]);
+
+  function formatDate(dateStr: string) {
+    return new Intl.DateTimeFormat(INTL_LOCALE[locale] ?? "en-US", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    }).format(new Date(dateStr));
+  }
 
   return (
     <section className="pt-36 pb-20 sm:pt-44 sm:pb-28">
       <Container>
         <Eyebrow label={blog.label} text={blog.heading} />
         <SectionHeading className="mb-4">{blog.heading}</SectionHeading>
-        <p className="text-base sm:text-lg text-foreground/70 mb-14 max-w-2xl">{blog.subtitle}</p>
+        <p className="text-base sm:text-lg text-foreground/70 mb-10 max-w-2xl">{blog.subtitle}</p>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8">
-          {blogPosts.map((post) => {
-            const tr = post.translations[locale];
-            const dateLabel = new Intl.DateTimeFormat(INTL_LOCALE[locale] ?? "en-US", {
-              year: "numeric",
-              month: "long",
-              day: "numeric",
-            }).format(new Date(post.date));
+        {featuredPost && (
+          <Link
+            href={`/blog/${featuredPost.slug}`}
+            className="group block rounded-2xl border border-brand/30 bg-brand-soft/40 p-6 sm:p-8 mb-12 hover:border-brand transition-colors"
+          >
+            <StatusLabel status="available">{blog.featuredLabel}</StatusLabel>
+            <h3 className="font-display text-2xl sm:text-3xl font-semibold mt-4 group-hover:text-brand transition-colors">
+              {(featuredPost.translations[locale] ?? featuredPost.translations.en).title}
+            </h3>
+            <p className="text-base text-foreground/80 leading-relaxed mt-3 max-w-2xl">
+              {(featuredPost.translations[locale] ?? featuredPost.translations.en).excerpt}
+            </p>
+            <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand">
+              {blog.readMoreLabel}
+            </span>
+          </Link>
+        )}
 
-            return (
-              <Link
-                key={post.slug}
-                href={`/blog/${post.slug}`}
-                className="group flex flex-col rounded-2xl border border-border bg-white p-6 sm:p-8 hover:border-brand transition-colors"
+        {availableCategories.length > 0 && (
+          <div className="flex flex-wrap gap-2 mb-6">
+            <button
+              type="button"
+              onClick={() => setActiveCategory(null)}
+              className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
+                activeCategory === null
+                  ? "border-brand bg-brand-soft text-brand"
+                  : "border-border text-foreground/70 bg-white hover:border-brand"
+              }`}
+            >
+              {blog.allCategoriesLabel}
+            </button>
+            {availableCategories.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setActiveCategory(cat)}
+                className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
+                  activeCategory === cat
+                    ? "border-brand bg-brand-soft text-brand"
+                    : "border-border text-foreground/70 bg-white hover:border-brand"
+                }`}
               >
-                <span className="text-xs text-muted">{dateLabel}</span>
-                <h3 className="font-display text-xl font-semibold mt-3">{tr.title}</h3>
-                <p className="text-base text-foreground/80 leading-relaxed mt-3 flex-1">
-                  {tr.excerpt}
-                </p>
-                <div className="flex flex-wrap gap-2 mt-5">
-                  {tr.tags.map((tag) => (
-                    <Tag key={tag}>{tag}</Tag>
-                  ))}
-                </div>
-                <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand group-hover:gap-2.5 transition-all">
-                  {blog.readMoreLabel}
-                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
-                    <path
-                      d="M3 11L11 3M11 3H5M11 3V9"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </span>
-              </Link>
-            );
-          })}
+                {blog.categories[cat]}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div className="mb-10 max-w-md">
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={blog.searchPlaceholder}
+            className="w-full rounded-xl border border-border bg-white px-4 py-2.5 text-sm text-foreground placeholder:text-muted focus:border-brand focus:outline-none"
+            aria-label={blog.searchPlaceholder}
+          />
         </div>
+
+        {filteredPosts.length === 0 ? (
+          <p className="text-base text-muted">{blog.noResultsLabel}</p>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8">
+            {filteredPosts.map((post) => {
+              const tr = post.translations[locale] ?? post.translations.en;
+              const readingMinutes = estimateReadingMinutes(tr.content);
+
+              return (
+                <Link
+                  key={post.slug}
+                  href={`/blog/${post.slug}`}
+                  className="group flex flex-col rounded-2xl border border-border bg-white p-6 sm:p-8 hover:border-brand transition-colors"
+                >
+                  <div className="flex items-center gap-2 text-xs text-muted">
+                    <span>{formatDate(post.date)}</span>
+                    <span aria-hidden>·</span>
+                    <span>{blog.readingMinutesLabel.replace("{n}", String(readingMinutes))}</span>
+                  </div>
+                  <span className="mt-2 inline-block w-fit text-[11px] font-semibold uppercase tracking-wide text-brand">
+                    {blog.categories[post.category]}
+                  </span>
+                  <h3 className="font-display text-xl font-semibold mt-2">{tr.title}</h3>
+                  <p className="text-base text-foreground/80 leading-relaxed mt-3 flex-1">
+                    {tr.excerpt}
+                  </p>
+                  <div className="flex flex-wrap gap-2 mt-5">
+                    {tr.tags.map((tag) => (
+                      <Tag key={tag}>{tag}</Tag>
+                    ))}
+                  </div>
+                  <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand group-hover:gap-2.5 transition-all">
+                    {blog.readMoreLabel}
+                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
+                      <path
+                        d="M3 11L11 3M11 3H5M11 3V9"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        )}
       </Container>
     </section>
   );

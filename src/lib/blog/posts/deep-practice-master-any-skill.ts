@@ -3,6 +3,9 @@ import { BlogPostEntry } from "@/types/blog";
 const post: BlogPostEntry = {
   slug: "deep-practice-master-any-skill",
   date: "2026-08-21",
+  // Preserved under Professional Growth per the FinTech Market
+  // Intelligence brief §4 — no other change to this article.
+  category: "professional-growth",
   translations: {
     en: {
       title: "Deep Practice: How to Master Almost Any Skill",
