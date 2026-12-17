@@ -1,12 +1,12 @@
 import { BlogPostEntry } from "@/types/blog";
 
-// DRAFT — status stays "draft" until the owner gives explicit approval
-// to publish. A living research document: see "Last Reviewed Date and
-// Update History" at the end of this article for how it is kept current.
+// PUBLISHED 2026-12-17, per the owner's explicit publication approval.
+// A living research document: see "Last Reviewed Date and Update
+// History" at the end of this article for how it is kept current.
 const post: BlogPostEntry = {
   slug: "japan-fintech-landscape",
   date: "2026-12-17",
-  status: "draft",
+  status: "published",
   category: "japan-fintech-ecosystem",
   japaneseTitle: "日本のFinTech企業25社と金融テクノロジーの未来",
   featured: true,
@@ -125,7 +125,7 @@ const post: BlogPostEntry = {
         { type: "heading", text: "11. Last Reviewed Date and Update History" },
         {
           type: "paragraph",
-          text: "Last verified: December 17, 2026. A verification date here records when facts were last checked against primary sources — it is distinct from this article's publication date (set when the article is published) and from the date of its most recent content update (noted below). This is intended as a living document, periodically re-verified rather than republished from scratch — particularly for the one remaining time-sensitive item flagged above (whether FOLIO Holdings' scheduled December 17, 2026 listing actually completed as scheduled) and the handful of registration/license statuses noted as self-reported-only in individual company entries. Material updates will be noted here with a date, rather than silently edited into the body text above.",
+          text: "Published: December 17, 2026. Last verified: December 17, 2026 — in this case the same date as publication, since the article was verified immediately before being published; the two dates are tracked separately and will diverge as this living document is periodically re-verified rather than republished from scratch, particularly for the one remaining time-sensitive item flagged above (whether FOLIO Holdings' scheduled December 17, 2026 listing actually completed as scheduled) and the handful of registration/license statuses noted as self-reported-only in individual company entries. Material updates will be noted here with a date, rather than silently edited into the body text above.",
         },
         {
           type: "list",
