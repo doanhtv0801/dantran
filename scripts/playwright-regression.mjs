@@ -61,6 +61,12 @@ const LESSONS_DIR = path.join(ROOT, "src/content/academy/lessons");
 const SCREENSHOTS_DIR = path.join(ROOT, "screenshots");
 const PORT = 3980;
 const BASE = `http://localhost:${PORT}`;
+const MASTERCLASS_ENTRIES_FILE = path.join(ROOT, "src/content/masterclasses/entries.ts");
+// A separate port from the main suite's PORT/BASE — this test runs its own
+// short-lived build+server cycle before the main one starts (see
+// testEmptyMasterclassRegistry below), so the two must never collide.
+const EMPTY_REGISTRY_PORT = 3981;
+const EMPTY_REGISTRY_BASE = `http://localhost:${EMPTY_REGISTRY_PORT}`;
 
 // ---------------------------------------------------------------------
 // Fixture lessons (temporary, deleted in the `finally` block below)
@@ -197,6 +203,43 @@ function removeFixtures() {
   console.log(`Removed ${FIXTURE_FILES.length} temporary QA fixture lesson(s).`);
 }
 
+// --- Owner-provided thumbnail fixture (Final Video Experience Fix round:
+// brief §5/§8 — exercise the real owner → remote → fallback chain against
+// an actual file on disk, not just a mocked prop) ---
+//
+// A minimal, verified-valid 4x4 WebP (62 bytes) — generated once via the
+// `sharp` package as a one-time local step (not a runtime dependency of
+// this script, consistent with its zero-extra-dependency philosophy — see
+// the file header), then embedded here as a literal base64 constant.
+// Written to the real path getOwnerThumbnailPath() checks for the
+// "ai-solution-architecture-001" entry just before the one `next build`
+// below (the registry's thumbnail resolution runs at build time), and
+// removed again in the same cleanup paths as the lesson fixtures above —
+// both the `finally` block and the top-level `.catch()` — so it never
+// reaches a git commit or survives into a real production build. Only
+// this one entry gets an owner-thumbnail fixture; the other 4 registered
+// videos are deliberately left without one so the pre-existing
+// remote-success/remote-fallback checks (which target a different entry,
+// system-design-001, precisely to avoid this fixture) keep exercising the
+// "no owner override" path unchanged.
+const OWNER_THUMBNAIL_FIXTURE_PATH = path.join(
+  ROOT,
+  "public/images/masterclasses/ai-solution-architecture-001.webp"
+);
+const OWNER_THUMBNAIL_FIXTURE_BASE64 =
+  "UklGRjYAAABXRUJQVlA4ICoAAACQAQCdASoEAAQAAUAmJaACdLoAA5gA/vDEC5FIsZW/+jD/8MP/ww/vCAA=";
+
+function writeOwnerThumbnailFixture() {
+  fs.mkdirSync(path.dirname(OWNER_THUMBNAIL_FIXTURE_PATH), { recursive: true });
+  fs.writeFileSync(OWNER_THUMBNAIL_FIXTURE_PATH, Buffer.from(OWNER_THUMBNAIL_FIXTURE_BASE64, "base64"));
+  console.log("Wrote 1 temporary owner-thumbnail fixture (ai-solution-architecture-001.webp).");
+}
+
+function removeOwnerThumbnailFixture() {
+  if (fs.existsSync(OWNER_THUMBNAIL_FIXTURE_PATH)) fs.rmSync(OWNER_THUMBNAIL_FIXTURE_PATH);
+  console.log("Removed the temporary owner-thumbnail fixture.");
+}
+
 // --- Blog draft preview (Research Quality Review §10; lifecycle fixed
 // for the Final Release Execution brief §2) ---
 // The Japan FinTech Landscape pillar article and the MILIZE Company Deep
@@ -294,6 +337,115 @@ function restoreBlogPostsToDraft() {
   filesFlippedForPreviewThisRun = [];
 }
 
+// --- Masterclass Library: genuine empty-registry state (Masterclass
+// Library Content Integration brief §14: "Empty Masterclass Registry" is
+// its own required QA scenario, distinct from "Registry populated with
+// verified test fixtures" below) ---
+//
+// The registry (src/content/masterclasses/entries.ts) now genuinely holds
+// 5 real, verified entries, so there is no other way to exercise the
+// honest empty-state copy/behavior than to temporarily and reversibly
+// empty it for one short-lived build+server cycle of its own, run BEFORE
+// the main suite's build — never reusing or mutating the main suite's own
+// server/build, so a crash here can't affect it. The original file
+// content is restored immediately after these checks, success or failure,
+// via a try/finally, before the main suite's own build ever starts.
+async function testEmptyMasterclassRegistry() {
+  const originalSrc = fs.readFileSync(MASTERCLASS_ENTRIES_FILE, "utf-8");
+  const marker = "export const MASTERCLASS_ENTRIES: MasterclassEntry[] = [";
+  const start = originalSrc.indexOf(marker);
+  if (start === -1) {
+    throw new Error(
+      `${MASTERCLASS_ENTRIES_FILE}: could not find "${marker}" — the registry's export shape may have changed.`
+    );
+  }
+  const emptySrc =
+    originalSrc.slice(0, start) +
+    "export const MASTERCLASS_ENTRIES: MasterclassEntry[] = []; // TEMP-FOR-E2E-EMPTY-STATE-TEST\n";
+
+  console.log("\nTemporarily emptying the Masterclass registry to test the genuine empty-registry state...");
+  fs.writeFileSync(MASTERCLASS_ENTRIES_FILE, emptySrc, "utf-8");
+
+  let server;
+  try {
+    await run("npx", ["next", "build"]);
+
+    server = spawn("npx", ["next", "start", "-p", String(EMPTY_REGISTRY_PORT)], {
+      stdio: ["ignore", "pipe", "pipe"],
+      detached: true,
+    });
+    let serverLog = "";
+    server.stdout.on("data", (d) => (serverLog += d.toString()));
+    server.stderr.on("data", (d) => (serverLog += d.toString()));
+
+    await new Promise((resolve, reject) => {
+      const startedAt = Date.now();
+      let settled = false;
+      const onExit = (code, signal) => {
+        if (settled) return;
+        settled = true;
+        reject(new Error(`Empty-registry server exited (code ${code}, signal ${signal}) before becoming ready`));
+      };
+      server.once("exit", onExit);
+      const tick = async () => {
+        if (settled) return;
+        try {
+          const res = await fetch(EMPTY_REGISTRY_BASE);
+          if (res.status) {
+            settled = true;
+            server.removeListener("exit", onExit);
+            return resolve();
+          }
+        } catch {
+          // not up yet
+        }
+        if (Date.now() - startedAt > 30000) {
+          settled = true;
+          server.removeListener("exit", onExit);
+          return reject(new Error(`Empty-registry server did not start in time\n${serverLog.split("\n").slice(-40).join("\n")}`));
+        }
+        setTimeout(tick, 500);
+      };
+      tick();
+    });
+
+    const browser = await chromium.launch();
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await page.goto(`${EMPTY_REGISTRY_BASE}/masterclasses`, { waitUntil: "load" });
+
+    await check("Empty Masterclass registry: honest empty-state copy renders, no fabricated cards", async () => {
+      const empty = page.locator("text=/Video lessons are being organized into structured Masterclass series/i");
+      await empty.waitFor({ state: "visible", timeout: 5000 });
+      const academyLink = page.locator('a[href="/academy"]', { hasText: /Explore the Academy/i });
+      await academyLink.first().waitFor({ state: "visible", timeout: 5000 });
+      const channelLink = page.locator('a[href*="youtube.com"]', { hasText: /Visit the YouTube channel/i });
+      await channelLink.first().waitFor({ state: "visible", timeout: 5000 });
+      // The roadmap must still render (planned topics are independent of
+      // the registry), but every topic must read "Planned" — none can be
+      // mislabeled "Available now" when the registry is empty.
+      const roadmapHeading = page.locator("text=/Learning Roadmap/i");
+      await roadmapHeading.first().waitFor({ state: "visible", timeout: 5000 });
+      const availableCount = await page.locator("text=/Available now/i").count();
+      assert(availableCount === 0, `expected 0 "Available now" roadmap rows with an empty registry, found ${availableCount}`);
+      // No video card (a YouTube watch link) should render anywhere.
+      const watchLinks = await page.locator('a[href*="youtube.com/watch"]').count();
+      assert(watchLinks === 0, `expected 0 YouTube watch links with an empty registry, found ${watchLinks}`);
+    });
+
+    await browser.close();
+  } finally {
+    if (server) {
+      try {
+        process.kill(-server.pid, "SIGTERM");
+      } catch {
+        // already exited
+      }
+    }
+    fs.writeFileSync(MASTERCLASS_ENTRIES_FILE, originalSrc, "utf-8");
+    console.log("Restored the Masterclass registry to its real content.");
+  }
+}
+
 // Phase 1.2 bugfix: this previously resolved as soon as ANY HTTP response
 // came back from BASE, without checking whether it was our own spawned
 // `next start` child that answered it. If the port was already occupied by
@@ -379,8 +531,15 @@ let rebuildError = null;
 
 async function main() {
   fs.mkdirSync(SCREENSHOTS_DIR, { recursive: true });
+
+  // Run first, with its own fully separate build+server cycle, and fully
+  // cleaned up (registry restored) before the main suite's own build
+  // starts below — see testEmptyMasterclassRegistry's own comment.
+  await testEmptyMasterclassRegistry();
+
   writeFixtures();
   flipBlogPostsToPublishedForPreview();
+  writeOwnerThumbnailFixture();
 
   try {
     console.log("\nBuilding production bundle (includes QA fixtures)...");
@@ -715,9 +874,14 @@ async function main() {
           await playButton.waitFor({ state: "visible", timeout: 5000 });
           const thumbnail = playButton.locator("img");
           const src = await thumbnail.getAttribute("src");
+          // Final Video Experience Fix round: the Academy poster now uses
+          // the same shared fallback hook as the Masterclass Library cards
+          // (a plain <img>, not next/image), so the src is the real
+          // i.ytimg.com URL directly rather than a same-origin
+          // /_next/image?url=... proxy — no decodeURIComponent needed.
           assert(
-            src && /youtube\.com.*QAFixtureNotReal/.test(decodeURIComponent(src)),
-            `expected the thumbnail to reference the fixture's video ID, got "${src}"`
+            src && /i\.ytimg\.com.*QAFixtureNotReal/.test(src),
+            `expected the thumbnail to reference the fixture's video ID via the direct i.ytimg.com URL, got "${src}"`
           );
         });
 
@@ -732,32 +896,37 @@ async function main() {
           );
         });
 
-        await check("Lesson video: a failed thumbnail load doesn't break the click-to-load control", async () => {
+        await check("Academy video thumbnail: a failed remote request falls back to the local branded image (no broken-image icon), and the play control still works", async () => {
           // Deterministically simulate a thumbnail load failure (rather
           // than relying on real network conditions, which differ between
           // this sandbox and a normal CI/dev environment) by intercepting
-          // and aborting just the thumbnail image request.
-          //
-          // Note: `next/image` proxies external images through this app's
-          // own `/_next/image?url=<encoded-url>&w=...&q=...` route rather
-          // than requesting `img.youtube.com` directly from the browser, so
-          // a route pattern targeting `img.youtube.com` directly would
-          // never match the real request and this check would silently
-          // test nothing. Match the same-origin optimizer path instead and
-          // filter by the fixture's video ID inside the handler so only
-          // this thumbnail (not unrelated `/_next/image` traffic) is
-          // aborted.
-          const thumbnailPattern = "**/_next/image**";
-          await page.route(thumbnailPattern, (route) => {
-            const url = route.request().url();
-            if (url.includes("QAFixtureNotReal")) return route.abort();
-            return route.continue();
-          });
+          // and aborting the direct i.ytimg.com request before navigating
+          // — registering the route BEFORE page.goto means the very first
+          // request attempt fails immediately, which is also what
+          // reproduces the pre-hydration race this registry's shared
+          // useThumbnailFallback hook is specifically designed to catch
+          // (see its doc comment): a server-rendered <img> can finish
+          // failing before React hydrates and attaches onError.
+          const thumbnailPattern = "https://i.ytimg.com/**";
+          await page.route(thumbnailPattern, (route) => route.abort("failed"));
           await page.goto(`${BASE}/academy/financial-ai-fundamentals/qa-fixture-two`, {
             waitUntil: "load",
           });
           const playButton = page.locator('button[aria-label^="Play:"]');
           await playButton.waitFor({ state: "visible", timeout: 5000 });
+          const thumbnail = playButton.locator("img[data-thumbnail-state]");
+          // qa-fixture-two has no relatedMasterclassId (it's a raw
+          // youtubeVideoId fixture), so there is no owner thumbnail here —
+          // the chain goes straight from "remote" (failed) to "fallback".
+          await page.waitForFunction(
+            () => document.querySelector("img[data-thumbnail-state]")?.getAttribute("data-thumbnail-state") === "fallback",
+            { timeout: 8000 }
+          );
+          const thumbSrc = await thumbnail.getAttribute("src");
+          assert(/fallback-thumbnail\.svg$/.test(thumbSrc ?? ""), `expected the fallback image src, got "${thumbSrc}"`);
+          const naturalWidth = await thumbnail.evaluate((el) => el.naturalWidth);
+          assert(naturalWidth > 0, `expected the fallback image to actually paint (naturalWidth > 0), got ${naturalWidth}`);
+
           // The control must stay present and clickable even though its
           // thumbnail image failed to load — a broken thumbnail must never
           // take down the whole play affordance.
@@ -770,6 +939,96 @@ async function main() {
             "clicking play after a thumbnail failure should still load the real embed"
           );
           await page.unroute(thumbnailPattern);
+        });
+
+        await check("Academy video: owner-provided local thumbnail is used first when the registry has one", async () => {
+          // ai-solution-architecture-001 has a real (temporary, test-only)
+          // owner thumbnail fixture on disk for this run — see
+          // writeOwnerThumbnailFixture(). The lesson poster must start at
+          // the "owner" stage and request that local file, not the remote
+          // YouTube thumbnail, per the fallback order in brief §3.
+          await page.goto(`${BASE}/academy/ai-solution-architecture/ai-solution-architecture-fundamentals`, {
+            waitUntil: "load",
+          });
+          const thumbnail = page.locator('button[aria-label^="Play:"] img[data-thumbnail-state]');
+          await thumbnail.waitFor({ state: "visible", timeout: 5000 });
+          await page.waitForFunction(
+            () => (document.querySelector('button[aria-label^="Play:"] img') )?.naturalWidth > 0,
+            { timeout: 8000 }
+          );
+          const state = await thumbnail.getAttribute("data-thumbnail-state");
+          const src = await thumbnail.getAttribute("src");
+          assert(state === "owner", `expected the owner-thumbnail stage, got data-thumbnail-state="${state}"`);
+          assert(
+            /\/images\/masterclasses\/ai-solution-architecture-001\.webp$/.test(src ?? ""),
+            `expected the real owner thumbnail asset's src, got "${src}"`
+          );
+        });
+
+        await check("Academy video: an owner-provided thumbnail that fails to load falls through to the real YouTube thumbnail stage, not straight to the generic fallback", async () => {
+          // brief §3: "If an owner image fails, try the YouTube thumbnail
+          // before the generic fallback (not skip straight to it)." A
+          // fresh context+page (the same pattern the Masterclass Library's
+          // own remote-success/remote-fallback checks already use below)
+          // rather than this block's long-lived, many-times-reused `page`
+          // — a page that has already been through many navigations and
+          // page.route/unroute cycles in this same run was observed, during
+          // this check's own development, to make the two routes below
+          // unreliable together (the remote fulfill route silently not
+          // intercepting, real traffic hitting this sandbox's blocked
+          // i.ytimg.com host instead). A clean context avoids that
+          // leftover-state class of flakiness entirely.
+          //
+          // Only the owner asset's own request is aborted; the real
+          // i.ytimg.com request is fulfilled with a fake 1x1 PNG (same
+          // technique as the Masterclass Library's own remote-success
+          // check), so landing on "remote" here — rather than this
+          // sandbox's real network reaching i.ytimg.com — is what's
+          // actually being proven: the component correctly tries the
+          // YouTube stage and does not skip it.
+          const context2 = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+          const page2 = await context2.newPage();
+          const ownerPattern = "**/images/masterclasses/ai-solution-architecture-001.webp";
+          const onePxPng = Buffer.from(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
+            "base64"
+          );
+          await page2.route(ownerPattern, (route) => route.abort("failed"));
+          await page2.route("https://i.ytimg.com/**", (route) =>
+            route.fulfill({ status: 200, contentType: "image/png", body: onePxPng })
+          );
+          await page2.goto(`${BASE}/academy/ai-solution-architecture/ai-solution-architecture-fundamentals`, {
+            waitUntil: "load",
+          });
+          const thumbnail = page2.locator('button[aria-label^="Play:"] img[data-thumbnail-state]');
+          await thumbnail.waitFor({ state: "visible", timeout: 5000 });
+          await page2.waitForFunction(
+            () => (document.querySelector('button[aria-label^="Play:"] img'))?.naturalWidth > 0,
+            { timeout: 8000 }
+          );
+          const state = await thumbnail.getAttribute("data-thumbnail-state");
+          const src = await thumbnail.getAttribute("src");
+          const naturalWidth = await thumbnail.evaluate((el) => el.naturalWidth);
+          assert(state === "remote", `expected the chain to land on "remote" (not skip to "fallback"), got data-thumbnail-state="${state}"`);
+          assert(/i\.ytimg\.com/.test(src ?? ""), `expected the real YouTube thumbnail src after the owner image failed, got "${src}"`);
+          assert(naturalWidth === 1, `expected the fake 1x1 fulfilled image to actually load (naturalWidth 1), got ${naturalWidth}`);
+          await context2.close();
+        });
+
+        await check("Academy video: 'Watch on YouTube' link is present and correct both before and after the embedded player loads", async () => {
+          await page.goto(`${BASE}/academy/financial-ai-fundamentals/qa-fixture-two`, { waitUntil: "load" });
+          const watchLink = page.locator('a[href="https://www.youtube.com/watch?v=QAFixtureNotReal"]', {
+            hasText: /Watch on YouTube/i,
+          });
+          await watchLink.waitFor({ state: "visible", timeout: 5000 });
+
+          await page.locator('button[aria-label^="Play:"]').click();
+          const iframe = page.locator("iframe");
+          await iframe.waitFor({ state: "attached", timeout: 5000 });
+          // The link must still be there (and still correct) after the
+          // iframe has loaded — brief §4: "must remain available even
+          // after the embedded player has loaded."
+          await watchLink.waitFor({ state: "visible", timeout: 5000 });
         });
 
         await check("A lesson with no video ID renders no video section at all", async () => {
@@ -876,23 +1135,378 @@ async function main() {
         });
 
         await check("Masterclass Library heading renders", async () => {
-          const heading = page.locator("h2", { hasText: "Masterclass Library" });
+          const heading = page.locator("h2", { hasText: "Financial AI Masterclass Library" });
           await heading.waitFor({ state: "visible", timeout: 5000 });
         });
 
-        await check("Masterclass Library shows an honest empty state (no fabricated entries)", async () => {
-          // The registry (src/content/masterclasses/entries.ts) is
-          // deliberately empty until real, verified video data is
-          // supplied — the page must say so rather than showing nothing
-          // or inventing cards. If this ever starts failing because real
-          // entries were added, replace this check with one that asserts
-          // real cards render instead of the empty state.
-          const empty = page.locator("text=/No masterclasses published yet/i");
-          await empty.waitFor({ state: "visible", timeout: 5000 });
-          const academyLink = page.locator('a[href="/academy"]', { hasText: /Explore the Academy/i });
-          await academyLink.waitFor({ state: "visible", timeout: 5000 });
-          const channelLink = page.locator('a[href*="youtube.com"]', { hasText: /Visit the YouTube channel/i });
-          await channelLink.waitFor({ state: "visible", timeout: 5000 });
+        await check("Masterclass Library renders real, verified published entries (no fabrication)", async () => {
+          // The empty-registry state itself is exercised separately, in its
+          // own fully isolated build+server cycle — see
+          // testEmptyMasterclassRegistry(). This checks the REAL, current
+          // populated state. Deliberately NOT an exact count (brief: "do
+          // not hardcode the assumption that the Masterclass Library will
+          // always contain exactly five videos") — just a loose,
+          // non-zero, not-absurdly-large fabrication guard. Latest
+          // Masterclasses is hidden below LATEST_SECTION_MIN_ENTRIES, so at
+          // today's volume each real entry appears at most twice (Featured
+          // + Browse All), not three times.
+          const watchLinks = page.locator('a[href*="youtube.com/watch"]');
+          await watchLinks.first().waitFor({ state: "visible", timeout: 5000 });
+          const count = await watchLinks.count();
+          assert(count > 0 && count < 30, `expected a plausible, bounded number of real YouTube watch links, got ${count}`);
+        });
+
+        await check("Latest Masterclasses section is hidden at today's low entry volume (no duplicate-card page bloat)", async () => {
+          const heading = page.locator("h2", { hasText: /^Latest Masterclasses$/ });
+          assert((await heading.count()) === 0, "expected the Latest Masterclasses section to be hidden below LATEST_SECTION_MIN_ENTRIES");
+        });
+
+        await check("Featured masterclass is still discoverable in Browse All's default (unfiltered) view", async () => {
+          // With Latest hidden, Browse All is the only place to find
+          // every video — the featured one must not have become
+          // undiscoverable there.
+          const featuredTitle = await page
+            .locator("h3.font-display.text-2xl")
+            .first()
+            .innerText();
+          const browseCard = page.locator("h3", { hasText: featuredTitle.slice(0, 20) });
+          assert((await browseCard.count()) >= 1, `expected the featured entry ("${featuredTitle}") to also appear in Browse All`);
+        });
+
+        await check("Masterclass card for the real 'AI Agent' video shows no broken or fabricated Academy-lesson link", async () => {
+          // financial-ai-001 (the real "AI Agent" video) has a
+          // relatedCourseId but deliberately NO relatedLessonId, since no
+          // published Academy lesson exists for it yet — its card must
+          // therefore show no "Read the Academy lesson" link at all,
+          // never a broken or draft one.
+          const card = page
+            .locator("xpath=//h3[contains(., 'AI Agent')]/ancestor::div[contains(@class, 'rounded-2xl')][1]")
+            .first();
+          await card.waitFor({ state: "visible", timeout: 5000 });
+          const lessonLink = card.locator("a", { hasText: /Read the Academy lesson/i });
+          assert((await lessonLink.count()) === 0, "expected no 'Read the Academy lesson' link on the AI Agent card");
+        });
+
+        await check("Masterclass cards for the 2 real AI Solution Architecture videos link to their real, published Academy lessons", async () => {
+          const readLessonLinks = page.locator('a[href^="/academy/ai-solution-architecture/"]', {
+            hasText: /Read the Academy lesson/i,
+          });
+          const count = await readLessonLinks.count();
+          assert(count >= 2, `expected at least 2 real Academy-lesson cross-links (one per card instance), found ${count}`);
+        });
+
+        await check("Learning Roadmap shows planned topics as Planned, never mislabeling a different real video's topic as available", async () => {
+          // Financial AI roadmap position 1 is "Artificial Intelligence" —
+          // no real video covers that exact topic (the real
+          // financial-ai-001 video is about AI agents, a different topic
+          // not in this roadmap list at all), so position 1 must read
+          // "Planned", not "Available now", even though a real video DOES
+          // exist with masterclassNumber 1 in that series. See
+          // roadmapTopicPosition's doc comment in src/types/masterclass.ts.
+          const row = page.locator("li", { hasText: /^1\.\s*Artificial Intelligence/ }).first();
+          await row.waitFor({ state: "visible", timeout: 5000 });
+          const rowText = await row.innerText();
+          assert(/Planned/.test(rowText), `expected roadmap row 1 ("Artificial Intelligence") to read "Planned", got: ${rowText}`);
+          assert(!/Available now/.test(rowText), `expected roadmap row 1 to NOT read "Available now", got: ${rowText}`);
+        });
+
+        await check("Learning Roadmap shows a 3rd, distinct state for a topic with a real written lesson but no video yet", async () => {
+          // AI Solution Architecture position 3, "LLM Application
+          // Architecture", has a real PUBLISHED Academy lesson
+          // (ai-solution-architecture-03) but no registered Masterclass
+          // video — it must read "Lesson available", never plain
+          // "Planned" (which would hide that real content exists) and
+          // never "Available now" (which would imply a video exists).
+          const row = page.locator("li", { hasText: /^3\.\s*LLM Application Architecture/ }).first();
+          await row.waitFor({ state: "visible", timeout: 5000 });
+          const rowText = await row.innerText();
+          assert(/Lesson available/.test(rowText), `expected roadmap row 3 ("LLM Application Architecture") to read "Lesson available", got: ${rowText}`);
+          assert(!/Available now/.test(rowText), `expected roadmap row 3 to NOT read "Available now", got: ${rowText}`);
+          const lessonLink = row.locator('a[href="/academy/ai-solution-architecture/llm-application-architecture"]');
+          assert((await lessonLink.count()) === 1, "expected roadmap row 3 to link directly to the real, published LLM Application Architecture lesson");
+        });
+
+        await check("Learning Roadmap's 'Available now' topics link directly to their real, matching verified video", async () => {
+          // AI Solution Architecture position 1 ("Fundamentals") does have
+          // a real matching video (roadmapTopicPosition: 1) — its row
+          // must link straight to that real YouTube watch page.
+          const row = page.locator("li", { hasText: /^1\.\s*AI Solution Architecture Fundamentals/ }).first();
+          await row.waitFor({ state: "visible", timeout: 5000 });
+          const videoLink = row.locator('a[href="https://www.youtube.com/watch?v=85MGkrtkbz0"]');
+          assert((await videoLink.count()) === 1, "expected roadmap row 1 (AI Solution Architecture) to link directly to the real verified video");
+        });
+
+        await check("'View Learning Roadmap' actually navigates to that series' roadmap section, not just a silent filter change", async () => {
+          await page.goto(`${BASE}/masterclasses`, { waitUntil: "load" });
+          // The button's own text also includes a trailing " →" arrow, so
+          // this must be a substring match, not an exact "^...$" one.
+          const viewRoadmapButtons = page.locator("button", { hasText: /View learning roadmap/i });
+          await viewRoadmapButtons.nth(2).waitFor({ state: "visible", timeout: 5000 });
+          // The AI Solution Architecture series card is the 3rd priority
+          // series card — click its button and confirm the matching
+          // roadmap card scrolls into view.
+          const target = page.locator("#roadmap-ai-solution-architecture");
+          const beforeBox = await target.boundingBox();
+          await viewRoadmapButtons.nth(2).click();
+          await page.waitForTimeout(600); // smooth-scroll settle
+          const afterBox = await target.boundingBox();
+          assert(beforeBox && afterBox, "expected the roadmap target card to be present before and after the click");
+          assert(
+            afterBox.y < beforeBox.y,
+            `expected the page to scroll toward the roadmap card (afterBox.y ${afterBox.y} should be less than beforeBox.y ${beforeBox.y})`
+          );
+        });
+
+        await check("Browse All Masterclasses: series filter narrows results, and search finds a real video by title", async () => {
+          await page.goto(`${BASE}/masterclasses`, { waitUntil: "load" });
+          const searchBox = page.getByPlaceholder(/Search masterclasses by title or topic/i);
+          await searchBox.fill("zzz_no_such_masterclass_xyz");
+          const noResults = page.locator("text=/No masterclasses match your search\\./i");
+          await noResults.waitFor({ state: "visible", timeout: 5000 });
+          await searchBox.fill("RAG Architecture");
+          const match = page.locator("h3", { hasText: /RAG Architecture/i });
+          assert((await match.count()) > 0, "expected search to find the real RAG Architecture masterclass by title substring");
+        });
+
+        await check("SEO: /masterclasses has the correct canonical URL and OG/Twitter metadata", async () => {
+          await page.goto(`${BASE}/masterclasses`, { waitUntil: "load" });
+          // Every page's canonical resolves through the app's configured
+          // metadataBase (the real production domain), regardless of which
+          // host is actually serving this test run — the same reason the
+          // existing blog SEO check below only asserts the marker's
+          // presence rather than a host-specific URL. Assert the real
+          // production domain, not this run's localhost BASE.
+          const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
+          assert(
+            canonical === "https://dantran.vercel.app/masterclasses",
+            `expected canonical href to be https://dantran.vercel.app/masterclasses, got ${canonical}`
+          );
+          const ogTitle = await page.locator('meta[property="og:title"]').getAttribute("content");
+          assert(/Financial AI Masterclass Library/.test(ogTitle ?? ""), `expected og:title to mention the new heading, got "${ogTitle}"`);
+          const ogImage = await page.locator('meta[property="og:image"]').getAttribute("content");
+          assert(Boolean(ogImage), "expected an og:image fallback to be present");
+          const twitterCard = await page.locator('meta[name="twitter:card"]').getAttribute("content");
+          assert(twitterCard === "summary_large_image", `expected twitter:card to be summary_large_image, got "${twitterCard}"`);
+        });
+
+        await check("No VideoObject structured data is emitted while publish dates remain unconfirmed-exact (Google's schema requires uploadDate)", async () => {
+          // Masterclass Final Quality round: per Google's current
+          // VideoObject guidance, uploadDate is a REQUIRED field. This
+          // registry's publish dates are only approximate (resolved from
+          // YouTube's rounded relative-time labels — see entries.ts), so
+          // emitting a precise-looking uploadDate would assert a precision
+          // this data doesn't have.
+          //
+          // Final Video Experience Fix round correction: eligibility is now
+          // tracked per entry (MasterclassEntry.dateVerifiedExact) rather
+          // than one page-level flag (src/app/masterclasses/page.tsx), so a
+          // future entry with a confirmed date can appear without waiting
+          // on every other entry. None of the 5 registered entries has
+          // dateVerifiedExact set yet, so the whole ItemList is still
+          // correctly absent today — checked here across every JSON-LD
+          // script on the page (the root layout's own Person schema is
+          // still expected to be present and is not itself an error).
+          const scripts = await page.locator('script[type="application/ld+json"]').allInnerTexts();
+          assert(scripts.length > 0, "expected at least the root layout's own JSON-LD (e.g. Person schema) to be present");
+          const hasVideoItemList = scripts.some((raw) => {
+            try {
+              const data = JSON.parse(raw);
+              return (
+                data["@type"] === "ItemList" &&
+                Array.isArray(data.itemListElement) &&
+                data.itemListElement.some((el) => el.item?.["@type"] === "VideoObject")
+              );
+            } catch {
+              return false;
+            }
+          });
+          assert(!hasVideoItemList, "expected no VideoObject ItemList JSON-LD until every entry's publishedAt is confirmed exact");
+        });
+
+        // Both checks below scope to the system-design-001 card specifically
+        // (via its watch link, since MasterclassThumbnail's alt text is
+        // empty) rather than ".first()" on the page — the Final Video
+        // Experience Fix round gave ai-solution-architecture-001 a real
+        // owner-thumbnail fixture for this test run (see
+        // writeOwnerThumbnailFixture), so whichever card renders first
+        // (Featured or otherwise) can no longer be assumed to start at the
+        // "remote" stage. system-design-001 deliberately has no owner
+        // fixture, so it still exercises the "no override, start at remote"
+        // path these two checks are about.
+        await check("Masterclass thumbnails fall back to the local branded image on a failed remote request, never a broken-image icon", async () => {
+          const context2 = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+          const page2 = await context2.newPage();
+          await page2.route("https://i.ytimg.com/**", (route) => route.abort("failed"));
+          await page2.goto(`${BASE}/masterclasses`, { waitUntil: "load" });
+          const card = page2.locator("div.rounded-2xl", {
+            has: page2.locator('a[href="https://www.youtube.com/watch?v=0P9uRpEquy4"]'),
+          });
+          const thumb = card.locator("img[data-thumbnail-state]");
+          await thumb.waitFor({ state: "visible", timeout: 5000 });
+          // "remote" is this component's default state from first render,
+          // before any load attempt has resolved either way — so this
+          // polls for the error handler to actually have fired and flipped
+          // the attribute, rather than racing a fixed sleep against it.
+          await page2.waitForFunction(
+            () => {
+              const link = document.querySelector('a[href="https://www.youtube.com/watch?v=0P9uRpEquy4"]');
+              const thumbCard = link?.closest("div.rounded-2xl");
+              return thumbCard?.querySelector("img[data-thumbnail-state]")?.getAttribute("data-thumbnail-state") === "fallback";
+            },
+            { timeout: 8000 }
+          );
+          const src = await thumb.getAttribute("src");
+          assert(/fallback-thumbnail\.svg$/.test(src ?? ""), `expected the fallback image src, got "${src}"`);
+          // naturalWidth > 0 confirms the browser actually painted a real
+          // image (the local SVG), not a broken-image icon with 0x0 intrinsic size.
+          const naturalWidth = await thumb.evaluate((el) => el.naturalWidth);
+          assert(naturalWidth > 0, `expected the fallback image to actually render (naturalWidth > 0), got ${naturalWidth}`);
+          await context2.close();
+        });
+
+        await check("Masterclass thumbnails render the real remote YouTube image when the request succeeds", async () => {
+          const context2 = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+          const page2 = await context2.newPage();
+          // A 1x1 transparent PNG — enough to prove the success path (no
+          // onError fallback) renders the real i.ytimg.com src, without
+          // depending on this test environment's own outbound network
+          // reaching the real YouTube CDN (see MasterclassThumbnail.tsx's
+          // doc comment on why this sandbox itself cannot reach it).
+          // naturalWidth === 1 is deliberately checked (not just > 0) —
+          // "remote" is also this component's default pre-load state, so
+          // merely seeing that attribute proves nothing by itself; a
+          // natural width that exactly matches this fake 1x1 image is what
+          // actually proves the real (intercepted) remote src loaded,
+          // rather than nothing having loaded yet or the fallback (960x540)
+          // having silently taken over.
+          const onePxPng = Buffer.from(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
+            "base64"
+          );
+          await page2.route("https://i.ytimg.com/**", (route) =>
+            route.fulfill({ status: 200, contentType: "image/png", body: onePxPng })
+          );
+          await page2.goto(`${BASE}/masterclasses`, { waitUntil: "load" });
+          const card = page2.locator("div.rounded-2xl", {
+            has: page2.locator('a[href="https://www.youtube.com/watch?v=0P9uRpEquy4"]'),
+          });
+          const thumb = card.locator("img[data-thumbnail-state]");
+          await thumb.waitFor({ state: "visible", timeout: 5000 });
+          await page2.waitForFunction(
+            () => {
+              const link = document.querySelector('a[href="https://www.youtube.com/watch?v=0P9uRpEquy4"]');
+              const card = link?.closest("div.rounded-2xl");
+              return (card?.querySelector("img[data-thumbnail-state]"))?.naturalWidth > 0;
+            },
+            { timeout: 8000 }
+          );
+          const state = await thumb.getAttribute("data-thumbnail-state");
+          const src = await thumb.getAttribute("src");
+          const naturalWidth = await thumb.evaluate((el) => el.naturalWidth);
+          assert(state === "remote", `expected a successful thumbnail request to stay on the real remote image, got data-thumbnail-state="${state}"`);
+          assert(/i\.ytimg\.com/.test(src ?? ""), `expected the real YouTube thumbnail src, got "${src}"`);
+          assert(naturalWidth === 1, `expected the fake 1x1 fulfilled image to actually load (naturalWidth 1), got ${naturalWidth}`);
+          await context2.close();
+        });
+
+        await check("Academy → Masterclass: the AI Solution Architecture Fundamentals lesson embeds its real, verified video", async () => {
+          const lessonPage = await context.newPage();
+          await lessonPage.goto(`${BASE}/academy/ai-solution-architecture/ai-solution-architecture-fundamentals`, { waitUntil: "load" });
+          const playButton = lessonPage.locator('button[aria-label^="Play:"]');
+          await playButton.waitFor({ state: "visible", timeout: 5000 });
+          await playButton.click();
+          const iframe = lessonPage.locator('iframe[src*="85MGkrtkbz0"]');
+          await iframe.waitFor({ state: "visible", timeout: 5000 });
+          await lessonPage.close();
+        });
+
+        await check("Academy → Masterclass: the RAG Architecture lesson embeds ITS OWN real, verified video (not lesson 1's)", async () => {
+          // Mirrors the check above for the registry's 2nd Academy-linked
+          // entry (ai-solution-architecture-002) — brief §8 asks for
+          // "correct video identity for both Academy lessons" explicitly,
+          // not just one, since a copy-paste bug could easily make both
+          // lessons embed the same video without either check alone
+          // catching it.
+          const lessonPage = await context.newPage();
+          await lessonPage.goto(`${BASE}/academy/ai-solution-architecture/rag-architecture`, { waitUntil: "load" });
+          const playButton = lessonPage.locator('button[aria-label^="Play:"]');
+          await playButton.waitFor({ state: "visible", timeout: 5000 });
+          await playButton.click();
+          const iframe = lessonPage.locator('iframe[src*="0EG9W0kIZuk"]');
+          await iframe.waitFor({ state: "visible", timeout: 5000 });
+          await lessonPage.close();
+        });
+
+        await check("Masterclass → Academy: the real AI Solution Architecture cards link to their real, published lessons (bidirectional)", async () => {
+          await page.goto(`${BASE}/masterclasses`, { waitUntil: "load" });
+          const readLessonLink = page
+            .locator('a[href="/academy/ai-solution-architecture/ai-solution-architecture-fundamentals"]', {
+              hasText: /Read the Academy lesson/i,
+            })
+            .first();
+          await readLessonLink.waitFor({ state: "visible", timeout: 5000 });
+          await readLessonLink.click();
+          await page.waitForURL(`${BASE}/academy/ai-solution-architecture/ai-solution-architecture-fundamentals`, { timeout: 5000 });
+          await page.goBack();
+        });
+
+        await check("/masterclasses has no horizontal overflow on mobile", async () => {
+          const mobileContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+          const mobilePage = await mobileContext.newPage();
+          await mobilePage.goto(`${BASE}/masterclasses`, { waitUntil: "load" });
+          const { scrollWidth, clientWidth } = await mobilePage.evaluate(() => ({
+            scrollWidth: document.documentElement.scrollWidth,
+            clientWidth: document.documentElement.clientWidth,
+          }));
+          assert(scrollWidth <= clientWidth + 1, `expected no horizontal overflow, got scrollWidth ${scrollWidth} > clientWidth ${clientWidth}`);
+          await mobileContext.close();
+        });
+
+        await check("Mobile: every visible Masterclass thumbnail — including cards below the initial viewport — resolves to a real painted image, never a broken-image icon", async () => {
+          // Forces every remote YouTube thumbnail request to fail (this
+          // sandbox's own network can't reach i.ytimg.com anyway — see the
+          // release report), so every card without an owner-thumbnail
+          // fixture must reach "fallback", and the one card that does have
+          // one (ai-solution-architecture-001) must still load its real
+          // local asset — covering brief §5's "verify all visible
+          // thumbnails are loaded" for cards a user only reaches by
+          // scrolling, which a viewport-only check would miss entirely.
+          const mobileContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+          const mobilePage = await mobileContext.newPage();
+          await mobilePage.route("https://i.ytimg.com/**", (route) => route.abort("failed"));
+          await mobilePage.goto(`${BASE}/masterclasses`, { waitUntil: "load" });
+          // Scroll to the bottom in steps so lazy-loaded (loading="lazy")
+          // images below the fold actually get a chance to start loading,
+          // not just whatever was already in the initial viewport.
+          await mobilePage.evaluate(async () => {
+            const step = window.innerHeight;
+            const total = document.documentElement.scrollHeight;
+            for (let y = 0; y < total; y += step) {
+              window.scrollTo(0, y);
+              await new Promise((r) => setTimeout(r, 120));
+            }
+            window.scrollTo(0, total);
+          });
+          await mobilePage.waitForFunction(
+            () =>
+              Array.from(document.querySelectorAll("img[data-thumbnail-state]")).every(
+                (img) => img.getAttribute("data-thumbnail-state") !== "remote" || img.complete
+              ),
+            { timeout: 10000 }
+          );
+          const states = await mobilePage.evaluate(() =>
+            Array.from(document.querySelectorAll("img[data-thumbnail-state]")).map((img) => ({
+              state: img.getAttribute("data-thumbnail-state"),
+              naturalWidth: img.naturalWidth,
+            }))
+          );
+          assert(states.length >= 5, `expected at least the 5 registered masterclass thumbnails, found ${states.length}`);
+          const broken = states.filter((s) => s.naturalWidth === 0);
+          assert(
+            broken.length === 0,
+            `expected every thumbnail (including below-the-fold ones) to paint a real image, found ${broken.length} unpainted: ${JSON.stringify(states)}`
+          );
+          await mobileContext.close();
         });
 
         await screenshotBoth(context, "/masterclasses", "masterclass-library");
@@ -1227,6 +1841,7 @@ async function main() {
   } finally {
     removeFixtures();
     restoreBlogPostsToDraft();
+    removeOwnerThumbnailFixture();
 
     // Phase 1.2 §7: guarantee the .next output left on disk is fixture-free.
     // Placed INSIDE this `finally` (not after the try/finally statement) so
@@ -1263,7 +1878,30 @@ async function main() {
   process.exit(0);
 }
 
+// Final Video Experience Fix round, brief §5: "Verify all visible
+// thumbnails are loaded before capturing final screenshots." Polls for
+// every currently-rendered thumbnail <img> (Masterclass cards and the
+// Academy video poster both carry data-thumbnail-state) to have finished
+// its own load attempt one way or another — success, local fallback, or
+// still "remote" and genuinely complete — so a screenshot doesn't
+// accidentally capture a mid-flight, not-yet-decided image. Best-effort:
+// a thumbnail that never resolves within the timeout (e.g. one still
+// below the fold that lazy-loading hasn't triggered yet) does not fail
+// the screenshot itself — this is a quality aid for what the screenshot
+// shows, not a pass/fail assertion (those live in the checks above).
+async function waitForThumbnailsSettled(page, timeout = 4000) {
+  try {
+    await page.waitForFunction(
+      () => Array.from(document.querySelectorAll("img[data-thumbnail-state]")).every((img) => img.complete),
+      { timeout }
+    );
+  } catch {
+    // Timed out with something still loading — proceed anyway.
+  }
+}
+
 async function screenshotOne(page, name) {
+  await waitForThumbnailsSettled(page);
   await page.waitForTimeout(250);
   await page.screenshot({ path: path.join(SCREENSHOTS_DIR, `${name}.png`), fullPage: true });
   console.log(`  saved screenshot: ${name}.png`);
@@ -1272,6 +1910,7 @@ async function screenshotOne(page, name) {
 async function screenshotBoth(context, urlPath, name) {
   const page = context.pages()[0] ?? (await context.newPage());
   await page.goto(`${BASE}${urlPath}`, { waitUntil: "load" });
+  await waitForThumbnailsSettled(page);
   await page.waitForTimeout(250);
   await page.screenshot({ path: path.join(SCREENSHOTS_DIR, `${name}-desktop.png`), fullPage: true });
   console.log(`  saved screenshot: ${name}-desktop.png`);
@@ -1279,6 +1918,7 @@ async function screenshotBoth(context, urlPath, name) {
   const viewport = page.viewportSize();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${BASE}${urlPath}`, { waitUntil: "load" });
+  await waitForThumbnailsSettled(page);
   await page.waitForTimeout(250);
   await page.screenshot({ path: path.join(SCREENSHOTS_DIR, `${name}-mobile.png`), fullPage: true });
   console.log(`  saved screenshot: ${name}-mobile.png`);
@@ -1295,5 +1935,6 @@ main().catch((err) => {
   console.error(err);
   removeFixtures();
   restoreBlogPostsToDraft();
+  removeOwnerThumbnailFixture();
   process.exit(1);
 });

@@ -24,6 +24,7 @@ const LESSONS_DIR = path.join(ROOT, "src/content/academy/lessons");
 const COURSES_FILE = path.join(ROOT, "src/content/academy/courses.ts");
 const MASTERCLASS_ENTRIES_FILE = path.join(ROOT, "src/content/masterclasses/entries.ts");
 const MASTERCLASS_SERIES_FILE = path.join(ROOT, "src/content/masterclasses/series.ts");
+const MASTERCLASS_ROADMAP_FILE = path.join(ROOT, "src/content/masterclasses/roadmap.ts");
 const BLOG_POSTS_DIR = path.join(ROOT, "src/lib/blog/posts");
 const COMPANIES_FILE = path.join(ROOT, "src/content/fintech-directory/companies.ts");
 const BLOG_TYPES_FILE = path.join(ROOT, "src/types/blog.ts");
@@ -112,6 +113,21 @@ function getMasterclassEntries() {
     status: field(block, "status"),
     masterclassNumber: numberField(block, "masterclassNumber"),
   }));
+}
+
+/**
+ * Parses every `relatedLessonId: "..."` occurrence out of
+ * src/content/masterclasses/roadmap.ts's LEARNING_ROADMAP topics (a
+ * Learning Roadmap topic's manual, reviewed pointer to a real Academy
+ * lesson — see that field's doc comment in src/types/masterclass.ts).
+ * Simple regex scan, same zero-build-step trade-off as the other
+ * parsers in this file — good enough since the only thing this checks
+ * is "does this id reference a real lesson", not the full topic shape.
+ */
+function getRoadmapRelatedLessonIds() {
+  if (!fs.existsSync(MASTERCLASS_ROADMAP_FILE)) return [];
+  const src = fs.readFileSync(MASTERCLASS_ROADMAP_FILE, "utf-8");
+  return [...src.matchAll(/relatedLessonId:\s*"([^"]+)"/g)].map((m) => m[1]);
 }
 
 /**
@@ -301,6 +317,15 @@ function main() {
       } else if (!seenIds.has(relatedId)) {
         issues.push(`${file}: unknown relatedLessonIds entry "${relatedId}" (no lesson with that id)`);
       }
+    }
+  }
+
+  // Learning Roadmap (Masterclass Final Quality round) — each topic's
+  // relatedLessonId must reference a real lesson id, same reference-
+  // integrity rule as every other id cross-check in this file.
+  for (const relatedId of getRoadmapRelatedLessonIds()) {
+    if (!seenIds.has(relatedId)) {
+      issues.push(`roadmap.ts: unknown relatedLessonId "${relatedId}" (no lesson with that id)`);
     }
   }
 

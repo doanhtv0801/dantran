@@ -1,0 +1,36 @@
+<svg width="960" height="540" viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dan Tran Financial AI Academy — Masterclass thumbnail placeholder">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="960" y2="540" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#07111f" />
+      <stop offset="1" stop-color="#101b2f" />
+    </linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14b8a6" />
+      <stop offset="1" stop-color="#0f766e" />
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="540" fill="url(#bg)" />
+
+  <!-- subtle grid texture, matching the channel's own thumbnail style -->
+  <g stroke="#1c2b3f" stroke-width="1" opacity="0.6">
+    <line x1="0" y1="135" x2="960" y2="135" />
+    <line x1="0" y1="270" x2="960" y2="270" />
+    <line x1="0" y1="405" x2="960" y2="405" />
+    <line x1="240" y1="0" x2="240" y2="540" />
+    <line x1="480" y1="0" x2="480" y2="540" />
+    <line x1="720" y1="0" x2="720" y2="540" />
+  </g>
+
+  <!-- play icon -->
+  <circle cx="480" cy="235" r="64" fill="none" stroke="url(#ring)" stroke-width="4" />
+  <path d="M463 206 L463 264 L513 235 Z" fill="#14b8a6" />
+
+  <!-- wordmark -->
+  <text x="480" y="345" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" fill="#f8fafc">
+    Dan Tran
+  </text>
+  <text x="480" y="378" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" letter-spacing="2" fill="#8da0b8">
+    FINANCIAL AI MASTERCLASS LIBRARY
+  </text>
+</svg>

@@ -24,6 +24,17 @@ export type MasterclassSeries = {
   description: string;
   /** Sort position in the Masterclass Library's series filter. */
   order: number;
+  /** A deliberately chosen Academy course (src/content/academy/courses.ts
+   * slug) this series points learners to — set once, by editorial
+   * judgment, here on the series itself. NEVER derive a series' Academy
+   * destination from whichever of its videos happens to have a
+   * relatedCourseId first: a real bug this caused is that the "Financial
+   * AI Masterclass" series' first published video (an "AI Agent" video)
+   * happened to point at the ai-agent-architecture course, which would
+   * have silently become the whole series' Academy link even though the
+   * series is really about src/content/academy/courses.ts's
+   * "financial-ai-fundamentals" course. */
+  relatedCourseId?: string;
 };
 
 export type MasterclassEntry = {
@@ -58,9 +69,82 @@ export type MasterclassEntry = {
   relatedCompetencies?: string[];
   tags: string[];
   status: MasterclassStatus;
+  /** Set ONLY when this real video has been deliberately confirmed to
+   * cover the exact curriculum topic at this position in its series'
+   * Learning Roadmap (src/content/masterclasses/roadmap.ts) — a manual,
+   * reviewed judgment call, never derived automatically from
+   * masterclassNumber. The two numbers often coincide but are NOT the
+   * same thing: masterclassNumber is this creator's own real publish
+   * sequence, while a roadmap position is this site's own proposed
+   * curriculum slot. A real video can have masterclassNumber 1 while
+   * covering a topic that isn't in the roadmap list at all (this
+   * happened for real — see financial-ai-001 in entries.ts, whose
+   * masterclassNumber is 1 but which has no roadmapTopicPosition,
+   * because its actual topic, AI agents, isn't one of the Financial AI
+   * series' 10 listed topics). Leave unset whenever that confirmation
+   * hasn't genuinely been made — an incorrect guess here would mislabel
+   * a still-planned topic as already available. */
+  roadmapTopicPosition?: number;
+  /** Whether `publishedAt` has been confirmed to the exact calendar date
+   * from an authoritative source (e.g. YouTube Studio), as opposed to
+   * estimated from YouTube's own rounded relative-time labels (see this
+   * file's header comment in entries.ts on how today's 5 entries were
+   * actually determined). Tracked per entry, not as one global flag, so
+   * individual videos can become eligible for VideoObject structured
+   * data's required uploadDate field (src/app/masterclasses/page.tsx) as
+   * soon as each one is actually confirmed — never set true on a guess. */
+  dateVerifiedExact?: boolean;
+  /** Whether `language` has been confirmed as the video's actual spoken
+   * language (e.g. by watching it, or from YouTube's own language
+   * metadata), as opposed to inferred from the video's own description
+   * text. `language` itself is still shown in the UI either way (a
+   * disclosed best-effort value), but only a confirmed one should ever be
+   * asserted as fact in a context implying certainty — never set true on
+   * an inference alone. */
+  languageVerifiedExact?: boolean;
 };
 
 export type MasterclassSeriesWithStats = MasterclassSeries & {
   publishedCount: number;
   entries: MasterclassEntry[];
+};
+
+/**
+ * A single planned curriculum topic in a series' Learning Roadmap — not a
+ * MasterclassEntry, deliberately. The Masterclass Library Content
+ * Integration brief asks for 10 planned topics per priority series as a
+ * curriculum preview ("these are curriculum topics, not verified published
+ * videos"), the same way src/content/academy/courses.ts's plannedTopics
+ * previews a course's future shape without pretending those lessons
+ * already exist. Giving each of these a fake MasterclassEntry (a fake id,
+ * slug, masterclassNumber, and an empty youtubeVideoId) would itself risk
+ * looking like fabricated inventory — the type's own doc comment already
+ * warns against exactly that. A roadmap topic becomes a real
+ * MasterclassEntry only once an actual verified video exists for it.
+ */
+export type LearningRoadmapTopic = {
+  /** The topic's position in this series' planned curriculum (1-indexed) — independent of any MasterclassEntry.masterclassNumber, since a real published video's actual number doesn't always land on the same topic this roadmap position describes (see the integration report for where that happened). */
+  position: number;
+  /** Topic title, exactly as written in the curriculum brief. English
+   * only — never a fabricated translation (the brief is explicit that
+   * English is the primary language of the educational content itself,
+   * distinct from this site's translated UI chrome). */
+  title: string;
+  /** Set ONLY when a genuine, reviewed Academy lesson (its frontmatter
+   * `id`) already covers this exact curriculum topic, independent of
+   * whether a Masterclass video exists for it yet. A real case this
+   * matters for: "LLM Application Architecture" (AI Solution
+   * Architecture, position 3) has a published written lesson
+   * (ai-solution-architecture-03) even though no verified video for that
+   * topic has been registered — labeling that topic plain "Planned"
+   * would be misleading, since real learning content already exists.
+   * Resolved against the live published-lesson list at render time
+   * (getLearningRoadmapWithStatus), so a draft lesson here never shows as
+   * available. */
+  relatedLessonId?: string;
+};
+
+export type LearningRoadmapSeries = {
+  seriesId: string;
+  topics: LearningRoadmapTopic[];
 };

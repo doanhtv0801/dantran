@@ -1,8 +1,45 @@
+import fs from "node:fs";
+import path from "node:path";
 import { MASTERCLASS_SERIES, getSeriesById } from "@/content/masterclasses/series";
 import { MASTERCLASS_ENTRIES } from "@/content/masterclasses/entries";
-import type { MasterclassEntry, MasterclassSeriesWithStats, MasterclassStatus } from "@/types/masterclass";
+import { LEARNING_ROADMAP } from "@/content/masterclasses/roadmap";
+import type {
+  LearningRoadmapTopic,
+  MasterclassEntry,
+  MasterclassSeriesWithStats,
+  MasterclassStatus,
+} from "@/types/masterclass";
 import { getCourseBySlug } from "@/content/academy/courses";
-import { loadAllLessons } from "@/lib/academy";
+import { loadAllLessons, getPublishedLessons } from "@/lib/academy";
+
+// This module is only ever imported from Server Components / scripts (see
+// its call sites), never from a "use client" file, so node:fs/path are
+// always safe here — never import this module from a client component.
+const OWNER_THUMBNAILS_DIR = path.join(process.cwd(), "public/images/masterclasses");
+
+/**
+ * The public URL path for an owner-provided local thumbnail for this
+ * entry id (e.g. "/images/masterclasses/ai-solution-architecture-001.webp"),
+ * ONLY when that exact file actually exists on disk — never a fabricated
+ * path to a file that doesn't exist (brief: "Only register local paths
+ * when the actual owner-provided files exist. Do not ... create broken
+ * references to nonexistent files."). Checked by filename convention
+ * (`<entry.id>.webp`) so dropping in a correctly-named file is all a real
+ * owner asset needs; no registry edit required.
+ */
+function getOwnerThumbnailPath(entryId: string): string | undefined {
+  const filename = `${entryId}.webp`;
+  try {
+    if (fs.existsSync(path.join(OWNER_THUMBNAILS_DIR, filename))) {
+      return `/images/masterclasses/${filename}`;
+    }
+  } catch {
+    // Filesystem access failing for any reason (permissions, an unusual
+    // runtime) fails safe to "no owner thumbnail" rather than throwing —
+    // this is a nice-to-have enhancement, not a page-breaking dependency.
+  }
+  return undefined;
+}
 
 export type MasterclassValidationIssue = { entryId: string; message: string };
 
@@ -87,16 +124,23 @@ export function validateMasterclassRegistry(): MasterclassValidationIssue[] {
   return issues;
 }
 
-function defaultThumbnail(videoId: string): string {
-  return `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
-}
-
 /** Published entries only — what every public-facing page is allowed to
- * show (AC-007: published and draft content stay correctly separated). */
+ * show (AC-007: published and draft content stay correctly separated).
+ *
+ * `thumbnail` is left as a genuine override ONLY — either an explicit
+ * manual value in entries.ts, or a real, detected owner-provided asset
+ * (getOwnerThumbnailPath) — and otherwise left undefined. It is
+ * deliberately NOT backfilled with the mechanical YouTube-derived default
+ * URL here: the UI's own thumbnail fallback chain
+ * (useThumbnailFallback, shared by MasterclassThumbnail and the Academy
+ * video poster) computes that default itself and needs to tell "a real
+ * override exists" apart from "no override, use the YouTube thumbnail" —
+ * collapsing both into the same populated field would hide that
+ * distinction. */
 export function getPublishedMasterclasses(): MasterclassEntry[] {
   return MASTERCLASS_ENTRIES.filter((e) => e.status === "published").map((e) => ({
     ...e,
-    thumbnail: e.thumbnail ?? defaultThumbnail(e.youtubeVideoId),
+    thumbnail: e.thumbnail ?? getOwnerThumbnailPath(e.id),
   }));
 }
 
@@ -139,6 +183,63 @@ export function getLatestMasterclasses(limit?: number): MasterclassEntry[] {
     (b.publishedAt ?? "").localeCompare(a.publishedAt ?? "")
   );
   return limit ? sorted.slice(0, limit) : sorted;
+}
+
+/** The single most-recently-published masterclass, for the Library's
+ * "Featured Masterclass" section — never an empty placeholder (brief
+ * §7-B: "Do not render an empty placeholder or fabricated video"). The
+ * section itself is simply omitted by the UI when this returns
+ * undefined. */
+export function getFeaturedMasterclass(): MasterclassEntry | undefined {
+  return getLatestMasterclasses(1)[0];
+}
+
+export type RoadmapTopicWithStatus = LearningRoadmapTopic & {
+  /** The real, published MasterclassEntry that already covers this exact
+   * curriculum slot, if any — found by matching the real entry's
+   * masterclassNumber to the topic's position within the same series.
+   * A real video whose own number doesn't line up with any topic
+   * position (see roadmap.ts's doc comment) simply isn't matched to one
+   * here; it still appears in the series' own published entries list,
+   * just not flagged against a specific roadmap row. */
+  publishedEntry?: MasterclassEntry;
+  /** The real, published Academy lesson that already covers this exact
+   * curriculum slot, if any — resolved from the topic's relatedLessonId
+   * ONLY when that lesson is genuinely published (a draft lesson id never
+   * resolves here, so the roadmap never claims a draft is available). A
+   * three-way distinction follows for the UI: a video (publishedEntry)
+   * available, a written lesson (this field) available with no video yet,
+   * or still planned — never collapsed into a single "available" bit. */
+  relatedLesson?: { courseSlug: string; slug: string; title: string };
+};
+
+/** Each series' Learning Roadmap, with every topic cross-referenced
+ * against the real, published registry (for a video) and the real,
+ * published lesson catalog (for written content) so the UI can show
+ * three distinct states — video available, lesson available, still
+ * planned — never labeling a planned topic as available, and never
+ * mislabeling a topic that already has real written content as plain
+ * "Planned" (brief §9 / §10). */
+export function getLearningRoadmapWithStatus(seriesId: string): RoadmapTopicWithStatus[] {
+  const roadmap = LEARNING_ROADMAP.find((s) => s.seriesId === seriesId);
+  if (!roadmap) return [];
+  const published = getPublishedMasterclasses().filter((e) => e.seriesId === seriesId);
+  const publishedLessons = getPublishedLessons();
+  return roadmap.topics.map((topic) => {
+    const lesson = topic.relatedLessonId
+      ? publishedLessons.find((l) => l.id === topic.relatedLessonId)
+      : undefined;
+    return {
+      ...topic,
+      // Deliberately matched on roadmapTopicPosition, never
+      // masterclassNumber — see that field's doc comment in
+      // src/types/masterclass.ts for a real case where the two diverge.
+      publishedEntry: published.find((e) => e.roadmapTopicPosition === topic.position),
+      relatedLesson: lesson
+        ? { courseSlug: lesson.courseSlug, slug: lesson.slug, title: lesson.title }
+        : undefined,
+    };
+  });
 }
 
 export type MasterclassFilter = {

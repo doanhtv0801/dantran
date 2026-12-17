@@ -284,10 +284,13 @@ export type Content = {
     lessonNotFoundTitle: string;
     lessonNotFoundBody: string;
     fallbackLanguageNotice: string;
+    watchOnYouTubeLabel: string;
+    videoPrivacyNote: string;
   };
   masterclasses: {
     label: string;
     heading: string;
+    subtitle: string;
     intro: string;
     searchPlaceholder: string;
     allSeriesLabel: string;
@@ -300,6 +303,21 @@ export type Content = {
     visitChannelLabel: string;
     noResultsLabel: string;
     ctaLabel: string;
+    featuredLabel: string;
+    seriesSectionLabel: string;
+    latestSectionLabel: string;
+    browseSectionLabel: string;
+    roadmapSectionLabel: string;
+    roadmapAvailableLabel: string;
+    roadmapLessonAvailableLabel: string;
+    roadmapPlannedLabel: string;
+    watchVideoLabel: string;
+    continueLearningLabel: string;
+    continueLearningBody: string;
+    youtubeSectionLabel: string;
+    youtubeSectionBody: string;
+    publishedCountLabel: string;
+    viewRoadmapLabel: string;
   };
   latestVideo: {
     label: string;

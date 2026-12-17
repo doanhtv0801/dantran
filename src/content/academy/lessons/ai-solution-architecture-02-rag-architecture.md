@@ -18,6 +18,7 @@ publishedDate: "2026-12-16"
 relatedCompetencies: ["Artificial Intelligence", "System & Solution Architecture"]
 relatedLessonIds: ["ai-solution-architecture-01", "ai-solution-architecture-03"]
 relatedProjects: []
+relatedMasterclassId: "ai-solution-architecture-002"
 ---
 
 *All institutions, documents, and policies in this lesson — including

@@ -58,7 +58,7 @@ const ROUTES = [
     expect: "LLM Application Architecture",
     rejectIfIncludes: EDITORIAL_LEAK_MARKERS,
   },
-  { path: "/masterclasses", expect: "Masterclass Library" },
+  { path: "/masterclasses", expect: "Financial AI Masterclass Library" },
   { path: "/contact", expect: "Contact" },
   { path: "/blog", expect: "FinTech Insights" },
   { path: "/blog/japan-fintech-landscape", expect: "Japan FinTech Landscape" },

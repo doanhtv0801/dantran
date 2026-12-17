@@ -222,9 +222,18 @@ export function Tag({ children, dark = false }: { children: ReactNode; dark?: bo
   );
 }
 
-export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
+export function Card({
+  children,
+  className = "",
+  id,
+}: {
+  children: ReactNode;
+  className?: string;
+  id?: string;
+}) {
   return (
     <div
+      id={id}
       className={`rounded-2xl border border-border bg-white p-6 sm:p-8 transition-colors ${className}`}
     >
       {children}
