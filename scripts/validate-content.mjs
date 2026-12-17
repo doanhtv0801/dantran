@@ -1,15 +1,19 @@
 #!/usr/bin/env node
 /**
- * Content metadata validation for the Academy Markdown lesson pipeline.
- * Run via `npm run validate:content`. Exits non-zero (failing CI / the
- * build pipeline) if any lesson file has a missing/invalid field, a
- * duplicate id or slug, a duplicate lesson number within a course, or
- * references a course slug that isn't in the catalog.
+ * Content metadata validation for the Academy Markdown lesson pipeline,
+ * plus (added for the FinTech Market Intelligence Research Quality
+ * Review) the Blog post registry and the Japan FinTech company
+ * directory. Run via `npm run validate:content`. Exits non-zero (failing
+ * CI / the build pipeline) if any lesson/post/company record has a
+ * missing/invalid field, a duplicate id/slug, a dangling reference, or
+ * (new) a hardcoded segment-count regression in article prose.
  *
  * This is a plain Node script (no ts-node/tsx needed) so it can run
  * standalone in CI. It intentionally re-implements the same checks as
- * src/lib/academy.ts's loadAllLessons() rather than importing it, since
- * that module is TypeScript and this needs to run with zero build step.
+ * the equivalent TypeScript modules (src/lib/academy.ts's
+ * loadAllLessons(), src/lib/blog/index.ts, src/content/fintech-directory
+ * /companies.ts) rather than importing them, since those are TypeScript
+ * and this needs to run with zero build step.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -20,6 +24,12 @@ const LESSONS_DIR = path.join(ROOT, "src/content/academy/lessons");
 const COURSES_FILE = path.join(ROOT, "src/content/academy/courses.ts");
 const MASTERCLASS_ENTRIES_FILE = path.join(ROOT, "src/content/masterclasses/entries.ts");
 const MASTERCLASS_SERIES_FILE = path.join(ROOT, "src/content/masterclasses/series.ts");
+const BLOG_POSTS_DIR = path.join(ROOT, "src/lib/blog/posts");
+const COMPANIES_FILE = path.join(ROOT, "src/content/fintech-directory/companies.ts");
+const BLOG_TYPES_FILE = path.join(ROOT, "src/types/blog.ts");
+
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const URL_RE = /^https?:\/\/[^\s"]+$/;
 
 const VALID_STATUSES = ["planned", "draft", "published", "archived"];
 const VALID_DIFFICULTIES = ["beginner", "intermediate", "advanced"];
@@ -102,6 +112,109 @@ function getMasterclassEntries() {
     status: field(block, "status"),
     masterclassNumber: numberField(block, "masterclassNumber"),
   }));
+}
+
+/**
+ * Splits a TS array literal's source into its top-level object-literal
+ * blocks, using simple brace/bracket-depth tracking (not a real TS
+ * parser — same deliberate zero-build-step trade-off as
+ * getMasterclassEntries() above). `arrayBody` is everything after the
+ * array's own opening "[".
+ */
+function splitTopLevelObjects(arrayBody) {
+  const objectBlocks = [];
+  let depth = 0;
+  let current = "";
+  for (const ch of arrayBody) {
+    if (ch === "]" && depth === 0) break;
+    if (ch === "{" && depth === 0) current = "";
+    if (ch === "{" || ch === "[") depth++;
+    current += ch;
+    if (ch === "}" || ch === "]") {
+      depth--;
+      if (ch === "}" && depth === 0) objectBlocks.push(current);
+    }
+  }
+  return objectBlocks;
+}
+
+/** Extracts a quoted string array field, e.g. sources: ["a", "b"]. */
+function stringArrayField(block, name) {
+  const m = block.match(new RegExp(`${name}:\\s*\\[([^\\]]*)\\]`));
+  if (!m) return [];
+  return [...m[1].matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((mm) => mm[1]);
+}
+
+function field(block, name) {
+  const m = block.match(new RegExp(`${name}:\\s*"((?:[^"\\\\]|\\\\.)*)"`));
+  return m ? m[1] : undefined;
+}
+
+/**
+ * Parses src/content/fintech-directory/companies.ts's FINTECH_COMPANIES
+ * array into plain records, extracting just the fields this script
+ * validates. Added for the Research Quality Review's instruction to
+ * extend content validation beyond Academy to the Blog's company
+ * directory.
+ */
+function getCompanyRecords() {
+  if (!fs.existsSync(COMPANIES_FILE)) return [];
+  const src = fs.readFileSync(COMPANIES_FILE, "utf-8");
+  const marker = "FINTECH_COMPANIES: CompanyRecord[] = [";
+  const start = src.indexOf(marker);
+  if (start === -1) return [];
+  const blocks = splitTopLevelObjects(src.slice(start + marker.length));
+  return blocks.map((block) => ({
+    id: field(block, "id"),
+    primarySegment: field(block, "primarySegment"),
+    website: field(block, "website"),
+    sources: stringArrayField(block, "sources"),
+    verifiedDate: field(block, "verifiedDate"),
+  }));
+}
+
+/** Extracts the CompanySegment union's string literal members from
+ * src/types/content... — actually defined in companies.ts itself. */
+function getValidCompanySegments() {
+  const src = fs.readFileSync(COMPANIES_FILE, "utf-8");
+  const m = src.match(/export type CompanySegment =\s*([\s\S]*?);/);
+  if (!m) return new Set();
+  return new Set([...m[1].matchAll(/"([^"]+)"/g)].map((mm) => mm[1]));
+}
+
+/** Extracts the BlogCategoryKey union's string literal members from
+ * src/types/blog.ts. */
+function getValidBlogCategories() {
+  if (!fs.existsSync(BLOG_TYPES_FILE)) return new Set();
+  const src = fs.readFileSync(BLOG_TYPES_FILE, "utf-8");
+  const m = src.match(/export type BlogCategoryKey =\s*([\s\S]*?);/);
+  if (!m) return new Set();
+  return new Set([...m[1].matchAll(/"([^"]+)"/g)].map((mm) => mm[1]));
+}
+
+/**
+ * Parses each file under src/lib/blog/posts/*.ts into a plain record of
+ * the top-level BlogPostEntry fields this script validates. Each file
+ * exports exactly one `const post: BlogPostEntry = {...}` object (not an
+ * array), so this looks for that single top-level object literal rather
+ * than reusing splitTopLevelObjects, which expects an array body.
+ */
+function getBlogPostRecords() {
+  if (!fs.existsSync(BLOG_POSTS_DIR)) return [];
+  const files = fs.readdirSync(BLOG_POSTS_DIR).filter((f) => f.endsWith(".ts"));
+  return files.map((file) => {
+    const src = fs.readFileSync(path.join(BLOG_POSTS_DIR, file), "utf-8");
+    const slug = field(src, "slug");
+    const status = field(src, "status");
+    const category = field(src, "category");
+    const relatedSlugs = stringArrayField(src, "relatedSlugs");
+    // Guards against a hardcoded "(N companies)"-style count ever
+    // creeping back into article prose instead of being computed live
+    // from FINTECH_COMPANIES — the exact regression the Research
+    // Quality Review found and fixed in the pillar article.
+    const hasHardcodedSegmentCount = /\(\s*\d+\s+compan(?:y|ies)\s*\)/.test(src);
+    return { file, slug, status, category, relatedSlugs, hasHardcodedSegmentCount };
+  });
 }
 
 function main() {
@@ -241,6 +354,81 @@ function main() {
     }
   }
 
+  // Japan FinTech company directory (Research Quality Review) — unique
+  // ids, valid segment values, well-formed source URLs, valid
+  // verification dates. See src/content/fintech-directory/companies.ts
+  // for the authoritative field semantics.
+  const companies = getCompanyRecords();
+  const validSegments = getValidCompanySegments();
+  const seenCompanyIds = new Set();
+
+  for (const c of companies) {
+    const label = c.id || "(company entry with no id)";
+    if (!c.id) issues.push(`companies.ts: entry missing required field "id"`);
+    if (seenCompanyIds.has(c.id)) {
+      issues.push(`companies.ts/${label}: duplicate company id`);
+    }
+    seenCompanyIds.add(c.id);
+
+    if (!c.primarySegment || (validSegments.size > 0 && !validSegments.has(c.primarySegment))) {
+      issues.push(`companies.ts/${label}: invalid primarySegment "${c.primarySegment}"`);
+    }
+    if (!c.website || !URL_RE.test(c.website)) {
+      issues.push(`companies.ts/${label}: website is missing or not a well-formed http(s) URL ("${c.website}")`);
+    }
+    if (!c.verifiedDate || !DATE_RE.test(c.verifiedDate)) {
+      issues.push(`companies.ts/${label}: verifiedDate is missing or not in YYYY-MM-DD format ("${c.verifiedDate}")`);
+    }
+    if (!c.sources || c.sources.length === 0) {
+      issues.push(`companies.ts/${label}: has no entries in "sources"`);
+    } else {
+      for (const url of c.sources) {
+        if (!URL_RE.test(url)) {
+          issues.push(`companies.ts/${label}: source "${url}" is not a well-formed http(s) URL`);
+        }
+      }
+    }
+  }
+
+  // Blog post registry (Research Quality Review) — unique slugs, valid
+  // category/status values, related-article integrity, and a regression
+  // guard against a hardcoded segment count ever reappearing in article
+  // prose instead of being computed live from FINTECH_COMPANIES. See
+  // src/lib/blog/index.ts and src/types/blog.ts for the authoritative
+  // field semantics.
+  const blogPosts = getBlogPostRecords();
+  const validBlogCategories = getValidBlogCategories();
+  const seenBlogSlugs = new Set();
+  const VALID_BLOG_STATUSES = new Set(["draft", "published", undefined]);
+
+  for (const p of blogPosts) {
+    const label = p.slug || p.file;
+    if (!p.slug) issues.push(`${p.file}: missing required field "slug"`);
+    if (seenBlogSlugs.has(p.slug)) {
+      issues.push(`${p.file}: duplicate blog post slug "${p.slug}"`);
+    }
+    seenBlogSlugs.add(p.slug);
+
+    if (!VALID_BLOG_STATUSES.has(p.status)) {
+      issues.push(`${p.file}/${label}: invalid status "${p.status}"`);
+    }
+    if (!p.category || (validBlogCategories.size > 0 && !validBlogCategories.has(p.category))) {
+      issues.push(`${p.file}/${label}: invalid category "${p.category}"`);
+    }
+    if (p.hasHardcodedSegmentCount) {
+      issues.push(
+        `${p.file}/${label}: contains a hardcoded "(N companies)"-style count in prose — segment counts must be computed live from FINTECH_COMPANIES via the "segment-breakdown" block, never hardcoded in article text (this exact drift is what the Research Quality Review found and fixed).`
+      );
+    }
+  }
+  for (const p of blogPosts) {
+    for (const relatedSlug of p.relatedSlugs) {
+      if (!seenBlogSlugs.has(relatedSlug)) {
+        issues.push(`${p.file}/${p.slug}: relatedSlugs references unknown slug "${relatedSlug}" (no blog post with that slug)`);
+      }
+    }
+  }
+
   if (issues.length > 0) {
     console.error(`Content validation FAILED (${issues.length} issue(s)):\n`);
     for (const issue of issues) console.error(`  - ${issue}`);
@@ -248,7 +436,7 @@ function main() {
   }
 
   console.log(
-    `Content validation passed — ${files.length} lesson file(s) and ${masterclassEntries.length} masterclass entr${masterclassEntries.length === 1 ? "y" : "ies"} checked, 0 issues.`
+    `Content validation passed — ${files.length} lesson file(s), ${masterclassEntries.length} masterclass entr${masterclassEntries.length === 1 ? "y" : "ies"}, ${companies.length} company directory record(s), and ${blogPosts.length} blog post(s) checked, 0 issues.`
   );
   return 0;
 }

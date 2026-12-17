@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { COURSES } from "@/content/academy/courses";
 import { getAllCoursesWithStats } from "@/lib/academy";
-import { blogSlugs } from "@/lib/blog";
+import { blogPosts } from "@/lib/blog";
 
 const BASE_URL = "https://dantran.vercel.app";
 
@@ -43,9 +43,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }))
   );
 
-  const blogRoutes = blogSlugs.map((slug) => ({
-    url: `${BASE_URL}/blog/${slug}`,
-    lastModified: new Date(),
+  const blogRoutes = blogPosts.map((post) => ({
+    url: `${BASE_URL}/blog/${post.slug}`,
+    lastModified: post.updatedDate ?? post.date,
   }));
 
   return [...staticRoutes, ...courseRoutes, ...lessonRoutes, ...blogRoutes];

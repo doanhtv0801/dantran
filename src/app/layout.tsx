@@ -4,6 +4,7 @@ import { LanguageProvider } from "@/context/LanguageContext";
 import { translations, defaultLocale } from "@/lib/i18n";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { safeJsonLdString } from "@/lib/json-ld";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://dantran.vercel.app"),
@@ -42,7 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           // employer, public social links). No fabricated credentials,
           // ratings, or review data.
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
+            __html: safeJsonLdString({
               "@context": "https://schema.org",
               "@type": "Person",
               name: "Dan Tran",

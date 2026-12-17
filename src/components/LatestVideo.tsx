@@ -1,6 +1,7 @@
 import { getLatestVideo } from "@/lib/youtube";
 import { getMasterclassByVideoId } from "@/lib/masterclasses";
 import { getPublishedLessons } from "@/lib/academy";
+import { blogPosts } from "@/lib/blog";
 import LatestVideoClient from "./LatestVideoClient";
 
 // Server Component: fetches the latest video server-side (cached/revalidated
@@ -30,5 +31,14 @@ export default async function LatestVideo() {
     }
   }
 
-  return <LatestVideoClient video={video} relatedLesson={relatedLesson} />;
+  // Resolved here, server-side — LatestVideoClient must never import
+  // @/lib/blog itself. Doing so previously pulled every draft article's
+  // full text into the homepage's public client JS bundle (found and
+  // fixed in the same Research Quality Review pass that found the same
+  // issue in BlogListClient/BlogPostClient — see the SERVER-ONLY note at
+  // the top of src/lib/blog/index.ts). Only this one, already-published
+  // post is passed down, as plain data.
+  const latestPost = blogPosts[0];
+
+  return <LatestVideoClient video={video} relatedLesson={relatedLesson} latestPost={latestPost} />;
 }
