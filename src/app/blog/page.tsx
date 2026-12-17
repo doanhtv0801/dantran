@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { translations, defaultLocale } from "@/lib/i18n";
 import BlogListClient from "@/components/blog/BlogListClient";
+import { blogPosts } from "@/lib/blog";
 
 const t = translations[defaultLocale];
 
@@ -35,5 +36,5 @@ export const metadata: Metadata = {
 };
 
 export default function BlogPage() {
-  return <BlogListClient />;
+  return <BlogListClient posts={blogPosts} />;
 }

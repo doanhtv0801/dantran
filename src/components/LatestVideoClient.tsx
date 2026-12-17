@@ -4,8 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
 import { SOCIAL_LINKS } from "@/lib/social";
-import { blogPosts } from "@/lib/blog";
 import type { LatestVideo } from "@/lib/youtube";
+import type { BlogPostEntry } from "@/types/blog";
 import { Container, Eyebrow, SectionHeading, Tag } from "./ui";
 
 function PlayIcon() {
@@ -29,14 +29,18 @@ function PlayIcon() {
 export default function LatestVideoClient({
   video,
   relatedLesson,
+  latestPost,
 }: {
   video: LatestVideo | null;
   relatedLesson?: { courseSlug: string; slug: string };
+  // Resolved server-side by LatestVideo.tsx (@/lib/blog is server-only —
+  // this component must never import it directly). Already filtered to
+  // published posts only.
+  latestPost?: BlogPostEntry;
 }) {
   const { t, locale } = useLanguage();
   const { latestVideo, masterclasses } = t;
-  const latestPost = blogPosts[0];
-  const postTranslation = latestPost?.translations[locale];
+  const postTranslation = latestPost?.translations[locale] ?? latestPost?.translations.en;
 
   return (
     <section id="latest-video" className="py-20 sm:py-28 bg-surface">

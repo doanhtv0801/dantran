@@ -37,6 +37,44 @@ export const COMPANY_SEGMENT_LABELS: Record<CompanySegment, string> = {
   "digital-banking": "Digital Banking",
 };
 
+/**
+ * One-line description per segment, shown next to its live company count
+ * in the pillar article's "Industry Segmentation" section (rendered by
+ * SegmentBreakdownList — the count itself is always computed from
+ * FINTECH_COMPANIES below, never hardcoded in article prose, per the
+ * Research Quality Review's explicit instruction).
+ */
+export const COMPANY_SEGMENT_DESCRIPTIONS: Record<CompanySegment, string> = {
+  "financial-ai-automation": "AI-native platforms and back-office automation sold to financial institutions and enterprises.",
+  "open-banking-embedded-finance": "Data aggregation APIs and embeddable banking/credit infrastructure for other businesses.",
+  payments: "Consumer and merchant payment processing, QR/mobile payments, and buy-now-pay-later.",
+  "financial-management-accounting": "Cloud accounting, back-office, and personal finance management software.",
+  wealthtech: "Robo-advisory and automated investment management.",
+  "lending-financing": "Invoice factoring and mortgage-process technology for SMEs and homebuyers.",
+  insurtech: "SaaS and AI tooling for insurance agencies and insurers.",
+  "regtech-digital-identity": "eKYC, identity verification, and compliance infrastructure.",
+  "digital-banking": "Internet-only licensed banks.",
+};
+
+/**
+ * A claim-level citation for one specific, material fact (listing status,
+ * ownership, licensing, a named product, an announced deployment) — not a
+ * general company-level source list. Added per the Research Quality
+ * Review's explicit instruction that a company-level `sources` array must
+ * not be presented as field-level verification unless the source actually
+ * supports that specific field. Use this for the handful of claims per
+ * company that are time-sensitive, disputable, or otherwise worth a
+ * reader clicking through to verify directly — not every field needs one.
+ */
+export type ClaimCitation = {
+  claim: string;
+  sourceUrl: string;
+  /** The date this specific claim was checked against the cited source —
+   * may differ from the company record's own verifiedDate if this claim
+   * was re-checked in a later research pass. */
+  asOf: string;
+};
+
 export type CompanyRecord = {
   id: string;
   name: string;
@@ -55,7 +93,16 @@ export type CompanyRecord = {
   technologyFocus: string | null;
   careersUrl: string | null;
   sources: string[];
+  /** Claim-level citations for this company's most material/time-sensitive
+   * facts — see ClaimCitation above. Optional: most fields are adequately
+   * covered by `sources` + `notes`; this is for the subset worth a direct,
+   * individually-cited link. */
+  claims?: ClaimCitation[];
   verifiedDate: string;
+  /** Verification caveats and limitations, shown to readers directly in
+   * the directory's expandable detail view — never kept only inside this
+   * source file. See the Research Quality Review's explicit instruction
+   * that evidence must be exposed to readers, not just to the codebase. */
   notes?: string;
 };
 
@@ -69,34 +116,70 @@ export const FINTECH_COMPANIES: CompanyRecord[] = [
     primarySegment: "financial-ai-automation",
     secondarySegments: ["wealthtech", "financial-management-accounting"],
     companyType:
-      "Independent private company (listing status not confirmed). Has at least one subsidiary, Mirai Bank Co., Ltd. (bank-agency service).",
+      "Independent private company (not publicly listed; its January 2026 alliance announcement states it still aims for an eventual IPO). Became an equity-method affiliate of Yokohama Financial Group following a capital and business alliance announced January 30, 2026, in which RIVAMP Co., Ltd. also participated via a third-party share allotment; one outside director each now comes from Yokohama FG and RIVAMP. Acquired full ownership of its subsidiary Mirai Bank Co., Ltd. (bank-agency service) in September 2026.",
     hqCity: "Minato-ku, Tokyo",
     foundedYear: 2009,
     description:
-      "An AI/fintech company building AI-driven financial data platforms and advisory tools; offerings span generative-AI financial tools, personal financial-planning apps, and financial-engineering/risk tools sold to financial institutions.",
+      "An AI/fintech company building AI-driven financial data platforms and advisory tools; offerings span generative-AI financial tools, personal financial-planning apps, and financial-engineering/risk tools sold to financial institutions. Public announcements show a long-running, named partnership with Bank of Yokohama specifically (life-plan simulation since 2023, a bank-branded portfolio-proposal tool since late 2025, and the first customer deployment of its AI-agent governance platform in December 2026).",
     targetCustomers:
       "Financial institutions (banks, insurers, securities firms), business corporations, individual consumers",
     keyProducts: [
-      "milize.ai (AI-agent governance platform)",
-      "finad",
-      "milize Forecast",
-      "milize AlternativeData",
-      "milize Location",
-      "Mirai Bank (banking-agency subsidiary app)",
+      "Milize.ai (AI-agent governance platform; phase 1 commercially launched December 2026, first customer Bank of Yokohama — see aiApplications below for an important caveat about an earlier, differently-described April 2026 beta of the same product name)",
+      "Goal Design Lab (portfolio-proposal system MILIZE built for Bank of Yokohama's face-to-face consulting branches, launched December 2025)",
+      "milizePro (ミライズプロ) — a life-plan/asset-life simulation product series; used inside Bank of Yokohama's はまぎん365 app since 2023 and reported in Chiba Bank's banking app since October 2025",
+      "Atobar.ai (AI-based BNPL credit-scoring platform built with Vietnamese developer React Plus, launched November 21, 2025)",
+      "AI-CFO (an announced concept for SME back-office/finance AI services; its first product, an AI subsidy-application assistant, is explicitly described as a verification-stage trial with a regional industry association — not a shipped commercial product as of this check)",
+      "finad, milize Forecast, milize AlternativeData, milize Location (older product-line names referenced on MILIZE's own site; not independently re-verified against a recent public source in this pass)",
+      "Mirai Bank (wholly-owned banking-agency subsidiary app, since September 2026)",
       "Financial-engineering tools for trading/risk/portfolio management",
     ],
     financialDomain: "Financial AI/data platforms, personal financial planning, financial engineering",
     aiApplications:
-      "milize.ai — an AI-agent governance platform for financial institutions (press-announced deployment at Bank of Yokohama); an AI-assisted grant/subsidy-application assistant in trial with a regional association.",
+      "Milize.ai: MILIZE's own public materials describe this product two different ways at two different dates — an April 2026 release called it an \"AI統合プラットフォーム\" (AI integration platform, beta, built on SmythOS, integrating Dify/n8n/LangChain) with no named customer; a December 7, 2026 release calls it an \"AIエージェントの統制基盤\" (AI-agent governance platform) and reports a commercial phase-1 launch with Bank of Yokohama as the first deploying customer, covering SSO-linked permissions, logs, approval workflows, and governance of agents running on Dify — with financial-specific guardrails and standard financial-AI agent apps explicitly described as \"planned,\" not yet delivered. This research did not confirm whether the December product is a renamed/evolved version of the April beta or a distinct offering reusing the same name; readers should treat the December description as the current one. Other confirmed AI applications: Atobar.ai's AI credit-scoring model for BNPL (MILIZE's own published accuracy figure, not independently audited); an AI subsidy-application assistant in a named verification trial with a regional industry association (not yet a commercial product); an AI risk-diagnosis tool co-developed with an insurer, reported as live since July 2026; an AI legal-consultation tool built for one named corporate client's legal department.",
     technologyFocus: null,
     careersUrl: "https://milize.co.jp/recruit",
     sources: [
       "https://www.milize.co.jp/",
       "https://www.milize.co.jp/company",
       "https://assets.minkabu.jp/news/article_media_content/urn:newsml:tdnet.info:20230406543631/140120230406543631.pdf",
+      "https://milize.co.jp/news/20261207_7558",
+      "https://milize.co.jp/news/20251215_7076",
+      "https://milize.co.jp/news/20230919_5692",
+      "https://milize.co.jp/news/20260130_7118",
+      "https://milize.co.jp/news/20260406_7220",
+      "https://milize.co.jp/news/20260924_7404",
+      "https://milize.co.jp/news/20251121_7029",
+    ],
+    claims: [
+      {
+        claim: "MILIZE launched phase 1 of \"Milize.ai,\" described as an AI-agent governance platform, with Bank of Yokohama as its first deploying customer, in December 2026.",
+        sourceUrl: "https://milize.co.jp/news/20261207_7558",
+        asOf: "2026-12-17",
+      },
+      {
+        claim: "MILIZE entered a capital and business alliance with Yokohama Financial Group and RIVAMP Co., Ltd. (third-party share allotment) in January 2026, becoming an equity-method affiliate of Yokohama FG.",
+        sourceUrl: "https://milize.co.jp/news/20260130_7118",
+        asOf: "2026-12-17",
+      },
+      {
+        claim: "MILIZE developed \"Goal Design Lab,\" a portfolio-proposal system for Bank of Yokohama's face-to-face consulting branches, which the bank began operating on December 15, 2025.",
+        sourceUrl: "https://milize.co.jp/news/20251215_7076",
+        asOf: "2026-12-17",
+      },
+      {
+        claim: "MILIZE released \"Atobar.ai,\" an AI credit-scoring platform for BNPL, on November 21, 2025, with Vietnamese developer React Plus; MILIZE's own materials cite a 92.3% accuracy figure for overseas deployments (not independently audited by this research).",
+        sourceUrl: "https://milize.co.jp/news/20251121_7029",
+        asOf: "2026-12-17",
+      },
+      {
+        claim: "MILIZE's \"AI-CFO\" concept's first product, an AI subsidy/grant-application assistant, is described as a verification-stage trial conducted with a Tokyo-area industry association, using real municipal subsidy cases — not described as a commercial launch.",
+        sourceUrl: "https://milize.co.jp/news/20260924_7404",
+        asOf: "2026-12-17",
+      },
     ],
     verifiedDate: "2026-12-17",
-    notes: "Listing status could not be confirmed either way — reported as private/unlisted, not as a confirmed fact of non-listing.",
+    notes:
+      "Expanded substantially in this research-quality review using MILIZE's own official news releases (not third-party coverage). Every product status above (launched / beta / verification-trial / concept) is MILIZE's own stated wording, not this research's inference — readers should not assume a product described as a trial or verification stage is in general commercial use. This entry describes only what MILIZE has publicly announced; it does not describe, confirm, or infer any internal architecture, financial performance, or non-public information about the company, regardless of any professional relationship a reader of this site may have with it.",
   },
   {
     id: "finatext-holdings",
@@ -260,7 +343,7 @@ export const FINTECH_COMPANIES: CompanyRecord[] = [
     primarySegment: "payments",
     secondarySegments: ["digital-banking"],
     companyType:
-      "Majority-backed by SoftBank. Per its December 2026 F-1 Nasdaq IPO filing: B Holdings Corporation 49.99%, SVF II Piranha (DE) LLC 34.00%, SoftBank Corp. 8.01%, LY Corporation 8.01%.",
+      "Majority-backed by SoftBank. Completed a Nasdaq IPO (ticker PAYP) in March 2026 — priced at $16/share (about 16% below its initial range), raising roughly $880 million, with shares reportedly rising about 20% on debut. The ownership percentages below (B Holdings Corporation 49.99%, SVF II Piranha (DE) LLC 34.00%, SoftBank Corp. 8.01%, LY Corporation 8.01%) are from PayPay's pre-IPO F-1 filing and reflect its cap table before the offering — the actual post-IPO ownership mix was not independently re-confirmed in this research pass, since an IPO issues new shares that dilute a pre-offering cap table.",
     hqCity: "Minato-ku, Tokyo",
     foundedYear: 2018,
     description:
@@ -271,9 +354,27 @@ export const FINTECH_COMPANIES: CompanyRecord[] = [
     aiApplications: "PayPay Card operates a delinquency-management chatbot (per public reporting).",
     technologyFocus: null,
     careersUrl: null,
-    sources: ["https://about.paypay.ne.jp/en/about/", "https://finance.yahoo.com/news/softbank-backed-paypay-takes-next-061842972.html"],
+    sources: [
+      "https://about.paypay.ne.jp/en/about/",
+      "https://finance.yahoo.com/news/softbank-backed-paypay-takes-next-061842972.html",
+      "https://www.renaissancecapital.com/IPO-Center/News/117600/japanese-fintech-paypay-prices-880-million-ipo-at-16-below-the-range",
+      "https://www.americanbanker.com/payments/news/paypay-stock-rises-by-almost-20-after-below-range-ipo-debut",
+    ],
+    claims: [
+      {
+        claim: "PayPay priced its Nasdaq IPO (ticker PAYP) at $16/share, about 16% below its initial range, raising approximately $880 million.",
+        sourceUrl: "https://www.renaissancecapital.com/IPO-Center/News/117600/japanese-fintech-paypay-prices-880-million-ipo-at-16-below-the-range",
+        asOf: "2026-12-17",
+      },
+      {
+        claim: "PayPay's stock rose by almost 20% on its Nasdaq debut after the below-range IPO.",
+        sourceUrl: "https://www.americanbanker.com/payments/news/paypay-stock-rises-by-almost-20-after-below-range-ipo-debut",
+        asOf: "2026-12-17",
+      },
+    ],
     verifiedDate: "2026-12-17",
-    notes: "Planned Nasdaq IPO (ticker \"PAYP\") filed as of Dec. 2026; expected to remain a SoftBank subsidiary post-IPO.",
+    notes:
+      "Corrected in this research-quality review: an earlier draft described the Nasdaq IPO as \"planned\"/\"filed\" and still pending as of December 2026. It had in fact already priced and completed in March 2026, well before this verification date — remaining a SoftBank-affiliated company post-IPO per the (pre-IPO, not re-confirmed) ownership breakdown above.",
   },
   {
     id: "gmo-payment-gateway",
@@ -417,7 +518,7 @@ export const FINTECH_COMPANIES: CompanyRecord[] = [
     primarySegment: "wealthtech",
     secondarySegments: [],
     companyType:
-      "Subsidiary of MUFG Bank. Previously TSE Growth Market-listed (ticker 7342); MUFG's January 2025 tender offer raised its stake to ~92.45%, with stated intent to make WealthNavi wholly owned and delist it. Not currently an independent publicly listed company.",
+      "Subsidiary of MUFG Bank. Confirmed delisted from the Tokyo Stock Exchange Growth Market on March 4, 2025 (per WealthNavi's own IR archive) — no longer an independent publicly listed company (previously ticker 7342). MUFG Bank's tender offer, completed January 20, 2025, raised its stake to 92.45% of voting rights; the company's current, post-delisting ownership percentage (after any subsequent squeeze-out) was not independently confirmed in this research pass — see claims below.",
     hqCity: "Shinagawa-ku, Tokyo",
     foundedYear: 2015,
     description:
@@ -425,11 +526,25 @@ export const FINTECH_COMPANIES: CompanyRecord[] = [
     targetCustomers: "Retail/individual investors",
     keyProducts: ["WealthNavi robo-advisor (automated global ETF portfolio investing/rebalancing)", "NISA-compatible accounts"],
     financialDomain: "Wealth management / robo-advisory",
-    aiApplications: "None publicly documented with specific technical detail — WealthNavi describes its service as \"algorithm-driven,\" not explicitly AI-branded.",
+    aiApplications: "None publicly documented with specific technical detail — WealthNavi describes its service as \"algorithm-driven,\" not explicitly AI-branded. This describes what was found in the sources reviewed, not a confirmed absence of any AI capability.",
     technologyFocus: null,
     careersUrl: "https://hrmos.co/pages/wealthnavi/jobs",
-    sources: ["https://corp.wealthnavi.com/en/aboutus/outline", "https://j-lic.com/companies/7342", "https://www.businesswire.com/news/home/20250120626657/en"],
+    sources: ["https://corp.wealthnavi.com/en/aboutus/outline", "https://corp.wealthnavi.com/en/ir/library", "https://j-lic.com/companies/7342", "https://www.businesswire.com/news/home/20250120626657/en"],
+    claims: [
+      {
+        claim: "WealthNavi was delisted from the Tokyo Stock Exchange Growth Market on March 4, 2025.",
+        sourceUrl: "https://corp.wealthnavi.com/en/ir/library",
+        asOf: "2026-12-17",
+      },
+      {
+        claim: "MUFG Bank's voting-rights ownership of WealthNavi reached 92.45% following the tender offer completed January 20, 2025 (up from 15.13% before the offer). This is the most recent ownership percentage independently confirmed in this research — it predates the March 2025 delisting, and WealthNavi's current ownership structure (likely higher, if a post-tender squeeze-out followed, as is typical before a full delisting) was not separately re-verified.",
+        sourceUrl: "https://www.businesswire.com/news/home/20250120626657/en",
+        asOf: "2026-12-17",
+      },
+    ],
     verifiedDate: "2026-12-17",
+    notes:
+      "Delisting is a confirmed, completed fact (Mar. 4, 2025), not an in-progress event — corrected in this research-quality review from an earlier draft that described it as still in progress. The 92.45% ownership figure is a historical snapshot from the January 2025 tender-offer result, not a current, re-verified figure; it is presented as such, not reused as a present-tense fact.",
   },
   {
     id: "folio",
@@ -439,7 +554,7 @@ export const FINTECH_COMPANIES: CompanyRecord[] = [
     primarySegment: "wealthtech",
     secondarySegments: ["open-banking-embedded-finance"],
     companyType:
-      "FOLIO Holdings Co., Ltd. (parent) newly listed on TSE Growth Market, ticker 677A, as of 2026-12-17 (the same day as this research). Operating subsidiary FOLIO Co., Ltd. runs the consumer/B2B products. SBI Group-affiliated per IPO filing, though the filing does not state an ongoing parent/subsidiary relationship with SBI.",
+      "FOLIO Holdings Co., Ltd. (the parent/holding company — distinct from its operating subsidiary, FOLIO Co., Ltd., which runs the consumer/B2B products) was scheduled, per a JPX pre-listing notice dated December 16, 2026, to list on the Tokyo Stock Exchange Growth Market on December 17, 2026 under ticker 677A, with its offer price set at ¥780. This research could not independently confirm that first-day trading actually completed on schedule — see claims below; do not read this record as asserting the IPO has completed. SBI Group-affiliated per IPO filing, though the filing does not state an ongoing parent/subsidiary relationship with SBI.",
     hqCity: "Chiyoda-ku, Tokyo",
     foundedYear: 2015,
     description:
@@ -454,10 +569,18 @@ export const FINTECH_COMPANIES: CompanyRecord[] = [
       "https://folio-sec.com/",
       "https://www.jpx.co.jp/english/listing/stocks/new/vk0khi000002u6f8-att/12FOLIOHoldings-OutlineEN.pdf",
       "https://s.minkabu.jp/news/4681606",
+      "https://www.jpx.co.jp/news/1031/20261216_01.html",
+    ],
+    claims: [
+      {
+        claim: "A JPX pre-listing (matching-mechanism) notice dated December 16, 2026 set FOLIO Holdings' TSE Growth Market listing for December 17, 2026 under ticker 677A, with an order-book center price of ¥780. The notice describes the mechanism for setting the first trade price; it does not itself report that trading started or a first-trade price was set.",
+        sourceUrl: "https://www.jpx.co.jp/news/1031/20261216_01.html",
+        asOf: "2026-12-17",
+      },
     ],
     verifiedDate: "2026-12-17",
     notes:
-      "IPO is dated the same day as this verification (2026-12-17) — this fact may already be stale by the time the article is read; re-verify before publication if there is any lag.",
+      "This research pass could not independently confirm that FOLIO Holdings' listing actually completed on its scheduled date — only that it was scheduled, with an offer price already set, per JPX's own pre-listing notice. Re-verify against current exchange/market data (e.g. an actual first-trade price, or the stock's presence in regular TSE listings) before describing the IPO as completed in any published article.",
   },
   {
     id: "money-design",

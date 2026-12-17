@@ -1,11 +1,11 @@
 "use client";
 
+import { ReactNode } from "react";
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
 import { BlogPostEntry } from "@/types/blog";
-import { getRelatedPosts, estimateReadingMinutes } from "@/lib/blog";
+import { estimateReadingMinutes } from "@/lib/blog/utils";
 import { Container, Tag, RelatedContent } from "../ui";
-import CompanyDirectoryTable from "./CompanyDirectoryTable";
 
 const INTL_LOCALE: Record<string, string> = {
   en: "en-US",
@@ -14,12 +14,32 @@ const INTL_LOCALE: Record<string, string> = {
   zh: "zh-CN",
 };
 
-export default function BlogPostClient({ post }: { post: BlogPostEntry }) {
+export default function BlogPostClient({
+  post,
+  relatedPosts,
+  companyDirectorySlot,
+  segmentBreakdownSlot,
+}: {
+  post: BlogPostEntry;
+  // Resolved server-side (getRelatedPosts touches the server-only post
+  // index) and passed down as plain, already-published data — this
+  // component must never import @/lib/blog itself. See the SERVER-ONLY
+  // note at the top of src/lib/blog/index.ts.
+  relatedPosts: BlogPostEntry[];
+  // Pre-rendered server-side (CompanyDirectoryTable/SegmentBreakdownList
+  // read the company dataset) and passed down as React elements, so that
+  // data never needs to ship as client JavaScript either. Only present
+  // when the post's content actually uses that block type.
+  companyDirectorySlot?: ReactNode;
+  segmentBreakdownSlot?: ReactNode;
+}) {
   const { t, locale } = useLanguage();
   const { blog } = t;
   const tr = post.translations[locale] ?? post.translations.en;
+  // estimateReadingMinutes is a pure function with no post-file import —
+  // safe to call here client-side, since tr.content is already this
+  // specific published post's own data, already present as a prop.
   const readingMinutes = estimateReadingMinutes(tr.content);
-  const relatedPosts = getRelatedPosts(post);
 
   const formatDate = (iso: string) =>
     new Intl.DateTimeFormat(INTL_LOCALE[locale] ?? "en-US", {
@@ -133,7 +153,10 @@ export default function BlogPostClient({ post }: { post: BlogPostEntry }) {
               );
             }
             if (block.type === "company-directory") {
-              return <CompanyDirectoryTable key={i} />;
+              return <div key={i}>{companyDirectorySlot}</div>;
+            }
+            if (block.type === "segment-breakdown") {
+              return <div key={i}>{segmentBreakdownSlot}</div>;
             }
             return null;
           })}

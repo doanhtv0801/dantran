@@ -3,8 +3,8 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
-import { blogPosts, estimateReadingMinutes } from "@/lib/blog";
-import { BLOG_CATEGORIES } from "@/types/blog";
+import { estimateReadingMinutes } from "@/lib/blog/utils";
+import { BLOG_CATEGORIES, BlogPostEntry } from "@/types/blog";
 import { Container, Eyebrow, SectionHeading, Tag, StatusLabel } from "../ui";
 
 const INTL_LOCALE: Record<string, string> = {
@@ -14,21 +14,35 @@ const INTL_LOCALE: Record<string, string> = {
   zh: "zh-CN",
 };
 
-export default function BlogListClient() {
+// Receives already-filtered, already-published posts as a prop from
+// src/app/blog/page.tsx (a Server Component) — this component must never
+// import @/lib/blog itself, which would pull every draft's full text
+// into the public client JS bundle. See the SERVER-ONLY note at the top
+// of src/lib/blog/index.ts.
+export default function BlogListClient({ posts }: { posts: BlogPostEntry[] }) {
   const { t, locale } = useLanguage();
   const { blog } = t;
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [query, setQuery] = useState("");
 
-  const featuredPost = blogPosts.find((p) => p.featured);
-  const regularPosts = blogPosts.filter((p) => p.slug !== featuredPost?.slug);
+  const featuredPost = posts.find((p) => p.featured);
+
+  // The featured post stays reachable through category filtering and
+  // search too (not hidden the moment a filter/query is active) — the
+  // Research Quality Review found it was previously excluded from
+  // regularPosts entirely, making it undiscoverable by category or
+  // search once a reader moved past the always-visible featured card.
+  const regularPosts = useMemo(
+    () => (activeCategory || query.trim() ? posts : posts.filter((p) => p.slug !== featuredPost?.slug)),
+    [posts, activeCategory, query, featuredPost]
+  );
 
   // Only show category filters for categories that actually have at
   // least one published post — an empty filter button is noise, not a
   // feature.
   const availableCategories = useMemo(
-    () => BLOG_CATEGORIES.filter((cat) => regularPosts.some((p) => p.category === cat)),
-    [regularPosts]
+    () => BLOG_CATEGORIES.filter((cat) => posts.some((p) => p.category === cat)),
+    [posts]
   );
 
   const filteredPosts = useMemo(() => {

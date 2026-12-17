@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { defaultLocale } from "@/lib/i18n";
 import BlogPostClient from "@/components/blog/BlogPostClient";
-import { blogSlugs, getPostBySlug } from "@/lib/blog";
+import CompanyDirectoryTable from "@/components/blog/CompanyDirectoryTable";
+import SegmentBreakdownList from "@/components/blog/SegmentBreakdownList";
+import { blogSlugs, getPostBySlug, getRelatedPosts } from "@/lib/blog";
 
 const DEFAULT_OG_IMAGE = "https://dantran.vercel.app/opengraph-image";
 
@@ -79,13 +81,31 @@ export default async function BlogPostPage({
   const url = `https://dantran.vercel.app/blog/${slug}`;
   const jsonLd = articleJsonLd(post, tr.title, tr.excerpt, url);
 
+  // Resolved here, server-side, with access to the full (server-only)
+  // post index — BlogPostClient itself must never import @/lib/blog, so
+  // this already-published-only data is passed down as a plain prop.
+  const relatedPosts = getRelatedPosts(post);
+
+  // These two block types need the company-directory dataset, which
+  // (like the post index above) must stay out of the client bundle. Each
+  // is pre-rendered here as a Server Component and passed down as a
+  // React-element slot, only when this post's own content actually uses
+  // that block — so a post without either one doesn't pay for them.
+  const usesCompanyDirectory = tr.content.some((b) => b.type === "company-directory");
+  const usesSegmentBreakdown = tr.content.some((b) => b.type === "segment-breakdown");
+
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <BlogPostClient post={post} />
+      <BlogPostClient
+        post={post}
+        relatedPosts={relatedPosts}
+        companyDirectorySlot={usesCompanyDirectory ? <CompanyDirectoryTable /> : undefined}
+        segmentBreakdownSlot={usesSegmentBreakdown ? <SegmentBreakdownList /> : undefined}
+      />
     </>
   );
 }

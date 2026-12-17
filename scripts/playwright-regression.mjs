@@ -197,6 +197,53 @@ function removeFixtures() {
   console.log(`Removed ${FIXTURE_FILES.length} temporary QA fixture lesson(s).`);
 }
 
+// --- Blog draft preview (Research Quality Review §10) ---
+// The Japan FinTech Landscape pillar article and the MILIZE Company Deep
+// Dive are the two articles prepared for owner review (brief §9); this
+// temporarily flips ONLY those two to "published" for the single build
+// this script already performs (alongside the lesson fixtures above), so
+// their real, rendered pages (segment counts, the expandable company
+// directory, the affiliation disclosure, mobile layout) can actually be
+// checked — a "draft" post's route 404s and isn't statically generated,
+// so there is no other way to exercise the real page. The Finatext and
+// LayerX outlines are deliberately NOT included here and stay in draft
+// status throughout this entire run, per the brief's explicit
+// instruction not to expose unfinished outlines in public listings even
+// for testing. Reverted in the same `finally` blocks that call
+// removeFixtures() below, so these two files are never left flipped on
+// disk, win or lose.
+const BLOG_DRAFT_PREVIEW_FILES = [
+  path.join(ROOT, "src/lib/blog/posts/japan-fintech-landscape.ts"),
+  path.join(ROOT, "src/lib/blog/posts/milize-company-deep-dive.ts"),
+];
+const BLOG_DRAFT_LINE = '  status: "draft",';
+const BLOG_PREVIEW_LINE = '  status: "published", // TEMP-FOR-E2E-PREVIEW';
+
+function flipBlogPostsToPublishedForPreview() {
+  for (const file of BLOG_DRAFT_PREVIEW_FILES) {
+    const src = fs.readFileSync(file, "utf-8");
+    if (!src.includes(BLOG_DRAFT_LINE)) {
+      throw new Error(
+        `${file}: expected to find the exact line ${JSON.stringify(BLOG_DRAFT_LINE)} to flip for preview — ` +
+          `the file may already be flipped from a previous crashed run, or its status line changed shape.`
+      );
+    }
+    fs.writeFileSync(file, src.replace(BLOG_DRAFT_LINE, BLOG_PREVIEW_LINE), "utf-8");
+  }
+  console.log(`Temporarily published ${BLOG_DRAFT_PREVIEW_FILES.length} blog post(s) for e2e preview.`);
+}
+
+function restoreBlogPostsToDraft() {
+  for (const file of BLOG_DRAFT_PREVIEW_FILES) {
+    if (!fs.existsSync(file)) continue;
+    const src = fs.readFileSync(file, "utf-8");
+    if (src.includes(BLOG_PREVIEW_LINE)) {
+      fs.writeFileSync(file, src.replace(BLOG_PREVIEW_LINE, BLOG_DRAFT_LINE), "utf-8");
+    }
+  }
+  console.log(`Restored ${BLOG_DRAFT_PREVIEW_FILES.length} blog post(s) to draft status.`);
+}
+
 // Phase 1.2 bugfix: this previously resolved as soon as ANY HTTP response
 // came back from BASE, without checking whether it was our own spawned
 // `next start` child that answered it. If the port was already occupied by
@@ -283,6 +330,7 @@ let rebuildError = null;
 async function main() {
   fs.mkdirSync(SCREENSHOTS_DIR, { recursive: true });
   writeFixtures();
+  flipBlogPostsToPublishedForPreview();
 
   try {
     console.log("\nBuilding production bundle (includes QA fixtures)...");
@@ -894,20 +942,17 @@ async function main() {
       }
 
       // --- 22. FinTech Market Intelligence: Blog category/search/SEO/draft-exclusion checks ---
-      // The 4 new research articles (the Japan FinTech Landscape pillar
-      // piece, the MILIZE deep dive, and the Finatext/LayerX outlines) all
-      // ship with status: "draft" pending editorial approval, so they are
-      // not routable here — these checks exercise the real mechanics
-      // (category filter, search, SEO metadata, draft 404/sitemap
-      // exclusion) against the one real published post plus the draft
-      // slugs themselves, the same "never assume, always check" pattern
-      // used throughout this project's test suite.
-      const DRAFT_BLOG_SLUGS = [
-        "japan-fintech-landscape",
-        "milize-company-deep-dive-ai-engineering",
-        "finatext-company-deep-dive-outline",
-        "layerx-company-deep-dive-outline",
-      ];
+      // Of the 4 new research articles, only the Japan FinTech Landscape
+      // pillar piece and the MILIZE Company Deep Dive are prepared for
+      // owner review (brief §9) — this script temporarily publishes just
+      // those two (flipBlogPostsToPublishedForPreview(), called in
+      // main() before the build) so their real, statically-generated
+      // pages can be checked end-to-end. The Finatext/LayerX outlines
+      // stay in draft status for this entire run and must still 404 and
+      // stay out of every public listing/sitemap, exactly like a normal
+      // unapproved draft.
+      const STILL_DRAFT_SLUGS = ["finatext-company-deep-dive-outline", "layerx-company-deep-dive-outline"];
+      const PREVIEW_SLUGS = ["japan-fintech-landscape", "milize-company-deep-dive-ai-engineering"];
       {
         const context = await browser.newContext();
         const page = await context.newPage();
@@ -918,31 +963,26 @@ async function main() {
           assert(body.includes("FinTech Insights"), "expected the new Blog heading/subtitle text on /blog");
         });
 
-        for (const slug of DRAFT_BLOG_SLUGS) {
-          await check(`Draft article "${slug}" is not publicly reachable (404)`, async () => {
+        for (const slug of STILL_DRAFT_SLUGS) {
+          await check(`Draft outline "${slug}" is not publicly reachable (404)`, async () => {
             const res = await page.goto(`${BASE}/blog/${slug}`);
             assert(res && res.status() === 404, `expected 404 for draft slug "${slug}", got ${res && res.status()}`);
           });
         }
 
-        await check("sitemap.xml excludes all 4 draft research articles", async () => {
+        await check("sitemap.xml excludes the 2 still-draft outlines", async () => {
           await page.goto(`${BASE}/sitemap.xml`, { waitUntil: "load" });
           const body = await page.content();
-          for (const slug of DRAFT_BLOG_SLUGS) {
+          for (const slug of STILL_DRAFT_SLUGS) {
             assert(!body.includes(`/blog/${slug}</loc>`), `draft slug "${slug}" must not appear in sitemap.xml`);
           }
         });
 
-        await check("/blog listing never mentions the draft articles' titles", async () => {
+        await check("/blog listing never mentions the still-draft outlines' titles", async () => {
           await page.goto(`${BASE}/blog`, { waitUntil: "load" });
           const body = await page.content();
-          for (const marker of [
-            "Japan FinTech Landscape 2026",
-            "MILIZE: Financial AI Engineering",
-            "Finatext: Financial Infrastructure",
-            "LayerX: AI-Native Business Automation",
-          ]) {
-            assert(!body.includes(marker), `draft article title "${marker}" leaked onto the public /blog listing`);
+          for (const marker of ["Finatext: Financial Infrastructure", "LayerX: AI-Native Business Automation"]) {
+            assert(!body.includes(marker), `draft outline title "${marker}" leaked onto the public /blog listing`);
           }
         });
 
@@ -972,6 +1012,32 @@ async function main() {
           );
         });
 
+        await check(
+          "The featured article is still discoverable through its category filter and through search",
+          async () => {
+            // Research Quality Review finding: the featured post was
+            // previously excluded from regularPosts entirely, making it
+            // undiscoverable once a reader filtered by category or
+            // searched — this exercises both fixed paths directly.
+            await page.goto(`${BASE}/blog`, { waitUntil: "load" });
+            const categoryButton = page.getByRole("button", { name: "Japan FinTech Ecosystem" });
+            assert(await categoryButton.count() > 0, "expected a Japan FinTech Ecosystem category filter button");
+            await categoryButton.click();
+            assert(
+              await page.getByText("Japan FinTech Landscape 2026").count() > 0,
+              "expected the featured pillar article to appear when filtered by its own category"
+            );
+
+            await page.goto(`${BASE}/blog`, { waitUntil: "load" });
+            const searchBox = page.getByPlaceholder("Search articles…");
+            await searchBox.fill("25 Companies Shaping");
+            assert(
+              await page.getByText("Japan FinTech Landscape 2026").count() > 0,
+              "expected the featured pillar article to appear in search results by a title substring"
+            );
+          }
+        );
+
         await check("Published blog post has OG/Twitter/canonical metadata and Article JSON-LD", async () => {
           await page.goto(`${BASE}/blog/deep-practice-master-any-skill`, { waitUntil: "load" });
           const body = await page.content();
@@ -997,6 +1063,94 @@ async function main() {
           assert(!overflow, "the Blog listing has horizontal overflow at 390px mobile width");
         });
 
+        // --- The 2 articles prepared for owner review (temporarily
+        // published for this run only — see flipBlogPostsToPublishedForPreview) ---
+
+        await check("Japan FinTech Landscape pillar article is reachable and has valid JSON-LD", async () => {
+          const res = await page.goto(`${BASE}/blog/${PREVIEW_SLUGS[0]}`, { waitUntil: "load" });
+          assert(res && res.status() === 200, `expected 200 for the preview-published pillar article, got ${res && res.status()}`);
+          // The root layout also renders its own site-wide Person
+          // JSON-LD script before this page's content, so grab the LAST
+          // application/ld+json tag on the page, not the first.
+          const jsonLdText = await page.locator('script[type="application/ld+json"]').last().textContent();
+          const parsed = JSON.parse(jsonLdText); // throws if malformed — the check itself is the assertion
+          assert(parsed["@type"] === "Article", 'expected JSON-LD "@type" to be "Article"');
+        });
+
+        await check("Segment Industry breakdown counts are computed live and match the dataset", async () => {
+          await page.goto(`${BASE}/blog/${PREVIEW_SLUGS[0]}`, { waitUntil: "load" });
+          // These are the real, hand-counted values from
+          // FINTECH_COMPANIES at the time this test was written — if the
+          // dataset changes, update these alongside it. The point of
+          // this check is to catch the article's prose drifting out of
+          // sync with the data again, not to re-derive the dataset.
+          // Uses getByText (accessible rendered text) rather than raw
+          // page.content(): React's server-rendered output splits
+          // adjacent JSX text expressions with <!-- --> hydration
+          // comment markers, so a plain HTML-string substring search
+          // for this text would never match even though it renders
+          // correctly on screen.
+          for (const expected of [
+            "Financial AI & Automation (1 company)",
+            "Open Banking & Embedded Finance (3 companies)",
+            "Payments (5 companies)",
+            "Financial Management & Accounting (4 companies)",
+            "WealthTech (3 companies)",
+            "Lending & Financing (2 companies)",
+            "InsurTech (2 companies)",
+            "RegTech & Digital Identity (2 companies)",
+            "Digital Banking (3 companies)",
+          ]) {
+            assert(
+              await page.getByText(expected).count() > 0,
+              `expected live segment count "${expected}" in the rendered page`
+            );
+          }
+        });
+
+        await check("Company directory renders an expandable detail view with clickable sources", async () => {
+          await page.goto(`${BASE}/blog/${PREVIEW_SLUGS[0]}`, { waitUntil: "load" });
+          const detailsCount = await page.locator("details").count();
+          assert(detailsCount >= 25, `expected at least 25 expandable company <details> entries, found ${detailsCount}`);
+          // Expand one real company's row and confirm its sourced detail
+          // (a material claim plus a clickable source link) renders.
+          // Click the "Details ▾" toggle specifically, not the company
+          // name (which is itself a target="_blank" link to the
+          // company's website and would open a popup instead of just
+          // toggling the row).
+          const wealthNaviRow = page.locator("details", { hasText: "WealthNavi" }).first();
+          await wealthNaviRow.getByText("Details ▾").click();
+          assert(
+            await page.getByText(/delisted from the Tokyo Stock Exchange/).count() > 0,
+            "expected WealthNavi's claim-level citation to render once expanded"
+          );
+          assert(
+            await page.locator('a[href="https://corp.wealthnavi.com/en/ir/library"]').count() > 0,
+            "expected a clickable link to WealthNavi's cited source"
+          );
+        });
+
+        await check("MILIZE Company Deep Dive is reachable, has no mobile overflow, and shows the affiliation disclosure", async () => {
+          const res = await page.goto(`${BASE}/blog/${PREVIEW_SLUGS[1]}`, { waitUntil: "load" });
+          assert(res && res.status() === 200, `expected 200 for the preview-published MILIZE article, got ${res && res.status()}`);
+          const body = await page.content();
+          assert(body.includes("Affiliation Disclosure"), "expected the Affiliation Disclosure heading to render");
+          assert(body.includes("MIRAI PLUS"), "expected the affiliation disclosure's employer text to render");
+
+          const viewport = page.viewportSize();
+          await page.setViewportSize({ width: 390, height: 844 });
+          await page.goto(`${BASE}/blog/${PREVIEW_SLUGS[1]}`, { waitUntil: "load" });
+          const overflow = await page.evaluate(
+            () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+          );
+          if (viewport) await page.setViewportSize(viewport);
+          assert(!overflow, "the MILIZE deep dive has horizontal overflow at 390px mobile width");
+        });
+
+        await screenshotBoth(context, `/blog/${PREVIEW_SLUGS[0]}`, "fintech-pillar-article-v2");
+        await screenshotBoth(context, `/blog/${PREVIEW_SLUGS[1]}`, "fintech-milize-deepdive-v2");
+        await screenshotBoth(context, "/blog", "fintech-blog-listing-v2");
+
         await context.close();
       }
 
@@ -1019,6 +1173,7 @@ async function main() {
     }
   } finally {
     removeFixtures();
+    restoreBlogPostsToDraft();
 
     // Phase 1.2 §7: guarantee the .next output left on disk is fixture-free.
     // Placed INSIDE this `finally` (not after the try/finally statement) so
@@ -1086,5 +1241,6 @@ main().catch((err) => {
   // in that case (it checks fs.existsSync first).
   console.error(err);
   removeFixtures();
+  restoreBlogPostsToDraft();
   process.exit(1);
 });

@@ -22,7 +22,8 @@
     "next": "16.5.2",
     "react": "19.2.8",
     "react-dom": "19.2.8",
-    "sanitize-html": "^2.18.2"
+    "sanitize-html": "^2.18.2",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

@@ -1,4 +1,19 @@
-import { BlogPostEntry, BlogBlock } from "@/types/blog";
+// SERVER-ONLY — enforced at build time, not just by convention. This
+// module imports every post file, including unpublished drafts' full
+// article text, so it must never reach a client bundle: the Research
+// Quality Review found that BlogListClient/BlogPostClient (both "use
+// client") previously imported this module directly, which pulled every
+// draft's complete text into the public, statically-served client JS
+// chunk for the Blog pages — confirmed by grepping the built
+// .next/static/chunks/*.js output for draft-only strings, which were
+// present. Client components must now receive already-filtered,
+// already-published data as plain props from a Server Component (see
+// src/app/blog/page.tsx and src/app/blog/[slug]/page.tsx) — never import
+// this module themselves. Pure helpers with no post-file dependency
+// (estimateReadingMinutes) live in ./utils, which IS safe to import from
+// a client component.
+import "server-only";
+import { BlogPostEntry } from "@/types/blog";
 import deepPracticeMasterAnySkill from "./posts/deep-practice-master-any-skill";
 import japanFintechLandscape from "./posts/japan-fintech-landscape";
 import milizeCompanyDeepDive from "./posts/milize-company-deep-dive";
@@ -57,32 +72,7 @@ export function getRelatedPosts(post: BlogPostEntry): BlogPostEntry[] {
     .filter((p): p is BlogPostEntry => Boolean(p));
 }
 
-const WORDS_PER_MINUTE = 200;
-
-function blockWordCount(block: BlogBlock): number {
-  switch (block.type) {
-    case "paragraph":
-    case "quote":
-    case "heading":
-      return block.text.trim().split(/\s+/).filter(Boolean).length;
-    case "list":
-      return block.items.join(" ").trim().split(/\s+/).filter(Boolean).length;
-    case "table":
-      return block.rows.flat().join(" ").trim().split(/\s+/).filter(Boolean).length;
-    case "company-directory":
-      // Approximate — the live directory table is long; this keeps
-      // reading-time estimates in the right ballpark without importing
-      // the full company dataset just to count words here.
-      return 400;
-    default:
-      return 0;
-  }
-}
-
-/** A plain word-count-based estimate — never a fabricated or hardcoded
- * number — shown next to the publish date, same honesty standard as the
- * rest of this site's content metadata. */
-export function estimateReadingMinutes(content: BlogBlock[]): number {
-  const words = content.reduce((sum, block) => sum + blockWordCount(block), 0);
-  return Math.max(1, Math.round(words / WORDS_PER_MINUTE));
-}
+// estimateReadingMinutes moved to ./utils.ts — it's a pure function with
+// no post-file import, so it's safe for a client component to import
+// directly, unlike everything else in this file.
+export { estimateReadingMinutes } from "./utils";

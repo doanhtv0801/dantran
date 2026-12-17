@@ -15,7 +15,14 @@ export type BlogBlock =
   // company directory (src/content/fintech-directory/companies.ts), so
   // the directory has one source of truth instead of being duplicated
   // as static prose inside an article's content array.
-  | { type: "company-directory" };
+  | { type: "company-directory" }
+  // A marker block rendered as a live per-segment company-count
+  // breakdown, computed from FINTECH_COMPANIES at render time — added
+  // after the Research Quality Review found the pillar article's
+  // hardcoded segment-count prose had drifted out of sync with the
+  // actual dataset. Never hardcode a count in article prose again;
+  // use this block instead.
+  | { type: "segment-breakdown" };
 
 export type BlogPostContent = {
   title: string;
