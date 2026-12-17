@@ -1,16 +1,15 @@
 import { BlogPostEntry } from "@/types/blog";
 
-// DRAFT — status stays "draft" until the owner gives explicit editorial
-// approval to publish (per the FinTech Market Intelligence brief §15).
-// Built entirely from MILIZE's own public materials (official website,
-// official news releases, public press coverage, public job postings).
-// No confidential client, employer, project, or banking information is
-// used or implied anywhere in this article — see the explicit note in
-// "Architecture Considerations" distinguishing verified public facts
-// from illustrative, educational reference architecture, and the
-// "Affiliation Disclosure" section, which is itself a DRAFT pending the
-// owner's review of its exact wording before this article is approved
-// for publication (see the Research Quality Review brief, §6).
+// DRAFT — status stays "draft" until the owner gives explicit approval
+// to publish. Built entirely from MILIZE's own public materials
+// (official website, official news releases, public press coverage,
+// public job postings). No confidential client, employer, project, or
+// banking information is used or implied anywhere in this article — see
+// the explicit note in "Architecture Considerations" distinguishing
+// verified public facts from illustrative, educational reference
+// architecture. The "Affiliation Disclosure" section's exact wording is
+// proposed, not yet confirmed by the owner — do not flip `status` to
+// "published" until the owner has explicitly signed off on it.
 const post: BlogPostEntry = {
   slug: "milize-company-deep-dive-ai-engineering",
   date: "2026-12-17",
@@ -29,14 +28,14 @@ const post: BlogPostEntry = {
           text: "Built entirely from publicly available sources — MILIZE's own website, official news releases, public press coverage, and public job postings. No confidential client, employer, project, or banking information is used anywhere in this article.",
         },
 
-        { type: "heading", text: "Affiliation Disclosure (draft — pending owner approval)" },
+        { type: "heading", text: "Affiliation Disclosure" },
         {
-          type: "quote",
-          text: "This section is a draft for the owner's review, not finished public-facing wording. It must not be treated as approved or published until the owner has explicitly reviewed and approved its exact phrasing.",
+          type: "paragraph",
+          text: "The author is employed by MIRAI PLUS and works in a professional environment involving MILIZE. This article is an independent research publication based exclusively on publicly available information.",
         },
         {
           type: "paragraph",
-          text: "This site's author works in a professional environment involving MILIZE, while being formally employed by MIRAI PLUS. This article is written using only MILIZE's own public materials — its official website, public news releases, and public press coverage — exactly as any other entry in this Company Deep Dive series would be. It does not draw on, and does not disclose, any non-public information the author may have access to through that professional environment. Where this article distinguishes verified public facts from illustrative, educational architecture (see \"Architecture Considerations\" below), that distinction is especially important given this disclosure, and is treated with particular care throughout.",
+          text: "The views expressed are the author's own and do not represent the official position of MILIZE, MIRAI PLUS, or any affiliated organization. No confidential client, employer, project, or internal technical information has been used. Where this article distinguishes verified public facts from illustrative, educational architecture (see \"Architecture Considerations\" below), that distinction is especially important given this disclosure, and is treated with particular care throughout.",
         },
 
         { type: "heading", text: "Company Overview" },
@@ -194,7 +193,7 @@ const post: BlogPostEntry = {
             "AI-CFO subsidy-assistant verification trial (Sep. 24, 2026) — https://milize.co.jp/news/20260924_7404",
             "Public investor/press material referencing the Bank of Yokohama deployment (PDF, via minkabu) — https://assets.minkabu.jp/news/article_media_content/urn:newsml:tdnet.info:20230406543631/140120230406543631.pdf",
             "Public press coverage of an AI-assisted workflow partnership — https://www.excite.co.jp/news/article/Prtimes_2025-08-05-34351-242/",
-            "Research last verified: December 17, 2026 (research-quality correction pass). Full field-level sourcing, including claim-level citations and verification notes, maintained in src/content/fintech-directory/companies.ts and exposed directly to readers in the Japan FinTech Landscape article's expandable company directory.",
+            "Research last verified: December 17, 2026. Full field-level sourcing for every company referenced here, including claim-level citations and verification notes, is exposed directly to readers in the Japan FinTech Landscape article's expandable company directory.",
           ],
         },
       ],

@@ -5,6 +5,7 @@ import BlogPostClient from "@/components/blog/BlogPostClient";
 import CompanyDirectoryTable from "@/components/blog/CompanyDirectoryTable";
 import SegmentBreakdownList from "@/components/blog/SegmentBreakdownList";
 import { blogSlugs, getPostBySlug, getRelatedPosts } from "@/lib/blog";
+import { safeJsonLdString } from "@/lib/json-ld";
 
 const DEFAULT_OG_IMAGE = "https://dantran.vercel.app/opengraph-image";
 
@@ -98,7 +99,7 @@ export default async function BlogPostPage({
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLdString(jsonLd) }}
       />
       <BlogPostClient
         post={post}

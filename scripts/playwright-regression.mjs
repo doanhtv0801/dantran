@@ -1022,18 +1022,29 @@ async function main() {
             await page.goto(`${BASE}/blog`, { waitUntil: "load" });
             const categoryButton = page.getByRole("button", { name: "Japan FinTech Ecosystem" });
             assert(await categoryButton.count() > 0, "expected a Japan FinTech Ecosystem category filter button");
+            assert(
+              (await categoryButton.getAttribute("aria-pressed")) === "false",
+              "expected the category button to start unselected (aria-pressed=false)"
+            );
             await categoryButton.click();
             assert(
-              await page.getByText("Japan FinTech Landscape 2026").count() > 0,
-              "expected the featured pillar article to appear when filtered by its own category"
+              (await categoryButton.getAttribute("aria-pressed")) === "true",
+              "expected the category button to report aria-pressed=true once selected"
+            );
+            // Exactly one match, not two: the pinned "Featured" hero card
+            // must not also render once a category filter is active,
+            // or the article would appear twice on the page at once.
+            assert(
+              (await page.getByText("Japan FinTech Landscape 2026").count()) === 1,
+              "expected the featured pillar article to appear exactly once when filtered by its own category (not duplicated with the featured hero card)"
             );
 
             await page.goto(`${BASE}/blog`, { waitUntil: "load" });
             const searchBox = page.getByPlaceholder("Search articles…");
             await searchBox.fill("25 Companies Shaping");
             assert(
-              await page.getByText("Japan FinTech Landscape 2026").count() > 0,
-              "expected the featured pillar article to appear in search results by a title substring"
+              (await page.getByText("Japan FinTech Landscape 2026").count()) === 1,
+              "expected the featured pillar article to appear exactly once in search results (not duplicated with the featured hero card)"
             );
           }
         );

@@ -343,7 +343,7 @@ export const FINTECH_COMPANIES: CompanyRecord[] = [
     primarySegment: "payments",
     secondarySegments: ["digital-banking"],
     companyType:
-      "Majority-backed by SoftBank. Completed a Nasdaq IPO (ticker PAYP) in March 2026 — priced at $16/share (about 16% below its initial range), raising roughly $880 million, with shares reportedly rising about 20% on debut. The ownership percentages below (B Holdings Corporation 49.99%, SVF II Piranha (DE) LLC 34.00%, SoftBank Corp. 8.01%, LY Corporation 8.01%) are from PayPay's pre-IPO F-1 filing and reflect its cap table before the offering — the actual post-IPO ownership mix was not independently re-confirmed in this research pass, since an IPO issues new shares that dilute a pre-offering cap table.",
+      "Majority-backed by SoftBank. Completed a Nasdaq IPO (ticker PAYP): priced at $16/ADS and began trading on the Nasdaq Global Select Market on March 12, 2026 (per PayPay's own pricing announcement); the underwriters' over-allotment option was later fully exercised and the offering formally closed March 30, 2026 (per PayPay's own closing announcement), for a total of 63,235,295 ADSs across both company-issued and selling-shareholder shares. PayPay's own release states net proceeds to PayPay of approximately $603 million (JPY 94.6 billion) after underwriting discounts and estimated offering expenses — a materially smaller, and more precise, figure than the roughly $880 million \"gross deal size\" reported by secondary sources, which appears to reflect the base offering's full share count at $16 without netting out costs or isolating PayPay's own share of the proceeds from the selling shareholder's. The reported ~20% single-day rise on debut comes only from secondary reporting (American Banker), not from PayPay's own releases. The ownership percentages below (B Holdings Corporation 49.99%, SVF II Piranha (DE) LLC 34.00%, SoftBank Corp. 8.01%, LY Corporation 8.01%) are from PayPay's pre-IPO F-1 filing and reflect its cap table before the offering — the actual post-IPO ownership mix was not independently re-confirmed in this research pass, since an IPO issues new shares that dilute a pre-offering cap table.",
     hqCity: "Minato-ku, Tokyo",
     foundedYear: 2018,
     description:
@@ -356,25 +356,37 @@ export const FINTECH_COMPANIES: CompanyRecord[] = [
     careersUrl: null,
     sources: [
       "https://about.paypay.ne.jp/en/about/",
+      "https://about.paypay.ne.jp/en/pr/20260312/01/",
+      "https://about.paypay.ne.jp/en/pr/20260330/01/",
       "https://finance.yahoo.com/news/softbank-backed-paypay-takes-next-061842972.html",
       "https://www.renaissancecapital.com/IPO-Center/News/117600/japanese-fintech-paypay-prices-880-million-ipo-at-16-below-the-range",
       "https://www.americanbanker.com/payments/news/paypay-stock-rises-by-almost-20-after-below-range-ipo-debut",
     ],
     claims: [
       {
-        claim: "PayPay priced its Nasdaq IPO (ticker PAYP) at $16/share, about 16% below its initial range, raising approximately $880 million.",
+        claim: "PayPay's IPO (ticker PAYP) priced at $16 per ADS and began trading on the Nasdaq Global Select Market on March 12, 2026.",
+        sourceUrl: "https://about.paypay.ne.jp/en/pr/20260312/01/",
+        asOf: "2026-12-17",
+      },
+      {
+        claim: "PayPay's IPO closed March 30, 2026 after the underwriters' option was fully exercised, for a total offering of 63,235,295 ADSs; PayPay's own release states net proceeds to PayPay of approximately $603 million (JPY 94.6 billion).",
+        sourceUrl: "https://about.paypay.ne.jp/en/pr/20260330/01/",
+        asOf: "2026-12-17",
+      },
+      {
+        claim: "Secondary reporting (not PayPay's own release) described the IPO as pricing about 16% below its initial range, with a roughly $880 million total offering size.",
         sourceUrl: "https://www.renaissancecapital.com/IPO-Center/News/117600/japanese-fintech-paypay-prices-880-million-ipo-at-16-below-the-range",
         asOf: "2026-12-17",
       },
       {
-        claim: "PayPay's stock rose by almost 20% on its Nasdaq debut after the below-range IPO.",
+        claim: "Secondary reporting (not PayPay's own release) described the stock as rising by almost 20% on its Nasdaq debut after the below-range IPO.",
         sourceUrl: "https://www.americanbanker.com/payments/news/paypay-stock-rises-by-almost-20-after-below-range-ipo-debut",
         asOf: "2026-12-17",
       },
     ],
     verifiedDate: "2026-12-17",
     notes:
-      "Corrected in this research-quality review: an earlier draft described the Nasdaq IPO as \"planned\"/\"filed\" and still pending as of December 2026. It had in fact already priced and completed in March 2026, well before this verification date — remaining a SoftBank-affiliated company post-IPO per the (pre-IPO, not re-confirmed) ownership breakdown above.",
+      "An earlier draft described the Nasdaq IPO as \"planned\"/\"filed\" and still pending as of December 2026; it had in fact already priced and completed in March 2026, well before this verification date. This entry now cites PayPay's own March 12 and March 30, 2026 IR announcements directly, which give a materially more precise net-proceeds figure (~$603 million to PayPay) than the ~$880 million gross deal-size figure commonly reported secondhand — the two are not the same measurement and should not be used interchangeably. PayPay remains a SoftBank-affiliated company post-IPO per the (pre-IPO, not re-confirmed) ownership breakdown above.",
   },
   {
     id: "gmo-payment-gateway",
@@ -570,6 +582,7 @@ export const FINTECH_COMPANIES: CompanyRecord[] = [
       "https://www.jpx.co.jp/english/listing/stocks/new/vk0khi000002u6f8-att/12FOLIOHoldings-OutlineEN.pdf",
       "https://s.minkabu.jp/news/4681606",
       "https://www.jpx.co.jp/news/1031/20261216_01.html",
+      "https://www.jpx.co.jp/listing/stocks/new/",
     ],
     claims: [
       {
@@ -577,10 +590,15 @@ export const FINTECH_COMPANIES: CompanyRecord[] = [
         sourceUrl: "https://www.jpx.co.jp/news/1031/20261216_01.html",
         asOf: "2026-12-17",
       },
+      {
+        claim: "JPX's own new-listings table (last updated 2026-12-15, the most current primary-source check available at the time of this verification) still shows FOLIO Holdings (677A) with a listing date of 2026-12-17 and a provisional price range of ¥700–780; it gives no first-trade price or any indication that trading has begun.",
+        sourceUrl: "https://www.jpx.co.jp/listing/stocks/new/",
+        asOf: "2026-12-17",
+      },
     ],
     verifiedDate: "2026-12-17",
     notes:
-      "This research pass could not independently confirm that FOLIO Holdings' listing actually completed on its scheduled date — only that it was scheduled, with an offer price already set, per JPX's own pre-listing notice. Re-verify against current exchange/market data (e.g. an actual first-trade price, or the stock's presence in regular TSE listings) before describing the IPO as completed in any published article.",
+      "This research pass could not independently confirm that FOLIO Holdings' listing actually completed on its scheduled date — only that it was scheduled, with an offer price already set, per JPX's own pre-listing notice and its general new-listings table (both last updated Dec 15–16, 2026, the most recent primary-source snapshot available). Re-verify against current exchange/market data (e.g. an actual first-trade price, or the stock's presence in regular TSE listings) before describing the IPO as completed in any published article. This is the one optional field this research could not fully close out; per editorial guidance, that alone should not block publishing the rest of this well-sourced record.",
   },
   {
     id: "money-design",

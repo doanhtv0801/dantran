@@ -71,7 +71,15 @@ export default function BlogListClient({ posts }: { posts: BlogPostEntry[] }) {
         <SectionHeading className="mb-4">{blog.heading}</SectionHeading>
         <p className="text-base sm:text-lg text-foreground/70 mb-10 max-w-2xl">{blog.subtitle}</p>
 
-        {featuredPost && (
+        {/* The pinned featured card is shown only in the default,
+            unfiltered view — the same condition regularPosts itself uses
+            to decide whether to exclude the featured post from the grid.
+            Once a category filter or search query is active, the
+            featured post (now included in regularPosts so it stays
+            discoverable) appears only as an ordinary card in the grid
+            below, never pinned here too, so it's never shown twice at
+            once. */}
+        {featuredPost && !activeCategory && !query.trim() && (
           <Link
             href={`/blog/${featuredPost.slug}`}
             className="group block rounded-2xl border border-brand/30 bg-brand-soft/40 p-6 sm:p-8 mb-12 hover:border-brand transition-colors"
@@ -94,9 +102,10 @@ export default function BlogListClient({ posts }: { posts: BlogPostEntry[] }) {
             <button
               type="button"
               onClick={() => setActiveCategory(null)}
+              aria-pressed={activeCategory === null}
               className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
                 activeCategory === null
-                  ? "border-brand bg-brand-soft text-brand"
+                  ? "border-brand bg-brand-soft text-brand ring-2 ring-brand/40 ring-offset-1"
                   : "border-border text-foreground/70 bg-white hover:border-brand"
               }`}
             >
@@ -107,9 +116,10 @@ export default function BlogListClient({ posts }: { posts: BlogPostEntry[] }) {
                 key={cat}
                 type="button"
                 onClick={() => setActiveCategory(cat)}
+                aria-pressed={activeCategory === cat}
                 className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
                   activeCategory === cat
-                    ? "border-brand bg-brand-soft text-brand"
+                    ? "border-brand bg-brand-soft text-brand ring-2 ring-brand/40 ring-offset-1"
                     : "border-border text-foreground/70 bg-white hover:border-brand"
                 }`}
               >
