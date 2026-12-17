@@ -197,51 +197,101 @@ function removeFixtures() {
   console.log(`Removed ${FIXTURE_FILES.length} temporary QA fixture lesson(s).`);
 }
 
-// --- Blog draft preview (Research Quality Review §10) ---
+// --- Blog draft preview (Research Quality Review §10; lifecycle fixed
+// for the Final Release Execution brief §2) ---
 // The Japan FinTech Landscape pillar article and the MILIZE Company Deep
-// Dive are the two articles prepared for owner review (brief §9); this
-// temporarily flips ONLY those two to "published" for the single build
-// this script already performs (alongside the lesson fixtures above), so
-// their real, rendered pages (segment counts, the expandable company
-// directory, the affiliation disclosure, mobile layout) can actually be
-// checked — a "draft" post's route 404s and isn't statically generated,
-// so there is no other way to exercise the real page. The Finatext and
-// LayerX outlines are deliberately NOT included here and stay in draft
-// status throughout this entire run, per the brief's explicit
+// Dive are the two articles prepared for owner review; this makes sure
+// both are actually statically generated for this single test build
+// (alongside the lesson fixtures above), so their real, rendered pages
+// (segment counts, the expandable company directory, the affiliation
+// disclosure, mobile layout) can actually be checked — a "draft" post's
+// route 404s and isn't statically generated, so there is no other way to
+// exercise the real page.
+//
+// This has to handle THREE states per file, not just one, because the
+// owner may independently approve either article (the brief's §5 notes
+// the pillar article "may be approved independently" of the MILIZE
+// piece) and flip its real `status` to "published" in a real commit
+// *before* this script is next run — at which point re-flipping it for
+// "preview" would be wrong (it's not a preview anymore, it's the real
+// thing) and reverting it back to "draft" after the test would be a bug
+// that un-publishes a real article:
+//
+//   1. Still `status: "draft"` on disk — flip it to a temporary,
+//      clearly-marked preview-published state for this one test run,
+//      and revert it back to draft in cleanup. (The common case today.)
+//   2. Already genuinely `status: "published"` on disk (no preview
+//      marker) — the owner has actually approved and published it for
+//      real. Test it exactly as it is — do not modify it, and do not
+//      touch it in cleanup. This is "already-published articles are
+//      tested without modification."
+//   3. Still carrying the temporary preview marker from a previous run
+//      that crashed before its own cleanup — recover by treating it as
+//      flipped-by-this-run too, so cleanup still restores it to draft
+//      rather than leaving the marker on disk indefinitely.
+//
+// Cleanup (restoreBlogPostsToDraft) only ever reverts files this run
+// itself recorded as flipped (filesFlippedForPreviewThisRun) — a
+// genuinely-published file is never touched, so "originally published
+// articles remain published after testing" and "originally draft
+// articles remain draft after testing" both hold regardless of which
+// mix of the two is on disk when the script runs. The Finatext and
+// LayerX outlines are deliberately NOT included in this list at all and
+// stay in draft status throughout every run, per the brief's explicit
 // instruction not to expose unfinished outlines in public listings even
-// for testing. Reverted in the same `finally` blocks that call
-// removeFixtures() below, so these two files are never left flipped on
-// disk, win or lose.
+// for testing.
 const BLOG_DRAFT_PREVIEW_FILES = [
   path.join(ROOT, "src/lib/blog/posts/japan-fintech-landscape.ts"),
   path.join(ROOT, "src/lib/blog/posts/milize-company-deep-dive.ts"),
 ];
 const BLOG_DRAFT_LINE = '  status: "draft",';
 const BLOG_PREVIEW_LINE = '  status: "published", // TEMP-FOR-E2E-PREVIEW';
+const BLOG_REAL_PUBLISHED_LINE = '  status: "published",';
+
+// Populated by flipBlogPostsToPublishedForPreview(), consumed by
+// restoreBlogPostsToDraft() — the ONLY files cleanup will touch.
+let filesFlippedForPreviewThisRun = [];
 
 function flipBlogPostsToPublishedForPreview() {
+  filesFlippedForPreviewThisRun = [];
+  let alreadyPublishedCount = 0;
   for (const file of BLOG_DRAFT_PREVIEW_FILES) {
     const src = fs.readFileSync(file, "utf-8");
-    if (!src.includes(BLOG_DRAFT_LINE)) {
+    if (src.includes(BLOG_DRAFT_LINE)) {
+      // State 1: still draft — flip it for this run only.
+      fs.writeFileSync(file, src.replace(BLOG_DRAFT_LINE, BLOG_PREVIEW_LINE), "utf-8");
+      filesFlippedForPreviewThisRun.push(file);
+    } else if (src.includes(BLOG_PREVIEW_LINE)) {
+      // State 3: a previous run's preview marker survived a crash —
+      // recover it under this run's tracking so cleanup still reverts it.
+      filesFlippedForPreviewThisRun.push(file);
+    } else if (src.includes(BLOG_REAL_PUBLISHED_LINE)) {
+      // State 2: genuinely published already — leave it alone entirely.
+      alreadyPublishedCount += 1;
+      console.log(`${file} is already published — testing as-is, not modifying.`);
+    } else {
       throw new Error(
-        `${file}: expected to find the exact line ${JSON.stringify(BLOG_DRAFT_LINE)} to flip for preview — ` +
-          `the file may already be flipped from a previous crashed run, or its status line changed shape.`
+        `${file}: found neither the draft line ${JSON.stringify(BLOG_DRAFT_LINE)}, a real ` +
+          `${JSON.stringify(BLOG_REAL_PUBLISHED_LINE)} line, nor a leftover preview marker — its status field may have changed shape.`
       );
     }
-    fs.writeFileSync(file, src.replace(BLOG_DRAFT_LINE, BLOG_PREVIEW_LINE), "utf-8");
   }
-  console.log(`Temporarily published ${BLOG_DRAFT_PREVIEW_FILES.length} blog post(s) for e2e preview.`);
+  console.log(
+    `Temporarily published ${filesFlippedForPreviewThisRun.length} blog post(s) for e2e preview` +
+      (alreadyPublishedCount > 0 ? ` (${alreadyPublishedCount} already published for real, left untouched).` : ".")
+  );
 }
 
 function restoreBlogPostsToDraft() {
-  for (const file of BLOG_DRAFT_PREVIEW_FILES) {
+  for (const file of filesFlippedForPreviewThisRun) {
     if (!fs.existsSync(file)) continue;
     const src = fs.readFileSync(file, "utf-8");
     if (src.includes(BLOG_PREVIEW_LINE)) {
       fs.writeFileSync(file, src.replace(BLOG_PREVIEW_LINE, BLOG_DRAFT_LINE), "utf-8");
     }
   }
-  console.log(`Restored ${BLOG_DRAFT_PREVIEW_FILES.length} blog post(s) to draft status.`);
+  console.log(`Restored ${filesFlippedForPreviewThisRun.length} blog post(s) to draft status.`);
+  filesFlippedForPreviewThisRun = [];
 }
 
 // Phase 1.2 bugfix: this previously resolved as soon as ANY HTTP response

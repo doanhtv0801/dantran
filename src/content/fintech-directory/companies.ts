@@ -11,7 +11,7 @@
  * surfaced during research so editorial review can see it directly.
  *
  * This is a lightweight, reusable TypeScript data file — no database or
- * external CMS, per the brief's explicit restriction.
+ * external CMS.
  */
 
 export type CompanySegment =
@@ -41,8 +41,7 @@ export const COMPANY_SEGMENT_LABELS: Record<CompanySegment, string> = {
  * One-line description per segment, shown next to its live company count
  * in the pillar article's "Industry Segmentation" section (rendered by
  * SegmentBreakdownList — the count itself is always computed from
- * FINTECH_COMPANIES below, never hardcoded in article prose, per the
- * Research Quality Review's explicit instruction).
+ * FINTECH_COMPANIES below, never hardcoded in article prose).
  */
 export const COMPANY_SEGMENT_DESCRIPTIONS: Record<CompanySegment, string> = {
   "financial-ai-automation": "AI-native platforms and back-office automation sold to financial institutions and enterprises.",
@@ -101,8 +100,7 @@ export type CompanyRecord = {
   verifiedDate: string;
   /** Verification caveats and limitations, shown to readers directly in
    * the directory's expandable detail view — never kept only inside this
-   * source file. See the Research Quality Review's explicit instruction
-   * that evidence must be exposed to readers, not just to the codebase. */
+   * source file. */
   notes?: string;
 };
 
@@ -129,7 +127,7 @@ export const FINTECH_COMPANIES: CompanyRecord[] = [
       "milizePro (ミライズプロ) — a life-plan/asset-life simulation product series; used inside Bank of Yokohama's はまぎん365 app since 2023 and reported in Chiba Bank's banking app since October 2025",
       "Atobar.ai (AI-based BNPL credit-scoring platform built with Vietnamese developer React Plus, launched November 21, 2025)",
       "AI-CFO (an announced concept for SME back-office/finance AI services; its first product, an AI subsidy-application assistant, is explicitly described as a verification-stage trial with a regional industry association — not a shipped commercial product as of this check)",
-      "finad, milize Forecast, milize AlternativeData, milize Location (older product-line names referenced on MILIZE's own site; not independently re-verified against a recent public source in this pass)",
+      "finad, milize Forecast, milize AlternativeData, milize Location (older product-line names referenced on MILIZE's own site; not independently re-verified against a recent public source)",
       "Mirai Bank (wholly-owned banking-agency subsidiary app, since September 2026)",
       "Financial-engineering tools for trading/risk/portfolio management",
     ],
@@ -179,7 +177,7 @@ export const FINTECH_COMPANIES: CompanyRecord[] = [
     ],
     verifiedDate: "2026-12-17",
     notes:
-      "Expanded substantially in this research-quality review using MILIZE's own official news releases (not third-party coverage). Every product status above (launched / beta / verification-trial / concept) is MILIZE's own stated wording, not this research's inference — readers should not assume a product described as a trial or verification stage is in general commercial use. This entry describes only what MILIZE has publicly announced; it does not describe, confirm, or infer any internal architecture, financial performance, or non-public information about the company, regardless of any professional relationship a reader of this site may have with it.",
+      "Drawn from MILIZE's own official news releases (not third-party coverage). Every product status above (launched / beta / verification-trial / concept) is MILIZE's own stated wording, not this research's inference — readers should not assume a product described as a trial or verification stage is in general commercial use. This entry describes only what MILIZE has publicly announced; it does not describe, confirm, or infer any internal architecture, financial performance, or non-public information about the company, regardless of any professional relationship a reader of this site may have with it.",
   },
   {
     id: "finatext-holdings",
@@ -386,7 +384,7 @@ export const FINTECH_COMPANIES: CompanyRecord[] = [
     ],
     verifiedDate: "2026-12-17",
     notes:
-      "An earlier draft described the Nasdaq IPO as \"planned\"/\"filed\" and still pending as of December 2026; it had in fact already priced and completed in March 2026, well before this verification date. This entry now cites PayPay's own March 12 and March 30, 2026 IR announcements directly, which give a materially more precise net-proceeds figure (~$603 million to PayPay) than the ~$880 million gross deal-size figure commonly reported secondhand — the two are not the same measurement and should not be used interchangeably. PayPay remains a SoftBank-affiliated company post-IPO per the (pre-IPO, not re-confirmed) ownership breakdown above.",
+      "The Nasdaq IPO priced and completed in March 2026, well before this verification date — this entry cites PayPay's own March 12 and March 30, 2026 IR announcements directly, which give a materially more precise net-proceeds figure (~$603 million to PayPay) than the ~$880 million gross deal-size figure commonly reported secondhand; the two are not the same measurement and should not be used interchangeably. PayPay remains a SoftBank-affiliated company post-IPO per the (pre-IPO, not re-confirmed) ownership breakdown above.",
   },
   {
     id: "gmo-payment-gateway",
@@ -469,7 +467,7 @@ export const FINTECH_COMPANIES: CompanyRecord[] = [
     careersUrl: null,
     sources: ["https://moneykit.net/"],
     verifiedDate: "2026-12-17",
-    notes: "Banking license confirmed via the company's own official history page; not independently cross-checked against the FSA's raw PDF registry in this pass. Exact current immediate parent post-2020 restructuring not fully confirmable.",
+    notes: "Banking license confirmed via the company's own official history page; not independently cross-checked against the FSA's raw PDF registry. Exact current immediate parent post-2020 restructuring not fully confirmable.",
   },
 
   // --- Financial Management & Accounting ---
@@ -556,7 +554,7 @@ export const FINTECH_COMPANIES: CompanyRecord[] = [
     ],
     verifiedDate: "2026-12-17",
     notes:
-      "Delisting is a confirmed, completed fact (Mar. 4, 2025), not an in-progress event — corrected in this research-quality review from an earlier draft that described it as still in progress. The 92.45% ownership figure is a historical snapshot from the January 2025 tender-offer result, not a current, re-verified figure; it is presented as such, not reused as a present-tense fact.",
+      "Delisting is a confirmed, completed fact (Mar. 4, 2025), not an ongoing or in-progress event. The 92.45% ownership figure is a historical snapshot from the January 2025 tender-offer result, not a current, re-verified figure; it is presented as such, not reused as a present-tense fact.",
   },
   {
     id: "folio",
@@ -843,6 +841,6 @@ export const FINTECH_COMPANIES: CompanyRecord[] = [
     careersUrl: "https://www.rakuten-bank.co.jp/corp/careers/",
     sources: ["https://www.rakuten-bank.co.jp/corp/english/about/profile.html", "https://www.fsa.go.jp/en/regulated/licensed/city.pdf"],
     verifiedDate: "2026-12-17",
-    notes: "Full Japanese legal name string not independently confirmed from an official Rakuten Bank page in this pass.",
+    notes: "Full Japanese legal name string not independently confirmed from an official Rakuten Bank page.",
   },
 ];

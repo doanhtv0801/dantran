@@ -15,7 +15,7 @@ const post: BlogPostEntry = {
     en: {
       title: "Japan FinTech Landscape 2026 — 25 Companies Shaping the Future of Finance",
       excerpt:
-        "A living, periodically-updated research directory of 25 companies across nine segments of Japan's FinTech ecosystem — from embedded finance and digital banking to Financial AI, with every claim traced to a public source.",
+        "A living, periodically-updated research directory of 25 companies across nine segments of Japan's FinTech ecosystem — from embedded finance and digital banking to Financial AI, with material claims individually sourced and the remaining verification limits stated plainly rather than glossed over.",
       tags: ["Japan FinTech", "Financial AI", "Research", "Industry Directory"],
       content: [
         { type: "heading", text: "1. Executive Summary" },
