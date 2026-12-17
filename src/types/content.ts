@@ -284,6 +284,8 @@ export type Content = {
     lessonNotFoundTitle: string;
     lessonNotFoundBody: string;
     fallbackLanguageNotice: string;
+    watchOnYouTubeLabel: string;
+    videoPrivacyNote: string;
   };
   masterclasses: {
     label: string;

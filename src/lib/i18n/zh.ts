@@ -687,6 +687,8 @@ const zh: Content = {
     lessonNotFoundTitle: "课程暂不可用",
     lessonNotFoundBody: "该课程尚未发布,或并不存在。",
     fallbackLanguageNotice: "此内容目前仅提供英文版本。越南语、日语和中文翻译将陆续补充。",
+    watchOnYouTubeLabel: "在YouTube上观看",
+    videoPrivacyNote: "该视频仅在您选择播放时加载,使用YouTube的隐私增强嵌入模式。",
   },
   masterclasses: {
     label: "大师课",

@@ -752,6 +752,9 @@ const vi: Content = {
     lessonNotFoundBody: "Bài học này chưa được phát hành, hoặc không tồn tại.",
     fallbackLanguageNotice:
       "Nội dung này hiện chỉ có bằng tiếng Anh. Bản dịch tiếng Việt, tiếng Nhật và tiếng Trung sẽ được bổ sung sau.",
+    watchOnYouTubeLabel: "Xem trên YouTube",
+    videoPrivacyNote:
+      "Video này chỉ tải khi bạn chọn phát, sử dụng chế độ nhúng tăng cường quyền riêng tư của YouTube.",
   },
   masterclasses: {
     label: "Masterclass",

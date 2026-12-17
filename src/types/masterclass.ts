@@ -85,6 +85,23 @@ export type MasterclassEntry = {
    * hasn't genuinely been made — an incorrect guess here would mislabel
    * a still-planned topic as already available. */
   roadmapTopicPosition?: number;
+  /** Whether `publishedAt` has been confirmed to the exact calendar date
+   * from an authoritative source (e.g. YouTube Studio), as opposed to
+   * estimated from YouTube's own rounded relative-time labels (see this
+   * file's header comment in entries.ts on how today's 5 entries were
+   * actually determined). Tracked per entry, not as one global flag, so
+   * individual videos can become eligible for VideoObject structured
+   * data's required uploadDate field (src/app/masterclasses/page.tsx) as
+   * soon as each one is actually confirmed — never set true on a guess. */
+  dateVerifiedExact?: boolean;
+  /** Whether `language` has been confirmed as the video's actual spoken
+   * language (e.g. by watching it, or from YouTube's own language
+   * metadata), as opposed to inferred from the video's own description
+   * text. `language` itself is still shown in the UI either way (a
+   * disclosed best-effort value), but only a confirmed one should ever be
+   * asserted as fact in a context implying certainty — never set true on
+   * an inference alone. */
+  languageVerifiedExact?: boolean;
 };
 
 export type MasterclassSeriesWithStats = MasterclassSeries & {

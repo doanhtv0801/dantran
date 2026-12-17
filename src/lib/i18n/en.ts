@@ -814,6 +814,9 @@ const en: Content = {
     lessonNotFoundBody: "This lesson hasn't been published yet, or doesn't exist.",
     fallbackLanguageNotice:
       "This content is only available in English so far. Vietnamese, Japanese, and Chinese translations will be added over time.",
+    watchOnYouTubeLabel: "Watch on YouTube",
+    videoPrivacyNote:
+      "This video loads only when you choose to play it, using YouTube's privacy-enhanced embed.",
   },
   masterclasses: {
     label: "Masterclasses",

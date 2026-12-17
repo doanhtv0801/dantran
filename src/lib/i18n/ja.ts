@@ -702,6 +702,8 @@ const ja: Content = {
     lessonNotFoundTitle: "レッスンは利用できません",
     lessonNotFoundBody: "このレッスンはまだ公開されていないか、存在しません。",
     fallbackLanguageNotice: "このコンテンツは現在英語のみで提供されています。ベトナム語・日本語・中国語への翻訳は順次追加されます。",
+    watchOnYouTubeLabel: "YouTubeで見る",
+    videoPrivacyNote: "この動画は、再生を選択したときにのみ読み込まれます(YouTubeのプライバシー強化モード埋め込みを使用)。",
   },
   masterclasses: {
     label: "マスタークラス",

@@ -2,48 +2,109 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { useLanguage } from "@/context/LanguageContext";
 import { PageContainer, Breadcrumb, SectionHeading, Tag, StatusLabel } from "@/components/ui";
+import { useThumbnailFallback } from "@/components/video/useThumbnailFallback";
 import type { Lesson, CourseMeta } from "@/types/academy";
 import type { LessonVideo } from "@/lib/lessonVideo";
 
-function YouTubeEmbed({ videoId, title }: { videoId: string; title: string }) {
+function formatDuration(totalSeconds: number): string {
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${minutes}:${seconds.toString().padStart(2, "0")}`;
+}
+
+/**
+ * Academy lesson video section. Uses the same owner → YouTube → branded
+ * fallback chain as the Masterclass Library's cards (useThumbnailFallback),
+ * so a broken/blocked remote thumbnail never shows a broken-image icon
+ * here either. The "Watch on YouTube" link and title stay visible in both
+ * the pre-click (poster) and post-click (embedded iframe) states — unlike
+ * the iframe, it never requires the embed to have loaded.
+ *
+ * The iframe itself is never rendered until the user clicks play: we can't
+ * verify from here whether playback actually succeeds (this environment's
+ * own network restrictions block youtube-nocookie.com in some contexts),
+ * so the iframe's presence in the DOM is treated as "wired up", not as
+ * proof of working playback.
+ */
+function YouTubeEmbed({
+  videoId,
+  title,
+  thumbnail,
+  durationSeconds,
+  watchOnYouTubeLabel,
+  videoPrivacyNote,
+}: {
+  videoId: string;
+  title: string;
+  thumbnail?: string;
+  durationSeconds?: number;
+  watchOnYouTubeLabel: string;
+  videoPrivacyNote: string;
+}) {
   const [loaded, setLoaded] = useState(false);
-  if (loaded) {
-    return (
-      <div className="aspect-video w-full overflow-hidden rounded-2xl border border-border">
-        <iframe
-          src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1`}
-          title={title}
-          className="h-full w-full"
-          allow="accelerated-video-decode; autoplay; encrypted-media; picture-in-picture"
-          allowFullScreen
-        />
-      </div>
-    );
-  }
+  const { src, stage, imgRef, onError } = useThumbnailFallback(thumbnail, videoId);
+  const watchUrl = `https://www.youtube.com/watch?v=${videoId}`;
+
   return (
-    <button
-      onClick={() => setLoaded(true)}
-      className="group relative block aspect-video w-full overflow-hidden rounded-2xl border border-border bg-black"
-      aria-label={`Play: ${title}`}
-    >
-      <Image
-        src={`https://img.youtube.com/vi/${videoId}/hqdefault.jpg`}
-        alt={title}
-        fill
-        sizes="(min-width: 640px) 672px, 100vw"
-        className="object-cover opacity-80 transition-opacity group-hover:opacity-100"
-      />
-      <span className="absolute inset-0 flex items-center justify-center">
-        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-black/60">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
-            <path d="M9.5 8.5v7l6-3.5-6-3.5Z" fill="white" />
-          </svg>
-        </span>
-      </span>
-    </button>
+    <div className="mb-2">
+      {loaded ? (
+        <div className="aspect-video w-full overflow-hidden rounded-2xl border border-border">
+          <iframe
+            src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1`}
+            title={title}
+            className="h-full w-full"
+            allow="accelerated-video-decode; autoplay; encrypted-media; picture-in-picture"
+            allowFullScreen
+          />
+        </div>
+      ) : (
+        <button
+          onClick={() => setLoaded(true)}
+          className="group relative block aspect-video w-full overflow-hidden rounded-2xl border border-border bg-black"
+          aria-label={`Play: ${title}`}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            ref={imgRef}
+            src={src}
+            alt={title}
+            loading="lazy"
+            onError={onError}
+            data-thumbnail-state={stage}
+            className={`absolute inset-0 h-full w-full transition-opacity group-hover:opacity-100 ${
+              stage === "fallback" ? "object-contain p-6 bg-navy opacity-100" : "object-cover opacity-80"
+            }`}
+          />
+          <span className="absolute inset-0 flex items-center justify-center">
+            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-black/60">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
+                <path d="M9.5 8.5v7l6-3.5-6-3.5Z" fill="white" />
+              </svg>
+            </span>
+          </span>
+        </button>
+      )}
+
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="min-w-0">
+          <p className="truncate text-sm font-semibold text-foreground">{title}</p>
+          {typeof durationSeconds === "number" && (
+            <p className="text-xs text-muted">{formatDuration(durationSeconds)}</p>
+          )}
+        </div>
+        <a
+          href={watchUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="shrink-0 text-sm font-semibold text-brand hover:text-foreground transition-colors"
+        >
+          {watchOnYouTubeLabel} ↗
+        </a>
+      </div>
+      <p className="mt-1 text-xs text-muted">{videoPrivacyNote}</p>
+    </div>
   );
 }
 
@@ -118,7 +179,14 @@ export default function LessonDetailClient({
 
       {video && (
         <div className="mb-10">
-          <YouTubeEmbed videoId={video.videoId} title={video.title} />
+          <YouTubeEmbed
+            videoId={video.videoId}
+            title={video.title}
+            thumbnail={video.thumbnail}
+            durationSeconds={video.durationSeconds}
+            watchOnYouTubeLabel={academy.watchOnYouTubeLabel}
+            videoPrivacyNote={academy.videoPrivacyNote}
+          />
         </div>
       )}
 

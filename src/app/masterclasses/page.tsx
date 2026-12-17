@@ -84,24 +84,34 @@ export default function MasterclassesPage() {
   // a watch-page URL was never a valid contentUrl value. This project's
   // own publish dates are only approximate (resolved from YouTube's
   // rounded relative-time labels, not an exact confirmed timestamp — see
-  // entries.ts's header comment), so emitting an uploadDate here would be
-  // asserting a precision this registry doesn't actually have. Rather than
-  // fabricate a precise-looking date to satisfy the field, structured data
-  // is simply not emitted until every entry's publishedAt is confirmed
-  // exact — tracked as an open item in the integration report. (This also
-  // means: even once dates are confirmed, a listing page with several
-  // videos is not guaranteed the same video-rich-result eligibility as a
-  // page dedicated to one video — Google's documentation describes
-  // markup added "to a page where users can watch the video" and doesn't
-  // separately address multi-video gallery pages, so that's not assumed
-  // either.)
-  const allDatesConfirmedExact = false; // flip once every entry's publishedAt is a confirmed exact date
+  // entries.ts's header comment), so emitting an uploadDate for an entry
+  // whose date isn't confirmed exact would assert a precision this
+  // registry doesn't actually have.
+  //
+  // Final Video Experience Fix round correction: rather than gate the
+  // *entire* block behind one page-level flag (which meant zero entries
+  // ever got structured data until literally every one was confirmed),
+  // eligibility is now tracked per entry via MasterclassEntry.dateVerifiedExact
+  // — an entry is included only once its own date is confirmed, so videos
+  // don't wait on each other. Only entries with dateVerifiedExact true
+  // contribute a VideoObject; the rest are silently omitted from the list
+  // (not emitted with a fabricated or rounded date). `inLanguage` is
+  // likewise only emitted for an entry whose languageVerifiedExact is
+  // true — the UI still shows `language` either way (useful to a human
+  // reader even unconfirmed), but structured data read by crawlers only
+  // asserts what's actually been verified. (This also means: even once
+  // dates are confirmed, a listing page with several videos is not
+  // guaranteed the same video-rich-result eligibility as a page dedicated
+  // to one video — Google's documentation describes markup added "to a
+  // page where users can watch the video" and doesn't separately address
+  // multi-video gallery pages, so that's not assumed either.)
+  const dateVerifiedEntries = entries.filter((e) => e.dateVerifiedExact);
   const videoJsonLd =
-    entries.length > 0 && allDatesConfirmedExact
+    dateVerifiedEntries.length > 0
       ? {
           "@context": "https://schema.org",
           "@type": "ItemList",
-          itemListElement: entries.map((e, i) => ({
+          itemListElement: dateVerifiedEntries.map((e, i) => ({
             "@type": "ListItem",
             position: i + 1,
             item: {
@@ -111,6 +121,7 @@ export default function MasterclassesPage() {
               thumbnailUrl: e.thumbnail ?? `https://i.ytimg.com/vi/${e.youtubeVideoId}/hqdefault.jpg`,
               uploadDate: e.publishedAt,
               ...(e.durationSeconds ? { duration: `PT${e.durationSeconds}S` } : {}),
+              ...(e.languageVerifiedExact ? { inLanguage: e.language } : {}),
               embedUrl: `https://www.youtube-nocookie.com/embed/${e.youtubeVideoId}`,
             },
           })),
