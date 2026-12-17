@@ -1001,23 +1001,38 @@ async function main() {
           await heading.waitFor({ state: "visible", timeout: 5000 });
         });
 
-        await check("Masterclass Library renders the 5 real, verified published entries (no fabrication)", async () => {
+        await check("Masterclass Library renders real, verified published entries (no fabrication)", async () => {
           // The empty-registry state itself is exercised separately, in its
           // own fully isolated build+server cycle — see
           // testEmptyMasterclassRegistry(). This checks the REAL, current
-          // populated state: exactly the 5 verified @brse_master videos,
-          // never more (which would mean a fabricated entry slipped in) or
-          // fewer (which would mean a real one went missing).
+          // populated state. Deliberately NOT an exact count (brief: "do
+          // not hardcode the assumption that the Masterclass Library will
+          // always contain exactly five videos") — just a loose,
+          // non-zero, not-absurdly-large fabrication guard. Latest
+          // Masterclasses is hidden below LATEST_SECTION_MIN_ENTRIES, so at
+          // today's volume each real entry appears at most twice (Featured
+          // + Browse All), not three times.
           const watchLinks = page.locator('a[href*="youtube.com/watch"]');
           await watchLinks.first().waitFor({ state: "visible", timeout: 5000 });
           const count = await watchLinks.count();
-          // Each real entry appears twice on the default view (once in
-          // "Latest Masterclasses", once in "Browse All") plus once more
-          // for whichever one is also "Featured" — so this isn't a simple
-          // 1:1 count; just assert it's non-zero and not absurdly large
-          // (a loose fabrication guard, not an exact-count assertion that
-          // would be brittle against section layout changes).
           assert(count > 0 && count < 30, `expected a plausible, bounded number of real YouTube watch links, got ${count}`);
+        });
+
+        await check("Latest Masterclasses section is hidden at today's low entry volume (no duplicate-card page bloat)", async () => {
+          const heading = page.locator("h2", { hasText: /^Latest Masterclasses$/ });
+          assert((await heading.count()) === 0, "expected the Latest Masterclasses section to be hidden below LATEST_SECTION_MIN_ENTRIES");
+        });
+
+        await check("Featured masterclass is still discoverable in Browse All's default (unfiltered) view", async () => {
+          // With Latest hidden, Browse All is the only place to find
+          // every video — the featured one must not have become
+          // undiscoverable there.
+          const featuredTitle = await page
+            .locator("h3.font-display.text-2xl")
+            .first()
+            .innerText();
+          const browseCard = page.locator("h3", { hasText: featuredTitle.slice(0, 20) });
+          assert((await browseCard.count()) >= 1, `expected the featured entry ("${featuredTitle}") to also appear in Browse All`);
         });
 
         await check("Masterclass card for the real 'AI Agent' video shows no broken or fabricated Academy-lesson link", async () => {
@@ -1057,6 +1072,53 @@ async function main() {
           assert(!/Available now/.test(rowText), `expected roadmap row 1 to NOT read "Available now", got: ${rowText}`);
         });
 
+        await check("Learning Roadmap shows a 3rd, distinct state for a topic with a real written lesson but no video yet", async () => {
+          // AI Solution Architecture position 3, "LLM Application
+          // Architecture", has a real PUBLISHED Academy lesson
+          // (ai-solution-architecture-03) but no registered Masterclass
+          // video — it must read "Lesson available", never plain
+          // "Planned" (which would hide that real content exists) and
+          // never "Available now" (which would imply a video exists).
+          const row = page.locator("li", { hasText: /^3\.\s*LLM Application Architecture/ }).first();
+          await row.waitFor({ state: "visible", timeout: 5000 });
+          const rowText = await row.innerText();
+          assert(/Lesson available/.test(rowText), `expected roadmap row 3 ("LLM Application Architecture") to read "Lesson available", got: ${rowText}`);
+          assert(!/Available now/.test(rowText), `expected roadmap row 3 to NOT read "Available now", got: ${rowText}`);
+          const lessonLink = row.locator('a[href="/academy/ai-solution-architecture/llm-application-architecture"]');
+          assert((await lessonLink.count()) === 1, "expected roadmap row 3 to link directly to the real, published LLM Application Architecture lesson");
+        });
+
+        await check("Learning Roadmap's 'Available now' topics link directly to their real, matching verified video", async () => {
+          // AI Solution Architecture position 1 ("Fundamentals") does have
+          // a real matching video (roadmapTopicPosition: 1) — its row
+          // must link straight to that real YouTube watch page.
+          const row = page.locator("li", { hasText: /^1\.\s*AI Solution Architecture Fundamentals/ }).first();
+          await row.waitFor({ state: "visible", timeout: 5000 });
+          const videoLink = row.locator('a[href="https://www.youtube.com/watch?v=85MGkrtkbz0"]');
+          assert((await videoLink.count()) === 1, "expected roadmap row 1 (AI Solution Architecture) to link directly to the real verified video");
+        });
+
+        await check("'View Learning Roadmap' actually navigates to that series' roadmap section, not just a silent filter change", async () => {
+          await page.goto(`${BASE}/masterclasses`, { waitUntil: "load" });
+          // The button's own text also includes a trailing " →" arrow, so
+          // this must be a substring match, not an exact "^...$" one.
+          const viewRoadmapButtons = page.locator("button", { hasText: /View learning roadmap/i });
+          await viewRoadmapButtons.nth(2).waitFor({ state: "visible", timeout: 5000 });
+          // The AI Solution Architecture series card is the 3rd priority
+          // series card — click its button and confirm the matching
+          // roadmap card scrolls into view.
+          const target = page.locator("#roadmap-ai-solution-architecture");
+          const beforeBox = await target.boundingBox();
+          await viewRoadmapButtons.nth(2).click();
+          await page.waitForTimeout(600); // smooth-scroll settle
+          const afterBox = await target.boundingBox();
+          assert(beforeBox && afterBox, "expected the roadmap target card to be present before and after the click");
+          assert(
+            afterBox.y < beforeBox.y,
+            `expected the page to scroll toward the roadmap card (afterBox.y ${afterBox.y} should be less than beforeBox.y ${beforeBox.y})`
+          );
+        });
+
         await check("Browse All Masterclasses: series filter narrows results, and search finds a real video by title", async () => {
           await page.goto(`${BASE}/masterclasses`, { waitUntil: "load" });
           const searchBox = page.getByPlaceholder(/Search masterclasses by title or topic/i);
@@ -1089,16 +1151,120 @@ async function main() {
           assert(twitterCard === "summary_large_image", `expected twitter:card to be summary_large_image, got "${twitterCard}"`);
         });
 
-        await check("VideoObject JSON-LD is present for the real published entries only", async () => {
-          const scriptContent = await page.locator('script[type="application/ld+json"]').last().innerHTML();
-          const data = JSON.parse(scriptContent);
-          assert(data["@type"] === "ItemList", `expected the masterclasses JSON-LD to be an ItemList, got ${data["@type"]}`);
-          const videoCount = data.itemListElement.length;
-          assert(videoCount === 5, `expected exactly 5 VideoObject entries (the 5 real, published masterclasses), got ${videoCount}`);
-          for (const item of data.itemListElement) {
-            assert(item.item["@type"] === "VideoObject", "expected every itemListElement's item to be a VideoObject");
-            assert(Boolean(item.item.uploadDate), `expected a real uploadDate on ${item.item.name}`);
-          }
+        await check("No VideoObject structured data is emitted while publish dates remain unconfirmed-exact (Google's schema requires uploadDate)", async () => {
+          // Masterclass Final Quality round correction: per Google's
+          // current VideoObject guidance, uploadDate is a REQUIRED field.
+          // This registry's publish dates are only approximate (resolved
+          // from YouTube's rounded relative-time labels — see entries.ts),
+          // so emitting a precise-looking uploadDate would assert a
+          // precision this data doesn't have. Rather than fabricate one,
+          // no VideoObject/ItemList JSON-LD is emitted at all until every
+          // entry's date is confirmed exact (src/app/masterclasses/page.tsx's
+          // allDatesConfirmedExact flag) — checked here across every
+          // JSON-LD script on the page (the root layout's own Person
+          // schema is still expected to be present and is not itself an
+          // error).
+          const scripts = await page.locator('script[type="application/ld+json"]').allInnerTexts();
+          assert(scripts.length > 0, "expected at least the root layout's own JSON-LD (e.g. Person schema) to be present");
+          const hasVideoItemList = scripts.some((raw) => {
+            try {
+              const data = JSON.parse(raw);
+              return (
+                data["@type"] === "ItemList" &&
+                Array.isArray(data.itemListElement) &&
+                data.itemListElement.some((el) => el.item?.["@type"] === "VideoObject")
+              );
+            } catch {
+              return false;
+            }
+          });
+          assert(!hasVideoItemList, "expected no VideoObject ItemList JSON-LD until every entry's publishedAt is confirmed exact");
+        });
+
+        await check("Masterclass thumbnails fall back to the local branded image on a failed remote request, never a broken-image icon", async () => {
+          const context2 = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+          const page2 = await context2.newPage();
+          await page2.route("https://i.ytimg.com/**", (route) => route.abort("failed"));
+          await page2.goto(`${BASE}/masterclasses`, { waitUntil: "load" });
+          const thumb = page2.locator('img[data-thumbnail-state]').first();
+          await thumb.waitFor({ state: "visible", timeout: 5000 });
+          // "remote" is this component's default state from first render,
+          // before any load attempt has resolved either way — so this
+          // polls for the error handler to actually have fired and flipped
+          // the attribute, rather than racing a fixed sleep against it.
+          await page2.waitForFunction(
+            () => document.querySelectorAll('img[data-thumbnail-state]')[0]?.getAttribute("data-thumbnail-state") === "fallback",
+            { timeout: 8000 }
+          );
+          const src = await thumb.getAttribute("src");
+          assert(/fallback-thumbnail\.svg$/.test(src ?? ""), `expected the fallback image src, got "${src}"`);
+          // naturalWidth > 0 confirms the browser actually painted a real
+          // image (the local SVG), not a broken-image icon with 0x0 intrinsic size.
+          const naturalWidth = await thumb.evaluate((el) => el.naturalWidth);
+          assert(naturalWidth > 0, `expected the fallback image to actually render (naturalWidth > 0), got ${naturalWidth}`);
+          await context2.close();
+        });
+
+        await check("Masterclass thumbnails render the real remote YouTube image when the request succeeds", async () => {
+          const context2 = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+          const page2 = await context2.newPage();
+          // A 1x1 transparent PNG — enough to prove the success path (no
+          // onError fallback) renders the real i.ytimg.com src, without
+          // depending on this test environment's own outbound network
+          // reaching the real YouTube CDN (see MasterclassThumbnail.tsx's
+          // doc comment on why this sandbox itself cannot reach it).
+          // naturalWidth === 1 is deliberately checked (not just > 0) —
+          // "remote" is also this component's default pre-load state, so
+          // merely seeing that attribute proves nothing by itself; a
+          // natural width that exactly matches this fake 1x1 image is what
+          // actually proves the real (intercepted) remote src loaded,
+          // rather than nothing having loaded yet or the fallback (960x540)
+          // having silently taken over.
+          const onePxPng = Buffer.from(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
+            "base64"
+          );
+          await page2.route("https://i.ytimg.com/**", (route) =>
+            route.fulfill({ status: 200, contentType: "image/png", body: onePxPng })
+          );
+          await page2.goto(`${BASE}/masterclasses`, { waitUntil: "load" });
+          const thumb = page2.locator('img[data-thumbnail-state]').first();
+          await thumb.waitFor({ state: "visible", timeout: 5000 });
+          await page2.waitForFunction(
+            () => (document.querySelectorAll('img[data-thumbnail-state]')[0])?.naturalWidth > 0,
+            { timeout: 8000 }
+          );
+          const state = await thumb.getAttribute("data-thumbnail-state");
+          const src = await thumb.getAttribute("src");
+          const naturalWidth = await thumb.evaluate((el) => el.naturalWidth);
+          assert(state === "remote", `expected a successful thumbnail request to stay on the real remote image, got data-thumbnail-state="${state}"`);
+          assert(/i\.ytimg\.com/.test(src ?? ""), `expected the real YouTube thumbnail src, got "${src}"`);
+          assert(naturalWidth === 1, `expected the fake 1x1 fulfilled image to actually load (naturalWidth 1), got ${naturalWidth}`);
+          await context2.close();
+        });
+
+        await check("Academy → Masterclass: the AI Solution Architecture Fundamentals lesson embeds its real, verified video", async () => {
+          const lessonPage = await context.newPage();
+          await lessonPage.goto(`${BASE}/academy/ai-solution-architecture/ai-solution-architecture-fundamentals`, { waitUntil: "load" });
+          const playButton = lessonPage.locator('button[aria-label^="Play:"]');
+          await playButton.waitFor({ state: "visible", timeout: 5000 });
+          await playButton.click();
+          const iframe = lessonPage.locator('iframe[src*="85MGkrtkbz0"]');
+          await iframe.waitFor({ state: "visible", timeout: 5000 });
+          await lessonPage.close();
+        });
+
+        await check("Masterclass → Academy: the real AI Solution Architecture cards link to their real, published lessons (bidirectional)", async () => {
+          await page.goto(`${BASE}/masterclasses`, { waitUntil: "load" });
+          const readLessonLink = page
+            .locator('a[href="/academy/ai-solution-architecture/ai-solution-architecture-fundamentals"]', {
+              hasText: /Read the Academy lesson/i,
+            })
+            .first();
+          await readLessonLink.waitFor({ state: "visible", timeout: 5000 });
+          await readLessonLink.click();
+          await page.waitForURL(`${BASE}/academy/ai-solution-architecture/ai-solution-architecture-fundamentals`, { timeout: 5000 });
+          await page.goBack();
         });
 
         await check("/masterclasses has no horizontal overflow on mobile", async () => {

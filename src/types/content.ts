@@ -307,7 +307,9 @@ export type Content = {
     browseSectionLabel: string;
     roadmapSectionLabel: string;
     roadmapAvailableLabel: string;
+    roadmapLessonAvailableLabel: string;
     roadmapPlannedLabel: string;
+    watchVideoLabel: string;
     continueLearningLabel: string;
     continueLearningBody: string;
     youtubeSectionLabel: string;

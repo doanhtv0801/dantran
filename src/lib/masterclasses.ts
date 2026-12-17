@@ -8,7 +8,7 @@ import type {
   MasterclassStatus,
 } from "@/types/masterclass";
 import { getCourseBySlug } from "@/content/academy/courses";
-import { loadAllLessons } from "@/lib/academy";
+import { loadAllLessons, getPublishedLessons } from "@/lib/academy";
 
 export type MasterclassValidationIssue = { entryId: string; message: string };
 
@@ -165,23 +165,43 @@ export type RoadmapTopicWithStatus = LearningRoadmapTopic & {
    * here; it still appears in the series' own published entries list,
    * just not flagged against a specific roadmap row. */
   publishedEntry?: MasterclassEntry;
+  /** The real, published Academy lesson that already covers this exact
+   * curriculum slot, if any — resolved from the topic's relatedLessonId
+   * ONLY when that lesson is genuinely published (a draft lesson id never
+   * resolves here, so the roadmap never claims a draft is available). A
+   * three-way distinction follows for the UI: a video (publishedEntry)
+   * available, a written lesson (this field) available with no video yet,
+   * or still planned — never collapsed into a single "available" bit. */
+  relatedLesson?: { courseSlug: string; slug: string; title: string };
 };
 
 /** Each series' Learning Roadmap, with every topic cross-referenced
- * against the real, published registry so the UI can show which topics
- * already have a real video versus which are still planned — never
- * labeling a planned topic as available (brief §7-F / §10). */
+ * against the real, published registry (for a video) and the real,
+ * published lesson catalog (for written content) so the UI can show
+ * three distinct states — video available, lesson available, still
+ * planned — never labeling a planned topic as available, and never
+ * mislabeling a topic that already has real written content as plain
+ * "Planned" (brief §9 / §10). */
 export function getLearningRoadmapWithStatus(seriesId: string): RoadmapTopicWithStatus[] {
   const roadmap = LEARNING_ROADMAP.find((s) => s.seriesId === seriesId);
   if (!roadmap) return [];
   const published = getPublishedMasterclasses().filter((e) => e.seriesId === seriesId);
-  return roadmap.topics.map((topic) => ({
-    ...topic,
-    // Deliberately matched on roadmapTopicPosition, never
-    // masterclassNumber — see that field's doc comment in
-    // src/types/masterclass.ts for a real case where the two diverge.
-    publishedEntry: published.find((e) => e.roadmapTopicPosition === topic.position),
-  }));
+  const publishedLessons = getPublishedLessons();
+  return roadmap.topics.map((topic) => {
+    const lesson = topic.relatedLessonId
+      ? publishedLessons.find((l) => l.id === topic.relatedLessonId)
+      : undefined;
+    return {
+      ...topic,
+      // Deliberately matched on roadmapTopicPosition, never
+      // masterclassNumber — see that field's doc comment in
+      // src/types/masterclass.ts for a real case where the two diverge.
+      publishedEntry: published.find((e) => e.roadmapTopicPosition === topic.position),
+      relatedLesson: lesson
+        ? { courseSlug: lesson.courseSlug, slug: lesson.slug, title: lesson.title }
+        : undefined,
+    };
+  });
 }
 
 export type MasterclassFilter = {

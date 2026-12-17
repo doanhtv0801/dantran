@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
 import { PageContainer, Breadcrumb, Eyebrow, SectionHeading, Card, Tag } from "@/components/ui";
+import { MasterclassThumbnail } from "@/components/masterclasses/MasterclassThumbnail";
 import type { MasterclassEntry, MasterclassSeriesWithStats } from "@/types/masterclass";
 import type { RoadmapTopicWithStatus } from "@/lib/masterclasses";
 import { SOCIAL_LINKS } from "@/lib/social";
@@ -12,6 +13,21 @@ export type MasterclassCourseOption = { slug: string; title: string };
 export type MasterclassLessonLink = { courseSlug: string; slug: string; title: string };
 
 const LANGUAGE_LABEL: Record<string, string> = { en: "English", vi: "Tiếng Việt", ja: "日本語", zh: "中文" };
+
+/** The 3 priority series this page spotlights (brief §1/§8). Kept as a
+ * single constant so the Series, Browse-filter, and Roadmap sections can
+ * never silently drift out of sync with each other. */
+const PRIORITY_SERIES_ORDER = ["system-design", "financial-ai", "ai-solution-architecture"];
+
+/** "Latest Masterclasses" repeats the same cards already shown in Featured
+ * and Browse All — harmless once there's enough real content that "latest"
+ * means something different from "everything", but actively redundant
+ * (and page-length-inflating on mobile) at low volume (brief §7). Rather
+ * than hardcode "today there are exactly 5, so hide it", this is a
+ * threshold the section re-appears past automatically as the registry
+ * grows — picked so the section only shows once it can offer a genuinely
+ * different, shorter view than Browse All's own default (unfiltered) list. */
+const LATEST_SECTION_MIN_ENTRIES = 9;
 
 function formatDuration(seconds?: number): string | null {
   if (!seconds || seconds <= 0) return null;
@@ -26,23 +42,27 @@ function MasterclassCard({
   lessonLink,
   watchLabel,
   readLessonLabel,
+  anchorId,
 }: {
   entry: MasterclassEntry;
   seriesTitle: string;
   lessonLink?: MasterclassLessonLink;
   watchLabel: string;
   readLessonLabel: string;
+  /** Only set this in ONE section per page render (Browse All, the
+   * canonical full list) — the same entry can appear in more than one
+   * section (e.g. once Latest Masterclasses re-appears past
+   * LATEST_SECTION_MIN_ENTRIES), and a duplicate DOM id is invalid HTML. */
+  anchorId?: string;
 }) {
   const duration = formatDuration(entry.durationSeconds);
   return (
-    <Card className="flex flex-col gap-3">
+    <Card id={anchorId} className="flex flex-col gap-3 scroll-mt-28">
       <div className="aspect-video w-full overflow-hidden rounded-xl bg-background border border-border">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={entry.thumbnail ?? `https://i.ytimg.com/vi/${entry.youtubeVideoId}/hqdefault.jpg`}
+        <MasterclassThumbnail
+          thumbnail={entry.thumbnail}
+          youtubeVideoId={entry.youtubeVideoId}
           alt=""
-          className="h-full w-full object-cover"
-          loading="lazy"
         />
       </div>
       <div className="flex flex-wrap items-center gap-2">
@@ -50,7 +70,7 @@ function MasterclassCard({
         {duration && <Tag>{duration}</Tag>}
         {LANGUAGE_LABEL[entry.language] && <Tag>{LANGUAGE_LABEL[entry.language]}</Tag>}
       </div>
-      <h3 className="font-display text-lg font-semibold leading-snug">{entry.title}</h3>
+      <h3 className="font-display text-lg font-semibold leading-snug break-words">{entry.title}</h3>
       <p className="text-sm text-foreground/70 flex-1">{entry.summary}</p>
       <div className="flex flex-wrap gap-3 pt-1 text-sm font-semibold">
         <a
@@ -95,10 +115,15 @@ export default function MasterclassLibraryClient({
   const [seriesId, setSeriesId] = useState<string>("all");
   const [courseId, setCourseId] = useState<string>("all");
 
-  const priorityOrder = ["system-design", "financial-ai", "ai-solution-architecture"];
-  const prioritySeries = priorityOrder
+  const prioritySeries = PRIORITY_SERIES_ORDER
     .map((id) => series.find((s) => s.id === id))
     .filter((s): s is MasterclassSeriesWithStats => Boolean(s));
+
+  // Only series with at least one real published entry are offered as a
+  // Browse filter — an empty filter option that always yields zero results
+  // is confusing, not helpful (brief §8: "Only display video-browsing
+  // filter options that have published entries").
+  const filterableSeries = series.filter((s) => s.publishedCount > 0);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -118,6 +143,15 @@ export default function MasterclassLibraryClient({
   }
   function seriesTitleFor(entry: MasterclassEntry) {
     return series.find((s) => s.id === entry.seriesId)?.title ?? entry.seriesId;
+  }
+
+  // "View Learning Roadmap" both narrows Browse All to that series (so the
+  // two stay consistent) AND actually scrolls to that series' roadmap card
+  // — previously it only changed the filter and never moved the viewport
+  // at all, which didn't match its own label (brief §8).
+  function viewRoadmap(id: string) {
+    setSeriesId(id);
+    document.getElementById(`roadmap-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   return (
@@ -154,11 +188,10 @@ export default function MasterclassLibraryClient({
           </h2>
           <Card className="grid sm:grid-cols-2 gap-6 p-6 sm:p-8">
             <div className="aspect-video w-full overflow-hidden rounded-xl bg-background border border-border">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={featured.thumbnail ?? `https://i.ytimg.com/vi/${featured.youtubeVideoId}/hqdefault.jpg`}
+              <MasterclassThumbnail
+                thumbnail={featured.thumbnail}
+                youtubeVideoId={featured.youtubeVideoId}
                 alt=""
-                className="h-full w-full object-cover"
               />
             </div>
             <div className="flex flex-col justify-center gap-3">
@@ -166,7 +199,7 @@ export default function MasterclassLibraryClient({
                 <Tag>{seriesTitleFor(featured)}</Tag>
                 {formatDuration(featured.durationSeconds) && <Tag>{formatDuration(featured.durationSeconds)}</Tag>}
               </div>
-              <h3 className="font-display text-2xl font-semibold leading-snug">{featured.title}</h3>
+              <h3 className="font-display text-2xl font-semibold leading-snug break-words">{featured.title}</h3>
               <p className="text-base text-foreground/70">{featured.summary}</p>
               <div className="flex flex-wrap gap-4 pt-1 text-sm font-semibold">
                 <a
@@ -191,45 +224,47 @@ export default function MasterclassLibraryClient({
         </section>
       )}
 
-      {/* C. Masterclass Series — the 3 priority series. */}
+      {/* C. Masterclass Series — the 3 priority series. Each series' Academy
+          destination is a deliberate editorial choice (series.relatedCourseId
+          in content), never derived from whichever of its videos happens to
+          have a relatedCourseId first (brief §8 — a real bug this caused:
+          Financial AI's own first published video pointed at a different
+          course than the series itself is about). */}
       <section className="mb-14">
         <h2 className="font-display text-sm font-semibold uppercase tracking-wide text-brand mb-4">
           {mc.seriesSectionLabel}
         </h2>
         <div className="grid sm:grid-cols-3 gap-6">
-          {prioritySeries.map((s) => {
-            const relatedCourse = s.entries.find((e) => e.relatedCourseId)?.relatedCourseId;
-            return (
-              <Card key={s.id} className="flex flex-col gap-3">
-                <h3 className="font-display text-lg font-semibold">{s.title}</h3>
-                <p className="text-sm text-foreground/70 flex-1">{s.description}</p>
-                <p className="text-sm font-semibold text-brand">
-                  {mc.publishedCountLabel.replace("{n}", String(s.publishedCount))}
-                </p>
-                <div className="flex flex-wrap gap-3 text-sm font-semibold pt-1">
-                  <button
-                    type="button"
-                    onClick={() => setSeriesId(s.id)}
-                    className="text-brand hover:underline"
+          {prioritySeries.map((s) => (
+            <Card key={s.id} className="flex flex-col gap-3">
+              <h3 className="font-display text-lg font-semibold">{s.title}</h3>
+              <p className="text-sm text-foreground/70 flex-1">{s.description}</p>
+              <p className="text-sm font-semibold text-brand">
+                {mc.publishedCountLabel.replace("{n}", String(s.publishedCount))}
+              </p>
+              <div className="flex flex-wrap gap-3 text-sm font-semibold pt-1">
+                <button type="button" onClick={() => viewRoadmap(s.id)} className="text-brand hover:underline">
+                  {mc.viewRoadmapLabel} →
+                </button>
+                {s.relatedCourseId && (
+                  <Link
+                    href={`/academy/${s.relatedCourseId}`}
+                    className="text-foreground/70 hover:text-brand hover:underline"
                   >
-                    {mc.viewRoadmapLabel} →
-                  </button>
-                  {relatedCourse && (
-                    <Link href={`/academy/${relatedCourse}`} className="text-foreground/70 hover:text-brand hover:underline">
-                      {mc.exploreAcademyLabel} →
-                    </Link>
-                  )}
-                </div>
-              </Card>
-            );
-          })}
+                    {mc.exploreAcademyLabel} →
+                  </Link>
+                )}
+              </div>
+            </Card>
+          ))}
         </div>
       </section>
 
-      {/* D. Latest Masterclasses — hidden entirely when there's nothing
-          verified yet (brief §7-D: "Hide this section if no video is
-          available"). */}
-      {entries.length > 0 && (
+      {/* D. Latest Masterclasses — hidden both when there's nothing verified
+          yet, and (brief §7) while the registry is still small enough that
+          this would just repeat the Featured card and most of Browse All on
+          the same page load. See LATEST_SECTION_MIN_ENTRIES above. */}
+      {entries.length >= LATEST_SECTION_MIN_ENTRIES && (
         <section className="mb-14">
           <h2 className="font-display text-sm font-semibold uppercase tracking-wide text-brand mb-4">
             {mc.latestSectionLabel}
@@ -275,7 +310,7 @@ export default function MasterclassLibraryClient({
               >
                 {mc.allSeriesLabel}
               </button>
-              {series.map((s) => (
+              {filterableSeries.map((s) => (
                 <button
                   key={s.id}
                   onClick={() => setSeriesId(s.id)}
@@ -347,6 +382,7 @@ export default function MasterclassLibraryClient({
                 lessonLink={lessonLinkFor(entry)}
                 watchLabel={mc.watchOnYouTubeLabel}
                 readLessonLabel={mc.readLessonLabel}
+                anchorId={`masterclass-${entry.id}`}
               />
             ))}
           </div>
@@ -354,11 +390,13 @@ export default function MasterclassLibraryClient({
       </section>
 
       {/* F. Learning Roadmap — planned curriculum topics, shown separately
-          from published videos, for the 3 priority series. Only the
-          series the user is currently focused on (via the series filter
-          above) expands its full roadmap list, to keep the page from
-          being overwhelming with 30 rows at once; "all" shows every
-          series' roadmap heading with its available/planned counts. */}
+          from published videos, for the 3 priority series. Each topic is
+          one of three distinct states, never collapsed into a single
+          available/planned bit (brief §9): a real published video
+          (links straight to that video), a real published written Academy
+          lesson with no video yet (links to that lesson — e.g. "LLM
+          Application Architecture" has a real lesson but no registered
+          video), or still planned (no link). */}
       <section className="mb-14">
         <h2 className="font-display text-sm font-semibold uppercase tracking-wide text-brand mb-4">
           {mc.roadmapSectionLabel}
@@ -367,23 +405,50 @@ export default function MasterclassLibraryClient({
           {prioritySeries.map((s) => {
             const topics = roadmaps[s.id] ?? [];
             return (
-              <Card key={s.id} className="flex flex-col gap-3">
+              <Card key={s.id} id={`roadmap-${s.id}`} className="flex flex-col gap-3 scroll-mt-28">
                 <h3 className="font-display text-base font-semibold">{s.title}</h3>
                 <ul className="flex flex-col gap-2 text-sm">
-                  {topics.map((topic) => (
-                    <li key={topic.position} className="flex items-center justify-between gap-2">
-                      <span className={topic.publishedEntry ? "text-foreground" : "text-foreground/60"}>
+                  {topics.map((topic) => {
+                    const state = topic.publishedEntry ? "video" : topic.relatedLesson ? "lesson" : "planned";
+                    const label =
+                      state === "video"
+                        ? mc.roadmapAvailableLabel
+                        : state === "lesson"
+                          ? mc.roadmapLessonAvailableLabel
+                          : mc.roadmapPlannedLabel;
+                    const rowClass = state === "planned" ? "text-foreground/60" : "text-foreground";
+                    const badgeClass = state === "planned" ? "text-foreground/40" : "text-brand";
+                    const title = (
+                      <span className={rowClass}>
                         {topic.position}. {topic.title}
                       </span>
-                      <span
-                        className={`text-xs font-semibold shrink-0 ${
-                          topic.publishedEntry ? "text-brand" : "text-foreground/40"
-                        }`}
-                      >
-                        {topic.publishedEntry ? mc.roadmapAvailableLabel : mc.roadmapPlannedLabel}
-                      </span>
-                    </li>
-                  ))}
+                    );
+                    return (
+                      <li key={topic.position} className="flex items-center justify-between gap-2">
+                        {state === "video" ? (
+                          <a
+                            href={`https://www.youtube.com/watch?v=${topic.publishedEntry!.youtubeVideoId}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="hover:text-brand hover:underline"
+                            aria-label={`${mc.watchVideoLabel}: ${topic.title}`}
+                          >
+                            {title}
+                          </a>
+                        ) : state === "lesson" ? (
+                          <Link
+                            href={`/academy/${topic.relatedLesson!.courseSlug}/${topic.relatedLesson!.slug}`}
+                            className="hover:text-brand hover:underline"
+                          >
+                            {title}
+                          </Link>
+                        ) : (
+                          title
+                        )}
+                        <span className={`text-xs font-semibold shrink-0 ${badgeClass}`}>{label}</span>
+                      </li>
+                    );
+                  })}
                 </ul>
               </Card>
             );

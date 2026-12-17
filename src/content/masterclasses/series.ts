@@ -14,36 +14,43 @@ export const MASTERCLASS_SERIES: MasterclassSeries[] = [
     title: "System Design Masterclass",
     description:
       "Designing reliable, maintainable systems — screen design, event design, API design, database design, and the practices that tie them together.",
+    relatedCourseId: "system-design",
   },
   {
     id: "financial-ai",
     order: 2,
     title: "Financial AI Masterclass",
     description: "How AI techniques apply specifically to financial services problems.",
+    relatedCourseId: "financial-ai-fundamentals",
   },
   {
     id: "ai-solution-architecture",
     order: 3,
     title: "AI Solution Architecture Masterclass",
     description: "Architecting AI-powered solutions — RAG, LLM application architecture, embeddings, vector search.",
+    relatedCourseId: "ai-solution-architecture",
   },
   {
     id: "requirements-engineering",
     order: 4,
     title: "Requirements Engineering",
     description: "Turning business needs into clear, testable technical requirements.",
+    relatedCourseId: "requirements-engineering",
   },
   {
     id: "cloud-architecture",
     order: 5,
     title: "Cloud Architecture",
     description: "Designing and operating cloud-based systems.",
+    relatedCourseId: "cloud-architecture",
   },
   {
     id: "other-professional-development",
     order: 6,
     title: "Other Professional Development",
     description: "Career, communication, and technical-coordination topics that don't fit a dedicated series yet.",
+    // No single matching Academy course — deliberately left unset rather
+    // than guessed.
   },
 ];
 

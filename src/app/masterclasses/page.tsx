@@ -73,13 +73,31 @@ export default function MasterclassesPage() {
     ])
   );
 
-  // VideoObject structured data — only for real, published entries with
-  // every field VideoObject requires (name, description, thumbnailUrl,
-  // uploadDate, contentUrl/embedUrl); never for planned/draft content
-  // (brief §12: "Do not generate structured video data for planned
-  // topics").
+  // VideoObject structured data — never for planned/draft content (brief
+  // §12: "Do not generate structured video data for planned topics").
+  //
+  // Masterclass Final Quality round correction: per Google's current
+  // structured-data guidance (developers.google.com/search/docs/appearance
+  // /structured-data/video), `uploadDate` is a REQUIRED VideoObject field,
+  // and `embedUrl` (a player URL), not `contentUrl` (meant for the raw
+  // video file's own bytes), is the right property for a YouTube video —
+  // a watch-page URL was never a valid contentUrl value. This project's
+  // own publish dates are only approximate (resolved from YouTube's
+  // rounded relative-time labels, not an exact confirmed timestamp — see
+  // entries.ts's header comment), so emitting an uploadDate here would be
+  // asserting a precision this registry doesn't actually have. Rather than
+  // fabricate a precise-looking date to satisfy the field, structured data
+  // is simply not emitted until every entry's publishedAt is confirmed
+  // exact — tracked as an open item in the integration report. (This also
+  // means: even once dates are confirmed, a listing page with several
+  // videos is not guaranteed the same video-rich-result eligibility as a
+  // page dedicated to one video — Google's documentation describes
+  // markup added "to a page where users can watch the video" and doesn't
+  // separately address multi-video gallery pages, so that's not assumed
+  // either.)
+  const allDatesConfirmedExact = false; // flip once every entry's publishedAt is a confirmed exact date
   const videoJsonLd =
-    entries.length > 0
+    entries.length > 0 && allDatesConfirmedExact
       ? {
           "@context": "https://schema.org",
           "@type": "ItemList",
@@ -93,8 +111,7 @@ export default function MasterclassesPage() {
               thumbnailUrl: e.thumbnail ?? `https://i.ytimg.com/vi/${e.youtubeVideoId}/hqdefault.jpg`,
               uploadDate: e.publishedAt,
               ...(e.durationSeconds ? { duration: `PT${e.durationSeconds}S` } : {}),
-              contentUrl: `https://www.youtube.com/watch?v=${e.youtubeVideoId}`,
-              embedUrl: `https://www.youtube.com/embed/${e.youtubeVideoId}`,
+              embedUrl: `https://www.youtube-nocookie.com/embed/${e.youtubeVideoId}`,
             },
           })),
         }

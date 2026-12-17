@@ -24,6 +24,17 @@ export type MasterclassSeries = {
   description: string;
   /** Sort position in the Masterclass Library's series filter. */
   order: number;
+  /** A deliberately chosen Academy course (src/content/academy/courses.ts
+   * slug) this series points learners to — set once, by editorial
+   * judgment, here on the series itself. NEVER derive a series' Academy
+   * destination from whichever of its videos happens to have a
+   * relatedCourseId first: a real bug this caused is that the "Financial
+   * AI Masterclass" series' first published video (an "AI Agent" video)
+   * happened to point at the ai-agent-architecture course, which would
+   * have silently become the whole series' Academy link even though the
+   * series is really about src/content/academy/courses.ts's
+   * "financial-ai-fundamentals" course. */
+  relatedCourseId?: string;
 };
 
 export type MasterclassEntry = {
@@ -102,6 +113,18 @@ export type LearningRoadmapTopic = {
    * English is the primary language of the educational content itself,
    * distinct from this site's translated UI chrome). */
   title: string;
+  /** Set ONLY when a genuine, reviewed Academy lesson (its frontmatter
+   * `id`) already covers this exact curriculum topic, independent of
+   * whether a Masterclass video exists for it yet. A real case this
+   * matters for: "LLM Application Architecture" (AI Solution
+   * Architecture, position 3) has a published written lesson
+   * (ai-solution-architecture-03) even though no verified video for that
+   * topic has been registered — labeling that topic plain "Planned"
+   * would be misleading, since real learning content already exists.
+   * Resolved against the live published-lesson list at render time
+   * (getLearningRoadmapWithStatus), so a draft lesson here never shows as
+   * available. */
+  relatedLessonId?: string;
 };
 
 export type LearningRoadmapSeries = {

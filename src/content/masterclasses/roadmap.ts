@@ -53,7 +53,11 @@ export const LEARNING_ROADMAP: LearningRoadmapSeries[] = [
     topics: [
       { position: 1, title: "AI Solution Architecture Fundamentals" },
       { position: 2, title: "RAG Architecture" },
-      { position: 3, title: "LLM Application Architecture" },
+      // A published written Academy lesson already covers this topic
+      // (ai-solution-architecture-03) even though no verified Masterclass
+      // video has been registered for it yet — see relatedLessonId's doc
+      // comment in src/types/masterclass.ts.
+      { position: 3, title: "LLM Application Architecture", relatedLessonId: "ai-solution-architecture-03" },
       { position: 4, title: "Embedding Pipeline" },
       { position: 5, title: "Vector Search Architecture" },
       { position: 6, title: "AI API Integration" },
