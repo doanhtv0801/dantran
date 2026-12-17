@@ -32,7 +32,7 @@ export type BlogPostContent = {
 };
 
 /**
- * The 7 editorial categories introduced for the FinTech Market
+ * The 6 editorial categories introduced for the FinTech Market
  * Intelligence phase. Classifies articles (not companies — see
  * CompanySegment in src/content/fintech-directory/companies.ts for the
  * separate company-classification taxonomy).
@@ -43,8 +43,7 @@ export type BlogCategoryKey =
   | "financial-ai-research"
   | "banking-technology"
   | "solution-architecture"
-  | "market-trends"
-  | "professional-growth";
+  | "market-trends";
 
 export const BLOG_CATEGORIES: BlogCategoryKey[] = [
   "japan-fintech-ecosystem",
@@ -53,7 +52,6 @@ export const BLOG_CATEGORIES: BlogCategoryKey[] = [
   "banking-technology",
   "solution-architecture",
   "market-trends",
-  "professional-growth",
 ];
 
 export type BlogPostEntry = {

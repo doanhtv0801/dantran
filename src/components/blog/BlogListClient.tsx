@@ -140,8 +140,15 @@ export default function BlogListClient({ posts }: { posts: BlogPostEntry[] }) {
           />
         </div>
 
+        {/* An empty filteredPosts can mean two different things: a real
+            search/filter that matched nothing (show the honest no-results
+            message), or simply that the only published post is already
+            shown above as the pinned featured card, with nothing left for
+            the regular grid (show neither a message nor an empty grid). */}
         {filteredPosts.length === 0 ? (
-          <p className="text-base text-muted">{blog.noResultsLabel}</p>
+          (activeCategory || query.trim()) && (
+            <p className="text-base text-muted">{blog.noResultsLabel}</p>
+          )
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8">
             {filteredPosts.map((post) => {

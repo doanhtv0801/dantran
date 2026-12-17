@@ -867,7 +867,6 @@ const en: Content = {
       "banking-technology": "Banking Technology",
       "solution-architecture": "Solution Architecture",
       "market-trends": "Market Trends",
-      "professional-growth": "Professional Growth",
     },
   },
   contact: {

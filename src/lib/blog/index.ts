@@ -14,7 +14,6 @@
 // a client component.
 import "server-only";
 import { BlogPostEntry } from "@/types/blog";
-import deepPracticeMasterAnySkill from "./posts/deep-practice-master-any-skill";
 import japanFintechLandscape from "./posts/japan-fintech-landscape";
 import milizeCompanyDeepDive from "./posts/milize-company-deep-dive";
 import finatextCompanyDeepDiveOutline from "./posts/finatext-company-deep-dive-outline";
@@ -31,7 +30,6 @@ import layerxCompanyDeepDiveOutline from "./posts/layerx-company-deep-dive-outli
 // Academy lessons. Flip `status` to "published" only with explicit
 // editorial approval.
 const allPosts: BlogPostEntry[] = [
-  deepPracticeMasterAnySkill,
   japanFintechLandscape,
   milizeCompanyDeepDive,
   finatextCompanyDeepDiveOutline,

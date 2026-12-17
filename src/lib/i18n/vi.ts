@@ -805,7 +805,6 @@ const vi: Content = {
       "banking-technology": "Công nghệ ngân hàng",
       "solution-architecture": "Kiến trúc giải pháp",
       "market-trends": "Xu hướng thị trường",
-      "professional-growth": "Phát triển nghề nghiệp",
     },
   },
   contact: {

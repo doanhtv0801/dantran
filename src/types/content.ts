@@ -334,7 +334,6 @@ export type Content = {
       "banking-technology": string;
       "solution-architecture": string;
       "market-trends": string;
-      "professional-growth": string;
     };
   };
   contact: {

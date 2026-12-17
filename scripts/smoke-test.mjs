@@ -61,7 +61,7 @@ const ROUTES = [
   { path: "/masterclasses", expect: "Masterclass Library" },
   { path: "/contact", expect: "Contact" },
   { path: "/blog", expect: "FinTech Insights" },
-  { path: "/blog/deep-practice-master-any-skill", expect: "Deep Practice" },
+  { path: "/blog/japan-fintech-landscape", expect: "Japan FinTech Landscape" },
   { path: "/robots.txt", expect: "Sitemap" },
   { path: "/sitemap.xml", expect: "<urlset" },
 ];

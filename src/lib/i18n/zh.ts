@@ -738,7 +738,6 @@ const zh: Content = {
       "banking-technology": "银行科技",
       "solution-architecture": "解决方案架构",
       "market-trends": "市场趋势",
-      "professional-growth": "职业发展",
     },
   },
   contact: {

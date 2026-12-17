@@ -992,15 +992,18 @@ async function main() {
       }
 
       // --- 22. FinTech Market Intelligence: Blog category/search/SEO/draft-exclusion checks ---
-      // Of the 4 new research articles, only the Japan FinTech Landscape
-      // pillar piece and the MILIZE Company Deep Dive are prepared for
-      // owner review (brief §9) — this script temporarily publishes just
-      // those two (flipBlogPostsToPublishedForPreview(), called in
-      // main() before the build) so their real, statically-generated
-      // pages can be checked end-to-end. The Finatext/LayerX outlines
-      // stay in draft status for this entire run and must still 404 and
-      // stay out of every public listing/sitemap, exactly like a normal
-      // unapproved draft.
+      // Of the 4 new research articles, the Japan FinTech Landscape
+      // pillar piece is now genuinely, owner-approved published
+      // (status: "published" on disk — no flip needed), and the MILIZE
+      // Company Deep Dive is still prepared for a separate owner review:
+      // flipBlogPostsToPublishedForPreview() (called in main() before
+      // the build) recognizes an already-published file and leaves it
+      // untouched, so it only still needs to temporarily flip MILIZE for
+      // this one test run. Either way, both slugs' real, statically-
+      // generated pages can be checked end-to-end below. The
+      // Finatext/LayerX outlines stay in draft status for this entire
+      // run and must still 404 and stay out of every public
+      // listing/sitemap, exactly like a normal unapproved draft.
       const STILL_DRAFT_SLUGS = ["finatext-company-deep-dive-outline", "layerx-company-deep-dive-outline"];
       const PREVIEW_SLUGS = ["japan-fintech-landscape", "milize-company-deep-dive-ai-engineering"];
       {
@@ -1036,29 +1039,18 @@ async function main() {
           }
         });
 
-        await check("Blog category filter narrows results and the search box filters by text", async () => {
+        await check("Blog search box shows an honest no-results state and finds matches by title substring", async () => {
           await page.goto(`${BASE}/blog`, { waitUntil: "load" });
-          // The one real published post ("Deep Practice...") is under
-          // Professional Growth — clicking that category button must
-          // keep it visible; clicking "All" must also keep it visible.
-          const categoryButton = page.getByRole("button", { name: "Professional Growth" });
-          assert(await categoryButton.count() > 0, "expected a Professional Growth category filter button");
-          await categoryButton.click();
-          assert(
-            await page.getByText("Deep Practice: How to Master Almost Any Skill").count() > 0,
-            "expected the real published post to remain visible under its own category"
-          );
-
           const searchBox = page.getByPlaceholder("Search articles…");
           await searchBox.fill("zzz_no_such_article_xyz");
           assert(
             await page.getByText("No articles match your search.").count() > 0,
             "expected the honest no-results message for a query that matches nothing"
           );
-          await searchBox.fill("Deep Practice");
+          await searchBox.fill("Japan FinTech Landscape");
           assert(
-            await page.getByText("Deep Practice: How to Master Almost Any Skill").count() > 0,
-            "expected search to find the real post by a title substring"
+            (await page.getByText("Japan FinTech Landscape 2026").count()) > 0,
+            "expected search to find the real published post by a title substring"
           );
         });
 
@@ -1100,7 +1092,7 @@ async function main() {
         );
 
         await check("Published blog post has OG/Twitter/canonical metadata and Article JSON-LD", async () => {
-          await page.goto(`${BASE}/blog/deep-practice-master-any-skill`, { waitUntil: "load" });
+          await page.goto(`${BASE}/blog/japan-fintech-landscape`, { waitUntil: "load" });
           const body = await page.content();
           for (const marker of [
             'rel="canonical"',

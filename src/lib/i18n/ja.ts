@@ -754,7 +754,6 @@ const ja: Content = {
       "banking-technology": "バンキングテクノロジー",
       "solution-architecture": "ソリューションアーキテクチャ",
       "market-trends": "市場動向",
-      "professional-growth": "キャリア成長",
     },
   },
   contact: {
