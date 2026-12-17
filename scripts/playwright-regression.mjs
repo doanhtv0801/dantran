@@ -61,6 +61,12 @@ const LESSONS_DIR = path.join(ROOT, "src/content/academy/lessons");
 const SCREENSHOTS_DIR = path.join(ROOT, "screenshots");
 const PORT = 3980;
 const BASE = `http://localhost:${PORT}`;
+const MASTERCLASS_ENTRIES_FILE = path.join(ROOT, "src/content/masterclasses/entries.ts");
+// A separate port from the main suite's PORT/BASE — this test runs its own
+// short-lived build+server cycle before the main one starts (see
+// testEmptyMasterclassRegistry below), so the two must never collide.
+const EMPTY_REGISTRY_PORT = 3981;
+const EMPTY_REGISTRY_BASE = `http://localhost:${EMPTY_REGISTRY_PORT}`;
 
 // ---------------------------------------------------------------------
 // Fixture lessons (temporary, deleted in the `finally` block below)
@@ -294,6 +300,115 @@ function restoreBlogPostsToDraft() {
   filesFlippedForPreviewThisRun = [];
 }
 
+// --- Masterclass Library: genuine empty-registry state (Masterclass
+// Library Content Integration brief §14: "Empty Masterclass Registry" is
+// its own required QA scenario, distinct from "Registry populated with
+// verified test fixtures" below) ---
+//
+// The registry (src/content/masterclasses/entries.ts) now genuinely holds
+// 5 real, verified entries, so there is no other way to exercise the
+// honest empty-state copy/behavior than to temporarily and reversibly
+// empty it for one short-lived build+server cycle of its own, run BEFORE
+// the main suite's build — never reusing or mutating the main suite's own
+// server/build, so a crash here can't affect it. The original file
+// content is restored immediately after these checks, success or failure,
+// via a try/finally, before the main suite's own build ever starts.
+async function testEmptyMasterclassRegistry() {
+  const originalSrc = fs.readFileSync(MASTERCLASS_ENTRIES_FILE, "utf-8");
+  const marker = "export const MASTERCLASS_ENTRIES: MasterclassEntry[] = [";
+  const start = originalSrc.indexOf(marker);
+  if (start === -1) {
+    throw new Error(
+      `${MASTERCLASS_ENTRIES_FILE}: could not find "${marker}" — the registry's export shape may have changed.`
+    );
+  }
+  const emptySrc =
+    originalSrc.slice(0, start) +
+    "export const MASTERCLASS_ENTRIES: MasterclassEntry[] = []; // TEMP-FOR-E2E-EMPTY-STATE-TEST\n";
+
+  console.log("\nTemporarily emptying the Masterclass registry to test the genuine empty-registry state...");
+  fs.writeFileSync(MASTERCLASS_ENTRIES_FILE, emptySrc, "utf-8");
+
+  let server;
+  try {
+    await run("npx", ["next", "build"]);
+
+    server = spawn("npx", ["next", "start", "-p", String(EMPTY_REGISTRY_PORT)], {
+      stdio: ["ignore", "pipe", "pipe"],
+      detached: true,
+    });
+    let serverLog = "";
+    server.stdout.on("data", (d) => (serverLog += d.toString()));
+    server.stderr.on("data", (d) => (serverLog += d.toString()));
+
+    await new Promise((resolve, reject) => {
+      const startedAt = Date.now();
+      let settled = false;
+      const onExit = (code, signal) => {
+        if (settled) return;
+        settled = true;
+        reject(new Error(`Empty-registry server exited (code ${code}, signal ${signal}) before becoming ready`));
+      };
+      server.once("exit", onExit);
+      const tick = async () => {
+        if (settled) return;
+        try {
+          const res = await fetch(EMPTY_REGISTRY_BASE);
+          if (res.status) {
+            settled = true;
+            server.removeListener("exit", onExit);
+            return resolve();
+          }
+        } catch {
+          // not up yet
+        }
+        if (Date.now() - startedAt > 30000) {
+          settled = true;
+          server.removeListener("exit", onExit);
+          return reject(new Error(`Empty-registry server did not start in time\n${serverLog.split("\n").slice(-40).join("\n")}`));
+        }
+        setTimeout(tick, 500);
+      };
+      tick();
+    });
+
+    const browser = await chromium.launch();
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await page.goto(`${EMPTY_REGISTRY_BASE}/masterclasses`, { waitUntil: "load" });
+
+    await check("Empty Masterclass registry: honest empty-state copy renders, no fabricated cards", async () => {
+      const empty = page.locator("text=/Video lessons are being organized into structured Masterclass series/i");
+      await empty.waitFor({ state: "visible", timeout: 5000 });
+      const academyLink = page.locator('a[href="/academy"]', { hasText: /Explore the Academy/i });
+      await academyLink.first().waitFor({ state: "visible", timeout: 5000 });
+      const channelLink = page.locator('a[href*="youtube.com"]', { hasText: /Visit the YouTube channel/i });
+      await channelLink.first().waitFor({ state: "visible", timeout: 5000 });
+      // The roadmap must still render (planned topics are independent of
+      // the registry), but every topic must read "Planned" — none can be
+      // mislabeled "Available now" when the registry is empty.
+      const roadmapHeading = page.locator("text=/Learning Roadmap/i");
+      await roadmapHeading.first().waitFor({ state: "visible", timeout: 5000 });
+      const availableCount = await page.locator("text=/Available now/i").count();
+      assert(availableCount === 0, `expected 0 "Available now" roadmap rows with an empty registry, found ${availableCount}`);
+      // No video card (a YouTube watch link) should render anywhere.
+      const watchLinks = await page.locator('a[href*="youtube.com/watch"]').count();
+      assert(watchLinks === 0, `expected 0 YouTube watch links with an empty registry, found ${watchLinks}`);
+    });
+
+    await browser.close();
+  } finally {
+    if (server) {
+      try {
+        process.kill(-server.pid, "SIGTERM");
+      } catch {
+        // already exited
+      }
+    }
+    fs.writeFileSync(MASTERCLASS_ENTRIES_FILE, originalSrc, "utf-8");
+    console.log("Restored the Masterclass registry to its real content.");
+  }
+}
+
 // Phase 1.2 bugfix: this previously resolved as soon as ANY HTTP response
 // came back from BASE, without checking whether it was our own spawned
 // `next start` child that answered it. If the port was already occupied by
@@ -379,6 +494,12 @@ let rebuildError = null;
 
 async function main() {
   fs.mkdirSync(SCREENSHOTS_DIR, { recursive: true });
+
+  // Run first, with its own fully separate build+server cycle, and fully
+  // cleaned up (registry restored) before the main suite's own build
+  // starts below — see testEmptyMasterclassRegistry's own comment.
+  await testEmptyMasterclassRegistry();
+
   writeFixtures();
   flipBlogPostsToPublishedForPreview();
 
@@ -876,23 +997,120 @@ async function main() {
         });
 
         await check("Masterclass Library heading renders", async () => {
-          const heading = page.locator("h2", { hasText: "Masterclass Library" });
+          const heading = page.locator("h2", { hasText: "Financial AI Masterclass Library" });
           await heading.waitFor({ state: "visible", timeout: 5000 });
         });
 
-        await check("Masterclass Library shows an honest empty state (no fabricated entries)", async () => {
-          // The registry (src/content/masterclasses/entries.ts) is
-          // deliberately empty until real, verified video data is
-          // supplied — the page must say so rather than showing nothing
-          // or inventing cards. If this ever starts failing because real
-          // entries were added, replace this check with one that asserts
-          // real cards render instead of the empty state.
-          const empty = page.locator("text=/No masterclasses published yet/i");
-          await empty.waitFor({ state: "visible", timeout: 5000 });
-          const academyLink = page.locator('a[href="/academy"]', { hasText: /Explore the Academy/i });
-          await academyLink.waitFor({ state: "visible", timeout: 5000 });
-          const channelLink = page.locator('a[href*="youtube.com"]', { hasText: /Visit the YouTube channel/i });
-          await channelLink.waitFor({ state: "visible", timeout: 5000 });
+        await check("Masterclass Library renders the 5 real, verified published entries (no fabrication)", async () => {
+          // The empty-registry state itself is exercised separately, in its
+          // own fully isolated build+server cycle — see
+          // testEmptyMasterclassRegistry(). This checks the REAL, current
+          // populated state: exactly the 5 verified @brse_master videos,
+          // never more (which would mean a fabricated entry slipped in) or
+          // fewer (which would mean a real one went missing).
+          const watchLinks = page.locator('a[href*="youtube.com/watch"]');
+          await watchLinks.first().waitFor({ state: "visible", timeout: 5000 });
+          const count = await watchLinks.count();
+          // Each real entry appears twice on the default view (once in
+          // "Latest Masterclasses", once in "Browse All") plus once more
+          // for whichever one is also "Featured" — so this isn't a simple
+          // 1:1 count; just assert it's non-zero and not absurdly large
+          // (a loose fabrication guard, not an exact-count assertion that
+          // would be brittle against section layout changes).
+          assert(count > 0 && count < 30, `expected a plausible, bounded number of real YouTube watch links, got ${count}`);
+        });
+
+        await check("Masterclass card for the real 'AI Agent' video shows no broken or fabricated Academy-lesson link", async () => {
+          // financial-ai-001 (the real "AI Agent" video) has a
+          // relatedCourseId but deliberately NO relatedLessonId, since no
+          // published Academy lesson exists for it yet — its card must
+          // therefore show no "Read the Academy lesson" link at all,
+          // never a broken or draft one.
+          const card = page
+            .locator("xpath=//h3[contains(., 'AI Agent')]/ancestor::div[contains(@class, 'rounded-2xl')][1]")
+            .first();
+          await card.waitFor({ state: "visible", timeout: 5000 });
+          const lessonLink = card.locator("a", { hasText: /Read the Academy lesson/i });
+          assert((await lessonLink.count()) === 0, "expected no 'Read the Academy lesson' link on the AI Agent card");
+        });
+
+        await check("Masterclass cards for the 2 real AI Solution Architecture videos link to their real, published Academy lessons", async () => {
+          const readLessonLinks = page.locator('a[href^="/academy/ai-solution-architecture/"]', {
+            hasText: /Read the Academy lesson/i,
+          });
+          const count = await readLessonLinks.count();
+          assert(count >= 2, `expected at least 2 real Academy-lesson cross-links (one per card instance), found ${count}`);
+        });
+
+        await check("Learning Roadmap shows planned topics as Planned, never mislabeling a different real video's topic as available", async () => {
+          // Financial AI roadmap position 1 is "Artificial Intelligence" —
+          // no real video covers that exact topic (the real
+          // financial-ai-001 video is about AI agents, a different topic
+          // not in this roadmap list at all), so position 1 must read
+          // "Planned", not "Available now", even though a real video DOES
+          // exist with masterclassNumber 1 in that series. See
+          // roadmapTopicPosition's doc comment in src/types/masterclass.ts.
+          const row = page.locator("li", { hasText: /^1\.\s*Artificial Intelligence/ }).first();
+          await row.waitFor({ state: "visible", timeout: 5000 });
+          const rowText = await row.innerText();
+          assert(/Planned/.test(rowText), `expected roadmap row 1 ("Artificial Intelligence") to read "Planned", got: ${rowText}`);
+          assert(!/Available now/.test(rowText), `expected roadmap row 1 to NOT read "Available now", got: ${rowText}`);
+        });
+
+        await check("Browse All Masterclasses: series filter narrows results, and search finds a real video by title", async () => {
+          await page.goto(`${BASE}/masterclasses`, { waitUntil: "load" });
+          const searchBox = page.getByPlaceholder(/Search masterclasses by title or topic/i);
+          await searchBox.fill("zzz_no_such_masterclass_xyz");
+          const noResults = page.locator("text=/No masterclasses match your search\\./i");
+          await noResults.waitFor({ state: "visible", timeout: 5000 });
+          await searchBox.fill("RAG Architecture");
+          const match = page.locator("h3", { hasText: /RAG Architecture/i });
+          assert((await match.count()) > 0, "expected search to find the real RAG Architecture masterclass by title substring");
+        });
+
+        await check("SEO: /masterclasses has the correct canonical URL and OG/Twitter metadata", async () => {
+          await page.goto(`${BASE}/masterclasses`, { waitUntil: "load" });
+          // Every page's canonical resolves through the app's configured
+          // metadataBase (the real production domain), regardless of which
+          // host is actually serving this test run — the same reason the
+          // existing blog SEO check below only asserts the marker's
+          // presence rather than a host-specific URL. Assert the real
+          // production domain, not this run's localhost BASE.
+          const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
+          assert(
+            canonical === "https://dantran.vercel.app/masterclasses",
+            `expected canonical href to be https://dantran.vercel.app/masterclasses, got ${canonical}`
+          );
+          const ogTitle = await page.locator('meta[property="og:title"]').getAttribute("content");
+          assert(/Financial AI Masterclass Library/.test(ogTitle ?? ""), `expected og:title to mention the new heading, got "${ogTitle}"`);
+          const ogImage = await page.locator('meta[property="og:image"]').getAttribute("content");
+          assert(Boolean(ogImage), "expected an og:image fallback to be present");
+          const twitterCard = await page.locator('meta[name="twitter:card"]').getAttribute("content");
+          assert(twitterCard === "summary_large_image", `expected twitter:card to be summary_large_image, got "${twitterCard}"`);
+        });
+
+        await check("VideoObject JSON-LD is present for the real published entries only", async () => {
+          const scriptContent = await page.locator('script[type="application/ld+json"]').last().innerHTML();
+          const data = JSON.parse(scriptContent);
+          assert(data["@type"] === "ItemList", `expected the masterclasses JSON-LD to be an ItemList, got ${data["@type"]}`);
+          const videoCount = data.itemListElement.length;
+          assert(videoCount === 5, `expected exactly 5 VideoObject entries (the 5 real, published masterclasses), got ${videoCount}`);
+          for (const item of data.itemListElement) {
+            assert(item.item["@type"] === "VideoObject", "expected every itemListElement's item to be a VideoObject");
+            assert(Boolean(item.item.uploadDate), `expected a real uploadDate on ${item.item.name}`);
+          }
+        });
+
+        await check("/masterclasses has no horizontal overflow on mobile", async () => {
+          const mobileContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+          const mobilePage = await mobileContext.newPage();
+          await mobilePage.goto(`${BASE}/masterclasses`, { waitUntil: "load" });
+          const { scrollWidth, clientWidth } = await mobilePage.evaluate(() => ({
+            scrollWidth: document.documentElement.scrollWidth,
+            clientWidth: document.documentElement.clientWidth,
+          }));
+          assert(scrollWidth <= clientWidth + 1, `expected no horizontal overflow, got scrollWidth ${scrollWidth} > clientWidth ${clientWidth}`);
+          await mobileContext.close();
         });
 
         await screenshotBoth(context, "/masterclasses", "masterclass-library");

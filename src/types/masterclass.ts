@@ -58,9 +58,53 @@ export type MasterclassEntry = {
   relatedCompetencies?: string[];
   tags: string[];
   status: MasterclassStatus;
+  /** Set ONLY when this real video has been deliberately confirmed to
+   * cover the exact curriculum topic at this position in its series'
+   * Learning Roadmap (src/content/masterclasses/roadmap.ts) — a manual,
+   * reviewed judgment call, never derived automatically from
+   * masterclassNumber. The two numbers often coincide but are NOT the
+   * same thing: masterclassNumber is this creator's own real publish
+   * sequence, while a roadmap position is this site's own proposed
+   * curriculum slot. A real video can have masterclassNumber 1 while
+   * covering a topic that isn't in the roadmap list at all (this
+   * happened for real — see financial-ai-001 in entries.ts, whose
+   * masterclassNumber is 1 but which has no roadmapTopicPosition,
+   * because its actual topic, AI agents, isn't one of the Financial AI
+   * series' 10 listed topics). Leave unset whenever that confirmation
+   * hasn't genuinely been made — an incorrect guess here would mislabel
+   * a still-planned topic as already available. */
+  roadmapTopicPosition?: number;
 };
 
 export type MasterclassSeriesWithStats = MasterclassSeries & {
   publishedCount: number;
   entries: MasterclassEntry[];
+};
+
+/**
+ * A single planned curriculum topic in a series' Learning Roadmap — not a
+ * MasterclassEntry, deliberately. The Masterclass Library Content
+ * Integration brief asks for 10 planned topics per priority series as a
+ * curriculum preview ("these are curriculum topics, not verified published
+ * videos"), the same way src/content/academy/courses.ts's plannedTopics
+ * previews a course's future shape without pretending those lessons
+ * already exist. Giving each of these a fake MasterclassEntry (a fake id,
+ * slug, masterclassNumber, and an empty youtubeVideoId) would itself risk
+ * looking like fabricated inventory — the type's own doc comment already
+ * warns against exactly that. A roadmap topic becomes a real
+ * MasterclassEntry only once an actual verified video exists for it.
+ */
+export type LearningRoadmapTopic = {
+  /** The topic's position in this series' planned curriculum (1-indexed) — independent of any MasterclassEntry.masterclassNumber, since a real published video's actual number doesn't always land on the same topic this roadmap position describes (see the integration report for where that happened). */
+  position: number;
+  /** Topic title, exactly as written in the curriculum brief. English
+   * only — never a fabricated translation (the brief is explicit that
+   * English is the primary language of the educational content itself,
+   * distinct from this site's translated UI chrome). */
+  title: string;
+};
+
+export type LearningRoadmapSeries = {
+  seriesId: string;
+  topics: LearningRoadmapTopic[];
 };

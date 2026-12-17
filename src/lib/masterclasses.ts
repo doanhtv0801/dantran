@@ -1,6 +1,12 @@
 import { MASTERCLASS_SERIES, getSeriesById } from "@/content/masterclasses/series";
 import { MASTERCLASS_ENTRIES } from "@/content/masterclasses/entries";
-import type { MasterclassEntry, MasterclassSeriesWithStats, MasterclassStatus } from "@/types/masterclass";
+import { LEARNING_ROADMAP } from "@/content/masterclasses/roadmap";
+import type {
+  LearningRoadmapTopic,
+  MasterclassEntry,
+  MasterclassSeriesWithStats,
+  MasterclassStatus,
+} from "@/types/masterclass";
 import { getCourseBySlug } from "@/content/academy/courses";
 import { loadAllLessons } from "@/lib/academy";
 
@@ -139,6 +145,43 @@ export function getLatestMasterclasses(limit?: number): MasterclassEntry[] {
     (b.publishedAt ?? "").localeCompare(a.publishedAt ?? "")
   );
   return limit ? sorted.slice(0, limit) : sorted;
+}
+
+/** The single most-recently-published masterclass, for the Library's
+ * "Featured Masterclass" section — never an empty placeholder (brief
+ * §7-B: "Do not render an empty placeholder or fabricated video"). The
+ * section itself is simply omitted by the UI when this returns
+ * undefined. */
+export function getFeaturedMasterclass(): MasterclassEntry | undefined {
+  return getLatestMasterclasses(1)[0];
+}
+
+export type RoadmapTopicWithStatus = LearningRoadmapTopic & {
+  /** The real, published MasterclassEntry that already covers this exact
+   * curriculum slot, if any — found by matching the real entry's
+   * masterclassNumber to the topic's position within the same series.
+   * A real video whose own number doesn't line up with any topic
+   * position (see roadmap.ts's doc comment) simply isn't matched to one
+   * here; it still appears in the series' own published entries list,
+   * just not flagged against a specific roadmap row. */
+  publishedEntry?: MasterclassEntry;
+};
+
+/** Each series' Learning Roadmap, with every topic cross-referenced
+ * against the real, published registry so the UI can show which topics
+ * already have a real video versus which are still planned — never
+ * labeling a planned topic as available (brief §7-F / §10). */
+export function getLearningRoadmapWithStatus(seriesId: string): RoadmapTopicWithStatus[] {
+  const roadmap = LEARNING_ROADMAP.find((s) => s.seriesId === seriesId);
+  if (!roadmap) return [];
+  const published = getPublishedMasterclasses().filter((e) => e.seriesId === seriesId);
+  return roadmap.topics.map((topic) => ({
+    ...topic,
+    // Deliberately matched on roadmapTopicPosition, never
+    // masterclassNumber — see that field's doc comment in
+    // src/types/masterclass.ts for a real case where the two diverge.
+    publishedEntry: published.find((e) => e.roadmapTopicPosition === topic.position),
+  }));
 }
 
 export type MasterclassFilter = {
