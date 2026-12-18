@@ -53,6 +53,9 @@ jobs:
       - name: YouTube integration fixtures (mocked, no real network call)
         run: npm run test:youtube
 
+      - name: Financial simulation tests
+        run: npm run test:life-planner
+
       - name: Production build
         run: npm run build
 
@@ -90,3 +93,6 @@ jobs:
       # explanation.
       - name: Run Playwright regression suite
         run: npm run test:e2e
+
+      - name: Financial Lab browser regression
+        run: npm run test:life-planner:browser

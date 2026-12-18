@@ -82,6 +82,7 @@ export type Content = {
     home: string;
     academy: string;
     masterclasses: string;
+    lab: string;
     insights: string;
     about: string;
     competencies: string;

@@ -10,6 +10,7 @@ const zh: Content = {
     home: "首页",
     academy: "学院",
     masterclasses: "大师课",
+    lab: "实验室",
     insights: "洞察",
     about: "关于我",
     competencies: "核心能力",
@@ -185,8 +186,9 @@ const zh: Content = {
       },
       {
         title: "Financial AI 解决方案实验室",
-        description: "探索Financial AI产品构想的可运行原型。",
-        status: "roadmap",
+        description: "交互式财务模拟器和独立的Financial AI原型。",
+        status: "available",
+        href: "/lab",
       },
       {
         title: "Financial AI 研究",

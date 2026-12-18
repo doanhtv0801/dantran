@@ -10,6 +10,7 @@ const vi: Content = {
     home: "Trang chủ",
     academy: "Học viện",
     masterclasses: "Masterclass",
+    lab: "Lab",
     insights: "Blog",
     about: "Giới thiệu",
     competencies: "Năng lực cốt lõi",
@@ -211,8 +212,9 @@ const vi: Content = {
       },
       {
         title: "Phòng Thí Nghiệm Giải Pháp Financial AI",
-        description: "Các bản thử nghiệm khám phá ý tưởng sản phẩm Financial AI.",
-        status: "roadmap",
+        description: "Công cụ mô phỏng tài chính tương tác và các thử nghiệm Financial AI độc lập.",
+        status: "available",
+        href: "/lab",
       },
       {
         title: "Nghiên Cứu Financial AI",

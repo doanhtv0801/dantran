@@ -26,6 +26,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/masterclasses",
     "/contact",
     "/blog",
+    "/lab",
+    "/lab/ai-life-planner",
   ].map((route) => ({
     url: `${BASE_URL}${route}`,
     lastModified: new Date(),

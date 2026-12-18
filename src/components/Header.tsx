@@ -16,6 +16,7 @@ export default function Header() {
     { key: "academy" as const, href: "/academy" },
     { key: "masterclasses" as const, href: "/masterclasses" },
     { key: "insights" as const, href: "/blog" },
+    { key: "lab" as const, href: "/lab" },
   ];
 
   const aboutGroup = [
@@ -36,7 +37,7 @@ export default function Header() {
           <span className="hidden sm:inline">Dan Tran</span>
         </Link>
 
-        <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-foreground/80">
+        <nav className="hidden lg:flex items-center gap-4 xl:gap-5 text-sm font-medium text-foreground/80">
           {primaryLinks.map(({ key, href }) => (
             <Link key={key} href={href} className="hover:text-foreground transition-colors">
               {t.nav[key]}
@@ -84,7 +85,7 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-3">
-          <SocialLinks className="hidden sm:flex" />
+          <SocialLinks className="hidden xl:flex" />
           <div className="hidden sm:flex items-center rounded-full border border-border p-1 text-xs font-semibold">
             {locales.map((l) => (
               <button
@@ -100,7 +101,7 @@ export default function Header() {
             ))}
           </div>
           <button
-            className="md:hidden flex h-9 w-9 items-center justify-center rounded-full border border-border"
+            className="lg:hidden flex h-9 w-9 items-center justify-center rounded-full border border-border"
             onClick={() => setOpen((v) => !v)}
             aria-label="Toggle menu"
             aria-expanded={open}
@@ -115,7 +116,7 @@ export default function Header() {
       </Container>
 
       {open && (
-        <div className="md:hidden border-t border-border bg-background">
+        <div className="lg:hidden border-t border-border bg-background">
           <Container className="flex flex-col py-4 gap-1">
             {[...primaryLinks, ...aboutGroup, { key: "contact" as const, href: "/contact" }].map(
               ({ key, href }) => (

@@ -13,8 +13,10 @@
     "pretest:smoke": "next build",
     "test:security": "node scripts/test-markdown-security.mjs",
     "test:youtube": "node scripts/test-youtube-integration.mjs",
+    "test:life-planner": "node --experimental-strip-types --test scripts/test-life-planner.mjs",
+    "test:life-planner:browser": "node scripts/test-life-planner-browser.mjs",
     "test:e2e": "node scripts/playwright-regression.mjs",
-    "verify": "npm run lint && npm run typecheck && npm run validate:content && npm run test:security && npm run test:youtube && npm run build"
+    "verify": "npm run lint && npm run typecheck && npm run validate:content && npm run test:security && npm run test:youtube && npm run test:life-planner && npm run build"
   },
   "dependencies": {
     "gray-matter": "^4.0.3",

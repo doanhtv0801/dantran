@@ -10,6 +10,7 @@ const en: Content = {
     home: "Home",
     academy: "Academy",
     masterclasses: "Masterclasses",
+    lab: "Lab",
     insights: "Insights",
     about: "About",
     competencies: "Competencies",
@@ -211,8 +212,9 @@ const en: Content = {
       },
       {
         title: "Financial AI Solutions Lab",
-        description: "Working prototypes exploring Financial AI product ideas.",
-        status: "roadmap",
+        description: "Interactive financial planning simulator and independent Financial AI prototypes.",
+        status: "available",
+        href: "/lab",
       },
       {
         title: "Financial AI Research",
