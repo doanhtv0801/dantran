@@ -29,7 +29,13 @@ export async function generateMetadata({
   return {
     title: tr.title,
     description: tr.excerpt,
-    alternates: { canonical: `/blog/${slug}` },
+    alternates: {
+      canonical: `/blog/${slug}`,
+      // Reciprocal hreflang only when a real Vietnamese translation
+      // exists for this slug — an untranslated article has no indexable
+      // VI counterpart to point to yet.
+      ...(post.translations.vi ? { languages: { en: `/blog/${slug}`, vi: `/vi/blog/${slug}` } } : {}),
+    },
     openGraph: {
       type: "article",
       siteName: "Dan Tran",
@@ -106,6 +112,7 @@ export default async function BlogPostPage({
         relatedPosts={relatedPosts}
         companyDirectorySlot={usesCompanyDirectory ? <CompanyDirectoryTable /> : undefined}
         segmentBreakdownSlot={usesSegmentBreakdown ? <SegmentBreakdownList /> : undefined}
+        alternateLanguageHref={post.translations.vi ? `/vi/blog/${slug}` : undefined}
       />
     </>
   );

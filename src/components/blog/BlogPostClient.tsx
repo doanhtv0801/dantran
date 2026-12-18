@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
 import { BlogPostEntry } from "@/types/blog";
 import { estimateReadingMinutes } from "@/lib/blog/utils";
+import { Locale } from "@/lib/i18n";
+import { Content } from "@/types/content";
 import { Container, Tag, RelatedContent } from "../ui";
 
 const INTL_LOCALE: Record<string, string> = {
@@ -19,6 +21,10 @@ export default function BlogPostClient({
   relatedPosts,
   companyDirectorySlot,
   segmentBreakdownSlot,
+  localeOverride,
+  basePath = "/blog",
+  backHref = "/blog",
+  alternateLanguageHref,
 }: {
   post: BlogPostEntry;
   // Resolved server-side (getRelatedPosts touches the server-only post
@@ -32,8 +38,22 @@ export default function BlogPostClient({
   // when the post's content actually uses that block type.
   companyDirectorySlot?: ReactNode;
   segmentBreakdownSlot?: ReactNode;
+  // `localeOverride` lets a Server Component (src/app/vi/blog/[slug]/page.tsx)
+  // force deterministic Vietnamese SSR — chrome strings and content
+  // selection — independent of the visitor's client-side stored locale.
+  // Additive and optional: /blog/[slug]/page.tsx omits it entirely and
+  // keeps its exact original behavior. `basePath`/`backHref` let related-
+  // article and back links point within the /vi/blog subtree instead.
+  // `alternateLanguageHref`, when present, renders a small EN/VI switcher
+  // link to this same article's equivalent URL in the other language.
+  localeOverride?: { locale: Locale; t: Content };
+  basePath?: string;
+  backHref?: string;
+  alternateLanguageHref?: string;
 }) {
-  const { t, locale } = useLanguage();
+  const clientLanguage = useLanguage();
+  const locale = localeOverride?.locale ?? clientLanguage.locale;
+  const t = localeOverride?.t ?? clientLanguage.t;
   const { blog } = t;
   const tr = post.translations[locale] ?? post.translations.en;
   // estimateReadingMinutes is a pure function with no post-file import —
@@ -51,12 +71,22 @@ export default function BlogPostClient({
   return (
     <article className="pt-36 pb-20 sm:pt-44 sm:pb-28">
       <Container className="max-w-3xl">
-        <Link
-          href="/blog"
-          className="text-sm font-semibold text-brand hover:text-foreground transition-colors"
-        >
-          {t.blog.backLabel}
-        </Link>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Link
+            href={backHref}
+            className="text-sm font-semibold text-brand hover:text-foreground transition-colors"
+          >
+            {blog.backLabel}
+          </Link>
+          {alternateLanguageHref && (
+            <Link
+              href={alternateLanguageHref}
+              className="text-sm font-semibold text-foreground/60 hover:text-brand transition-colors"
+            >
+              {locale === "vi" ? blog.viewInEnglishLabel ?? "English" : blog.viewInVietnameseLabel ?? "Tiếng Việt"}
+            </Link>
+          )}
+        </div>
 
         <div className="flex flex-wrap items-center gap-2 text-sm text-muted mt-8">
           <span>{formatDate(post.date)}</span>
@@ -174,7 +204,7 @@ export default function BlogPostClient({
             heading={blog.relatedArticlesLabel}
             items={relatedPosts.map((p) => ({
               title: (p.translations[locale] ?? p.translations.en).title,
-              href: `/blog/${p.slug}`,
+              href: `${basePath}/${p.slug}`,
             }))}
           />
         )}

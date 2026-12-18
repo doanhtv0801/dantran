@@ -136,6 +136,130 @@ const post: BlogPostEntry = {
         },
       ],
     },
+    vi: {
+      title: "Toàn cảnh FinTech Nhật Bản 2026 — 25 công ty đang định hình tương lai ngành tài chính",
+      excerpt:
+        "Một danh mục nghiên cứu sống, được cập nhật định kỳ về 25 công ty trải rộng trên chín phân khúc của hệ sinh thái FinTech Nhật Bản — từ tài chính nhúng và ngân hàng số đến AI Tài chính, với các nhận định trọng yếu được trích dẫn nguồn riêng và những giới hạn xác minh còn lại được nêu rõ ràng thay vì che giấu.",
+      tags: ["FinTech Nhật Bản", "AI Tài chính", "Nghiên cứu", "Danh mục ngành"],
+      content: [
+        { type: "heading", text: "1. Tóm tắt điều hành" },
+        {
+          type: "paragraph",
+          text: "Ngành công nghệ tài chính của Nhật Bản đã trưởng thành từ một số ít những công ty tiên phong trong lĩnh vực thanh toán di động và tư vấn đầu tư tự động thuở ban đầu, trở thành một hệ sinh thái thực sự đa dạng — các nền tảng tài chính nhúng cung cấp sức mạnh cho tính năng ngân hàng của các công ty khác, tự động hóa vận hành hậu kỳ dựa trên AI, tổng hợp dữ liệu ngân hàng mở, và một làn sóng các startup chiết khấu hóa đơn và công nghệ vay thế chấp giải quyết những vấn đề đặc thù của doanh nghiệp vừa và nhỏ cùng người mua nhà tại Nhật Bản. Bài viết này là phần đầu tiên của một danh mục nghiên cứu theo dõi 25 công ty trải rộng trên chín phân khúc của hệ sinh thái đó, được xây dựng hoàn toàn từ các nguồn công khai — trang web chính thức của công ty, hồ sơ pháp lý với cơ quan quản lý, tài liệu niêm yết trên sàn chứng khoán, và các nguồn báo chí uy tín.",
+        },
+        {
+          type: "paragraph",
+          text: "Đây là một danh sách nghiên cứu gồm 25 tổ chức được lựa chọn, không phải một khảo sát mang tính đại diện thống kê cho toàn bộ thị trường FinTech Nhật Bản, cũng không phải một bảng xếp hạng hay một danh mục đầy đủ, và không có nội dung nào trong bài là lời khuyên đầu tư. Khi một sự kiện không thể được xác minh độc lập — tên pháp lý, tình trạng giấy phép, chi tiết cơ cấu công ty — điều đó được ghi chú rõ ràng thay vì phỏng đoán, và phần Phương pháp nghiên cứu bên dưới phân biệt rõ giữa sự thật công khai đã xác minh, nhận định do chính công ty công bố, phân tích riêng của bài viết này, thông tin chưa được xác minh, và kiến trúc kỹ thuật minh họa (không phải thực tế). Một số mục có lịch sử thực tế đáng lưu ý: WealthNavi đã bị hủy niêm yết khỏi Thị trường Tăng trưởng của Sở Giao dịch Chứng khoán Tokyo vào ngày 4/3/2025, sau đợt chào mua công khai chiếm đa số của MUFG Bank — một sự kiện đã hoàn tất, không phải đang diễn ra; việc niêm yết trên Thị trường Tăng trưởng (mã cổ phiếu 677A) của FOLIO Holdings được dự kiến vào ngày 17/12/2026 theo thông báo tiền niêm yết chính thức của Japan Exchange Group, nhưng nghiên cứu này không thể xác minh độc lập rằng phiên giao dịch đầu tiên thực sự đã hoàn tất đúng lịch trình, do đó được mô tả ở đây là đã lên lịch chứ không phải đã hoàn tất; đợt IPO trên Nasdaq của PayPay (mã cổ phiếu PAYP) được định giá vào ngày 12/3/2026 và chính thức khép lại vào ngày 30/3/2026 sau khi quyền chọn mua thêm cổ phần của các ngân hàng bảo lãnh được thực hiện đầy đủ, theo các thông báo quan hệ nhà đầu tư chính thức của PayPay — thông cáo của chính công ty cho biết số tiền thu ròng về cho PayPay là khoảng 603 triệu USD, một con số chính xác hơn so với quy mô phát hành gộp khoảng 880 triệu USD được đưa tin qua nguồn thứ cấp; và Money Design cùng WealthNavi thường xuyên bị nhầm lẫn với nhau một cách không chính xác trong các bài đưa tin thông thường — đây là hai công ty hoàn toàn không liên quan.",
+        },
+
+        { type: "heading", text: "2. FinTech là gì?" },
+        {
+          type: "paragraph",
+          text: "\"FinTech\" (công nghệ tài chính) mô tả việc ứng dụng phần mềm, dữ liệu, và ngày càng nhiều AI vào các dịch vụ tài chính — thanh toán, cho vay, quản lý tài sản, bảo hiểm, kế toán, và hạ tầng quản lý/định danh nằm bên dưới tất cả những lĩnh vực đó. Nó trải dài từ một ứng dụng thanh toán di động dành cho người tiêu dùng cho đến hạ tầng Banking-as-a-Service (BaaS) vô hình cho phép một công ty phi ngân hàng cung cấp tính năng ngân hàng dưới thương hiệu riêng của mình. Tại Nhật Bản cụ thể, FinTech đã phát triển song song — chứ không phải thay thế — các ngân hàng và công ty chứng khoán lớn đã có từ trước của đất nước này: nhiều công ty trong danh mục này là đối tác, nhà cung cấp, hoặc (ngày càng nhiều) công ty con của những tổ chức lâu đời đó, chứ không đơn thuần là những kẻ phá vỡ thị trường thay thế họ.",
+        },
+
+        { type: "heading", text: "3. Tổng quan hệ sinh thái FinTech Nhật Bản" },
+        {
+          type: "paragraph",
+          text: "Ba đặc điểm cấu trúc nổi bật trên khắp 25 công ty trong danh mục này — đây là những quan sát từ mẫu nghiên cứu cụ thể này, được đưa ra như một góc nhìn để đọc thêm chứ không phải một khẳng định mang tính đại diện thống kê về toàn bộ thị trường FinTech Nhật Bản. Thứ nhất, thói quen sử dụng tiền mặt và giao dịch ngân hàng trực tiếp tồn tại lâu hơn ở Nhật Bản, điều này đã định hình làn sóng FinTech đầu tiên xoay quanh thanh toán mã QR (PayPay, Merpay) và các ngân hàng chỉ hoạt động trên internet (Japan Net Bank — nay là PayPay Bank — và Rakuten Bank đều ra đời trước làn sóng bùng nổ FinTech toàn cầu hơn một thập kỷ). Thứ hai, việc hợp nhất lặp lại thường xuyên trong mẫu nghiên cứu này: một số công ty FinTech ở đây đã bị mua lại hoặc sáp nhập vào các tập đoàn tài chính lớn hơn — WealthNavi bởi MUFG, Paidy bởi PayPal, justInCase Inc. bởi Sony, và MILIZE bước vào liên minh vốn với Yokohama Financial Group. Tính độc lập thường chỉ là một giai đoạn, không phải trạng thái cuối cùng, đối với các công ty trong danh mục này cụ thể. Thứ ba, ranh giới quản lý có ý nghĩa rất lớn: việc được cấp phép như một ngân hàng, đăng ký như một Nhà điều hành Kinh doanh Công cụ Tài chính, hay đăng ký như một đơn vị chuyển tiền là những tình trạng pháp lý hoàn toàn khác nhau với các mức bảo vệ người tiêu dùng khác nhau, và không ít tài liệu công khai của các công ty làm mờ đi sự khác biệt này trong ngôn ngữ tiếp thị. Danh mục này cố gắng không làm như vậy.",
+        },
+        {
+          type: "paragraph",
+          text: "Các tổ chức như Hiệp hội FinTech Nhật Bản (fintechjapan.org) cung cấp chức năng danh mục ngành và vận động chính sách, nhưng tư cách thành viên hiệp hội tự nó không phải là một giấy phép tài chính — một sự khác biệt mà nghiên cứu này xử lý cẩn trọng xuyên suốt, dựa trên việc đối chiếu nguồn với các danh sách tổ chức được cấp phép/đăng ký chính thức của Cơ quan Dịch vụ Tài chính Nhật Bản (FSA).",
+        },
+
+        { type: "heading", text: "4. Phân khúc ngành" },
+        {
+          type: "paragraph",
+          text: "25 công ty trong danh mục này được phân nhóm vào chín phân khúc, theo phân loại chính của từng công ty. Đây là các danh mục làm việc cho nghiên cứu này, không phải một hệ thống phân loại ngành chính thức, và một số công ty thực sự cũng thuộc một phân khúc phụ — được ghi chú riêng trong mục mở rộng của từng công ty trong danh mục bên dưới, và chỉ được tính một lần ở đây, theo phân khúc chính của công ty đó, để các số liệu bên dưới không bao giờ tính trùng một công ty. Bản thân các số liệu này được tính toán trực tiếp từ cùng bộ dữ liệu nền tảng với bảng danh mục, chứ không phải là những con số cố định được duy trì riêng trong phần văn bản này.",
+        },
+        { type: "segment-breakdown" },
+
+        { type: "heading", text: "5. Danh mục công ty FinTech" },
+        {
+          type: "paragraph",
+          text: "Mỗi dòng bên dưới liên kết đến thông tin chi tiết hơn trong dữ liệu nghiên cứu nền tảng, dữ liệu này cũng mang theo (các) URL nguồn và ngày xác minh đằng sau mỗi trường thông tin. Những trường thông tin mà nghiên cứu không thể xác minh được hiển thị đúng như vậy thay vì bị ước tính — xem phần Phương pháp nghiên cứu để biết điều đó có ý nghĩa gì trong thực tế.",
+        },
+        { type: "company-directory" },
+
+        { type: "heading", text: "6. Cơ hội AI Tài chính" },
+        {
+          type: "paragraph",
+          text: "Trong số 25 công ty được nghiên cứu, chỉ một thiểu số rõ ràng có một ứng dụng AI cụ thể, được nêu đích danh và ghi nhận trong tài liệu chính thức mà nghiên cứu này đã xem xét — khác với việc xây dựng thương hiệu AI chung chung hay các tuyên bố chiến lược. Những công ty có ứng dụng cụ thể tập trung quanh một vài trường hợp sử dụng lặp lại: đánh giá tín dụng/rủi ro (công cụ tín dụng AI của Emerada, chấm điểm khách hàng tiềm năng và AI agent của justInCase Technologies, sàng lọc hồ sơ vay thế chấp của Sony Bank, nền tảng chấm điểm tín dụng BNPL Atobar.ai của MILIZE), tự động hóa vận hành hậu kỳ/quy trình (AI agent Bakuraku của LayerX, công cụ hỗ trợ đối thoại AI và thử nghiệm máy chủ MCP của hokan, trợ lý AI-CFO hỗ trợ xin trợ cấp giai đoạn thử nghiệm của MILIZE), phát hiện gian lận (mô hình học máy chống gian lận của Merpay, tích hợp Forter của GMO Payment Gateway), và công cụ quản trị/giám sát cho chính AI (nền tảng quản trị AI-agent Milize.ai của MILIZE, được triển khai tại Ngân hàng Yokohama). Một số công ty lớn, nổi tiếng trong danh mục này — freee, Money Forward, WealthNavi, PayPay Bank, Rakuten Bank, TRUSTDOCK, Paidy, OLTA, iYell, NETSTARS — không có tính năng AI cụ thể, được nêu đích danh nào được ghi nhận trong các nguồn mà nghiên cứu này đã xem xét, ngay cả khi công ty nêu ra tham vọng AI chung chung. Sự vắng mặt đó mô tả những gì đợt nghiên cứu này tìm thấy, không phải là xác nhận hoàn toàn không có năng lực AI nào tại các công ty đó — một tính năng tồn tại nhưng không được đề cập trong tài liệu công khai đã kiểm tra, hoặc chưa được công bố công khai, sẽ trông giống hệt như vậy từ góc nhìn này. Độc giả đánh giá bất kỳ công ty nào trong số này cho mục đích chuyên môn nên tự xác minh trực tiếp thay vì coi danh sách này là đầy đủ.",
+        },
+        {
+          type: "paragraph",
+          text: "Đối với một người đang xây dựng sự nghiệp hướng tới Kiến trúc Giải pháp AI Tài chính cụ thể, một khuôn mẫu hữu ích cần theo dõi là trong số các ứng dụng AI này, đâu là những ứng dụng chạm đến các quyết định tài chính có hệ quả (phê duyệt tín dụng, sàng lọc vay thế chấp, cảnh báo gian lận) so với những ứng dụng chỉ mang tính thông tin thuần túy hoặc tự động hóa quy trình nội bộ — nhóm trước rõ ràng mang theo các yêu cầu về quản trị, kiểm toán, và rà soát của con người được đề cập trong khóa học Kiến trúc Giải pháp AI của Academy. Tuy nhiên, việc một ứng dụng mang tính thông tin hay nội bộ không tự động miễn trừ nó khỏi nhu cầu quản trị hay rà soát của con người (ví dụ, một công cụ nội bộ ảnh hưởng đến một quyết định có hệ quả sau đó vẫn có thể cần được giám sát) — đây là một nguyên tắc khởi đầu để tìm hiểu thêm, không phải một quy tắc tự nó giải quyết được vấn đề.",
+        },
+
+        { type: "heading", text: "7. Xu hướng công nghệ và kiến trúc" },
+        {
+          type: "list",
+          items: [
+            "Banking-as-a-Service (BaaS) như một danh mục sản phẩm độc lập — Infcurion, Emerada, và nhóm Smartplus của Finatext Holdings đều bán hạ tầng ngân hàng, thanh toán, hoặc chứng khoán có thể nhúng cho các doanh nghiệp khác, thay vì (chỉ) phục vụ trực tiếp người tiêu dùng cuối.",
+            "Nền tảng AI-agent đang tiến vào bộ phận vận hành hậu kỳ — Ai Workforce/Shaping Agent của LayerX và thử nghiệm máy chủ MCP của hokan đều định hình AI agent như một giao diện mới đến dữ liệu tài chính/CRM hiện có, chứ không chỉ là một trợ lý trò chuyện được gắn thêm vào bảng điều khiển.",
+            "Hợp nhất vào các tập đoàn tài chính lớn hơn — MUFG (WealthNavi), PayPal (Paidy), Sony (justInCase Inc., Sony Bank), SoftBank (PayPay, PayPay Bank), Rakuten Group (Rakuten Bank), và Yokohama Financial Group (liên minh vốn theo phương pháp vốn chủ sở hữu với MILIZE) — tất cả đều đứng ở vị trí thượng nguồn của những công ty khởi đầu là những đối thủ FinTech độc lập, trong phạm vi mẫu 25 công ty của danh mục này. (Hồ sơ IPO của chính FOLIO mô tả mối liên kết với SBI Group nhưng không nêu rõ mối quan hệ công ty mẹ/công ty con đang diễn ra với SBI, vì vậy không được đưa vào danh sách cụ thể này về các vụ mua lại/cổ phần chi phối.)",
+            "Thiết kế sản phẩm theo định hướng quản lý — đăng ký trung gian dịch vụ tài chính của iYell và dịch vụ AI agent của justInCase Technologies (được định thời điểm rõ ràng theo Luật Kinh doanh Bảo hiểm sửa đổi của Nhật Bản, có hiệu lực từ tháng 6/2026) cho thấy lộ trình FinTech ngày càng được xây dựng xoay quanh một thay đổi quản lý cụ thể, thay vì chỉ xoay quanh công nghệ.",
+          ],
+        },
+
+        { type: "heading", text: "8. Cơ hội nghề nghiệp và năng lực cần thiết" },
+        {
+          type: "paragraph",
+          text: "Qua các trang tuyển dụng của các công ty trong mẫu nghiên cứu cụ thể này (không phải một khảo sát về tuyển dụng của toàn thị trường), các chủ đề lặp lại chỉ ra một bộ năng lực đáng để phát triển cho bất kỳ ai nhắm đến các vai trò Kiến trúc Giải pháp AI Tài chính trong thị trường này: kỹ thuật backend/API cho các nền tảng tài chính nhúng và BaaS; kỹ thuật dữ liệu và phân tích cho các sản phẩm rủi ro tín dụng và dữ liệu thay thế; kỹ thuật AI/ML dành riêng cho các ứng dụng trong lĩnh vực tài chính (chấm điểm tín dụng, phát hiện gian lận, xử lý hồ sơ/vay thế chấp); hiểu biết về quản lý và tuân thủ (các hạng mục đăng ký FSA, AML/CDD, Luật Bán hàng Trả góp cho BNPL); và, ngày càng quan trọng, giao tiếp kinh doanh bằng tiếng Nhật cho các vai trò kết nối đội ngũ kỹ thuật toàn cầu với các tổ chức tài chính tại Nhật Bản — một chức năng kỹ thuật kết nối mà tác giả của trang web này có kinh nghiệm chuyên môn, trong một môi trường liên quan đến một trong các công ty thuộc danh mục này (xem phần công bố mối liên hệ trong bài viết MILIZE Company Deep Dive).",
+        },
+
+        { type: "heading", text: "9. Những điểm rút ra chính" },
+        {
+          type: "paragraph",
+          text: "Những quan sát sau đây là phân tích riêng của nghiên cứu này, được rút ra từ mẫu 25 công ty — không phải là những phát hiện mang tính đại diện thống kê về toàn bộ thị trường FinTech Nhật Bản, và không phải là khẳng định rằng mọi công ty ngoài danh mục này đều theo cùng một khuôn mẫu.",
+        },
+        {
+          type: "list",
+          items: [
+            "Trong mẫu này, việc hợp nhất lặp lại thường xuyên hơn sự phân mảnh — tính độc lập thường chỉ là một giai đoạn trước khi bị mua lại bởi một ngân hàng, tập đoàn thương mại, hoặc nền tảng toàn cầu. Một số ví dụ nêu trên (WealthNavi, Paidy, justInCase Inc., PayPay Bank) chỉ là một số ít trường hợp cụ thể, có trích dẫn nguồn, không phải bằng chứng cho một tỷ lệ hợp nhất trên toàn thị trường.",
+            "Trong mẫu này, việc xây dựng thương hiệu AI là phổ biến; một ứng dụng AI cụ thể, được nêu đích danh trong một quyết định tài chính có hệ quả lại ít được ghi nhận hơn — đáng để kiểm tra trực tiếp đối với từng công ty cụ thể thay vì giả định theo bất kỳ hướng nào.",
+            "Tình trạng quản lý (giấy phép ngân hàng, đăng ký FIBO, đăng ký chuyển tiền, đăng ký trung gian dịch vụ tài chính) là một sự khác biệt có ý nghĩa, có thể kiểm chứng trong mọi trường hợp được xem xét — không phải một chi tiết tiếp thị.",
+            "Trong mẫu này, tài chính nhúng / Banking-as-a-Service dường như là nơi tập trung một tỷ lệ không cân xứng của những công việc kiến trúc kỹ thuật thú vị hơn — một khuôn mẫu đáng theo dõi chứ không phải một kết luận đã chốt cho toàn thị trường.",
+          ],
+        },
+
+        { type: "heading", text: "10. Phương pháp nghiên cứu và Nguồn tham khảo" },
+        {
+          type: "paragraph",
+          text: "Nghiên cứu được thực hiện thông qua tìm kiếm trên web công khai và xem xét trực tiếp các nguồn chính thức: trang web công ty và trang quan hệ nhà đầu tư, tài liệu niêm yết của Sở Giao dịch Chứng khoán Tokyo (JPX), danh sách tổ chức được cấp phép/đăng ký đã công bố của Cơ quan Dịch vụ Tài chính Nhật Bản (FSA), danh mục thành viên của Hiệp hội FinTech Nhật Bản, JETRO, và báo chí kinh doanh uy tín. Không có số liệu về vốn gọi được, doanh thu, định giá, số lượng nhân viên, mức lương, hay hệ thống công nghệ nội bộ nào được nêu ở bất kỳ đâu trong danh mục này trừ khi một nguồn công khai được trích dẫn nêu rõ con số đó. Khi một sự kiện không thể được xác nhận với một nguồn chính trong phạm vi của đợt nghiên cứu này, nó được ghi nhận là chưa xác minh trong dữ liệu nền tảng thay vì được suy luận.",
+        },
+        {
+          type: "paragraph",
+          text: "Nghiên cứu này phân biệt năm loại nhận định, và cố gắng chỉ rõ mỗi nhận định cụ thể thuộc loại nào: một sự thật công khai đã xác minh (được xác nhận độc lập với một nguồn chính như cơ quan quản lý, sàn giao dịch, hoặc trang chính thức của chính công ty — có trích dẫn liên kết nguồn trực tiếp); một nhận định do công ty tự công bố (do chính công ty tuyên bố, chẳng hạn một con số độ chính xác tự báo cáo hay mô tả sản phẩm, chưa được kiểm toán độc lập — được ghi chú như vậy thay vì trình bày như đã được xác nhận độc lập); phân tích riêng của nghiên cứu này (một khuôn mẫu hay điểm rút ra mà bài viết này đưa ra từ dữ liệu, được giới hạn rõ ràng trong phạm vi mẫu 25 công ty này chứ không phải toàn thị trường); thông tin chưa xác minh (một chi tiết mà nghiên cứu này không thể xác nhận theo cả hai hướng, được ghi nhận là null/chưa xác minh thay vì được phỏng đoán); và kiến trúc kỹ thuật minh họa (một mô tả kiến trúc hư cấu hoặc khái quát hóa có chủ đích, được sử dụng cho mục đích giảng dạy, như trong các ví dụ \"Meridian Bank\" của Academy hay phần \"Các cân nhắc về kiến trúc\" trong bài MILIZE Company Deep Dive — không bao giờ được trình bày như hệ thống nội bộ thực tế của một công ty có thật).",
+        },
+        {
+          type: "paragraph",
+          text: "Mọi nhận định trong danh mục công ty liên quan đến tình trạng niêm yết, cổ phần sở hữu, tình trạng cấp phép/đăng ký, một sản phẩm cụ thể được nêu đích danh, hay một lần triển khai đã công bố đều được liên kết nguồn riêng trong mục mở rộng của công ty đó bên dưới — danh sách nguồn chung của một công ty không nhằm thay thế cho việc xác minh ở cấp độ từng trường thông tin cho mọi sự kiện riêng lẻ về công ty đó, trừ khi một trích dẫn cụ thể nói rõ như vậy.",
+        },
+        {
+          type: "paragraph",
+          text: "Danh sách nguồn đầy đủ theo từng công ty, các trích dẫn ở cấp độ nhận định, ngày xác minh, và ghi chú/giới hạn xác minh được hiển thị trực tiếp cho độc giả trong mục mở rộng của từng công ty trong danh mục bên dưới (nhấn \"Chi tiết\") — không chỉ được lưu giữ bên trong tệp nguồn nền tảng của trang web.",
+        },
+        {
+          type: "paragraph",
+          text: "Nguồn tham khảo chính: Hiệp hội FinTech Nhật Bản (fintechjapan.org/corporate, fintechjapan.org/startup), Cơ quan Dịch vụ Tài chính Nhật Bản (fsa.go.jp, fsa.go.jp/menkyo/menkyo.html), JETRO (jetro.go.jp), công bố niêm yết của Sở Giao dịch Chứng khoán Tokyo / JPX, và trang web chính thức của từng công ty.",
+        },
+
+        { type: "heading", text: "11. Ngày xem xét lần cuối và Lịch sử cập nhật" },
+        {
+          type: "paragraph",
+          text: "Xuất bản: 17/12/2026. Xác minh lần cuối: 17/12/2026 — trong trường hợp này trùng với ngày xuất bản, vì bài viết được xác minh ngay trước khi xuất bản; hai ngày này được theo dõi riêng biệt và sẽ khác nhau khi tài liệu sống này được xác minh lại định kỳ thay vì được xuất bản lại từ đầu, đặc biệt đối với mục còn lại nhạy cảm về thời gian đã nêu ở trên (liệu việc niêm yết dự kiến vào ngày 17/12/2026 của FOLIO Holdings có thực sự hoàn tất đúng lịch trình hay không) và một số tình trạng đăng ký/cấp phép được ghi chú là chỉ do công ty tự báo cáo trong các mục công ty riêng lẻ. Các cập nhật trọng yếu sẽ được ghi chú tại đây kèm theo ngày tháng, thay vì được chỉnh sửa âm thầm vào phần nội dung chính ở trên.",
+        },
+        {
+          type: "list",
+          items: [
+            "17/12/2026 — Đợt nghiên cứu ban đầu. 25 công ty được nghiên cứu trên 9 phân khúc, mỗi công ty đều có nguồn tham khảo từ hồ sơ công khai.",
+            "17/12/2026 — Cập nhật xác minh: sửa lại tình trạng hủy niêm yết của WealthNavi (đã hoàn tất vào ngày 4/3/2025, không chỉ đang diễn ra) và tình trạng IPO trên Nasdaq của PayPay (định giá ngày 12/3/2026 và khép lại ngày 30/3/2026 theo các thông báo IR chính thức của PayPay, với số tiền thu ròng về cho PayPay khoảng 603 triệu USD — một thước đo khác với quy mô phát hành gộp khoảng 880 triệu USD được đưa tin qua nguồn thứ cấp, và không thể dùng thay thế cho nhau). Làm rõ việc niêm yết trên Thị trường Tăng trưởng của FOLIO Holdings là dự kiến vào ngày 17/12/2026, đang chờ xác nhận độc lập rằng phiên giao dịch đầu tiên thực sự đã hoàn tất. Sửa lại các số liệu Phân khúc ngành để được tính toán trực tiếp từ bộ dữ liệu nền tảng thay vì được nêu như những con số cố định trong phần văn bản này, để chúng không thể lệch pha trở lại. Mở rộng đáng kể mục MILIZE từ các thông báo chính thức của chính công ty, và bổ sung công bố mối liên hệ vào bài MILIZE Company Deep Dive do tác giả trang web này có mối liên hệ chuyên môn với MILIZE. Bổ sung trích dẫn nguồn ở cấp độ nhận định cho những sự kiện trọng yếu, nhạy cảm về thời gian nhất, và hiển thị trực tiếp cho độc giả danh sách nguồn đầy đủ theo từng công ty, ghi chú xác minh, và ngày xác minh lần cuối thông qua mục chi tiết mở rộng của từng mục. Làm dịu bớt một số nhận định mang tính toàn thị trường và năng lực AI để nói rõ ràng rằng đây là mẫu 25 công ty, không phải một khảo sát toàn thị trường, và để tránh ngụ ý rằng một tính năng AI không được ghi nhận đồng nghĩa với việc không có năng lực AI, hay rằng một ứng dụng AI mang tính thông tin/nội bộ tự động được miễn trừ khỏi yêu cầu quản trị.",
+          ],
+        },
+      ],
+    },
   },
 };
 

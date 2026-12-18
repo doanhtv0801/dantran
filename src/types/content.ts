@@ -345,6 +345,13 @@ export type Content = {
     relatedArticlesLabel: string;
     relatedAcademyLabel: string;
     updatedLabel: string; // e.g. "Updated {date}" — {date} replaced at render time
+    // Added for the bilingual EN/VI Insights localization. Optional so
+    // ja.ts/zh.ts (which don't have a bilingual /vi-style route) need no
+    // change; only en.ts and vi.ts populate these.
+    viewInEnglishLabel?: string;
+    viewInVietnameseLabel?: string;
+    notYetTranslatedLabel?: string; // shown on /vi/blog/[slug] when no Vietnamese translation exists yet
+    notYetTranslatedBody?: string;
     categories: {
       "japan-fintech-ecosystem": string;
       "company-deep-dive": string;

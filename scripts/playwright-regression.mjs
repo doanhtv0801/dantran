@@ -1821,6 +1821,145 @@ async function main() {
         await context.close();
       }
 
+      // --- 23. Bilingual Insights Localization (EN/VI) ---
+      // Only japan-fintech-landscape has a real `translations.vi` entry.
+      // PREVIEW_SLUGS[1] (milize) is flipped to "published" for this test
+      // run only (see flipBlogPostsToPublishedForPreview) and has NO
+      // Vietnamese translation — it's used below specifically to exercise
+      // the "exists in English but not yet translated" notice path.
+      {
+        const context = await browser.newContext();
+        const page = await context.newPage();
+
+        await check("/vi/blog listing is reachable and renders Vietnamese chrome", async () => {
+          const res = await page.goto(`${BASE}/vi/blog`, { waitUntil: "load" });
+          assert(res && res.status() === 200, `expected 200 for /vi/blog, got ${res && res.status()}`);
+          const body = await page.content();
+          assert(body.includes("Góc nhìn Financial AI"), 'expected the Vietnamese blog heading "Góc nhìn Financial AI & FinTech"');
+          assert(body.includes('lang="vi"'), 'expected a lang="vi" wrapper from src/app/vi/layout.tsx');
+        });
+
+        await check("/vi/blog/japan-fintech-landscape renders the real Vietnamese translation", async () => {
+          const res = await page.goto(`${BASE}/vi/blog/${PREVIEW_SLUGS[0]}`, { waitUntil: "load" });
+          assert(res && res.status() === 200, `expected 200, got ${res && res.status()}`);
+          const body = await page.content();
+          assert(
+            body.includes("Toàn cảnh FinTech Nhật Bản 2026"),
+            "expected the Vietnamese article title to render"
+          );
+          assert(body.includes("Tóm tắt điều hành"), "expected a translated section heading (Executive Summary)");
+          assert(body.includes("Phương pháp nghiên cứu"), "expected the translated Methodology heading, per the brief's required terminology");
+        });
+
+        await check("EN<->VI hreflang and canonical are reciprocal and consistent on the translated article", async () => {
+          // Note: page.content() serializes the live (post-hydration) DOM
+          // via CDP, and the browser normalizes HTML attribute names to
+          // lowercase when it parses them — so this checks lowercase
+          // "hreflang", even though Next.js's raw SSR response text (as a
+          // plain HTTP fetch would see it) writes it as "hrefLang".
+          await page.goto(`${BASE}/blog/${PREVIEW_SLUGS[0]}`, { waitUntil: "load" });
+          let body = await page.content();
+          assert(body.includes(`hreflang="vi" href="https://dantran.vercel.app/vi/blog/${PREVIEW_SLUGS[0]}"`), "expected EN page to hreflang to the VI equivalent");
+          assert(body.includes(`rel="canonical" href="https://dantran.vercel.app/blog/${PREVIEW_SLUGS[0]}"`), "expected EN page's own canonical to be self-referencing");
+
+          await page.goto(`${BASE}/vi/blog/${PREVIEW_SLUGS[0]}`, { waitUntil: "load" });
+          body = await page.content();
+          assert(body.includes(`hreflang="en" href="https://dantran.vercel.app/blog/${PREVIEW_SLUGS[0]}"`), "expected VI page to hreflang back to the EN equivalent");
+          assert(body.includes(`rel="canonical" href="https://dantran.vercel.app/vi/blog/${PREVIEW_SLUGS[0]}"`), "expected VI page's own canonical to be self-referencing (not pointing at EN)");
+        });
+
+        await check("Language switcher links connect the EN and VI equivalents of the same article", async () => {
+          await page.goto(`${BASE}/blog/${PREVIEW_SLUGS[0]}`, { waitUntil: "load" });
+          assert(
+            (await page.locator(`a[href="/vi/blog/${PREVIEW_SLUGS[0]}"]`).count()) > 0,
+            "expected a visible switcher link from the EN article to its VI equivalent"
+          );
+          await page.goto(`${BASE}/vi/blog/${PREVIEW_SLUGS[0]}`, { waitUntil: "load" });
+          assert(
+            (await page.locator(`a[href="/blog/${PREVIEW_SLUGS[0]}"]`).count()) > 0,
+            "expected a visible switcher link from the VI article back to its EN equivalent"
+          );
+          // Listing pages too.
+          await page.goto(`${BASE}/blog`, { waitUntil: "load" });
+          assert((await page.locator('a[href="/vi/blog"]').count()) > 0, "expected a switcher link from /blog to /vi/blog");
+          await page.goto(`${BASE}/vi/blog`, { waitUntil: "load" });
+          assert((await page.locator('a[href="/blog"]').count()) > 0, "expected a switcher link from /vi/blog back to /blog");
+        });
+
+        await check("An existing-but-untranslated slug under /vi/blog shows an honest notice, not English content or a 404", async () => {
+          const res = await page.goto(`${BASE}/vi/blog/${PREVIEW_SLUGS[1]}`, { waitUntil: "load" });
+          assert(res && res.status() === 200, `expected 200 (a real notice page, not a 404) for untranslated slug, got ${res && res.status()}`);
+          const body = await page.content();
+          assert(body.includes("Chưa có bản dịch tiếng Việt"), "expected the Vietnamese 'not yet translated' notice");
+          assert(!body.includes("Affiliation Disclosure"), "must not silently render the English article body under the /vi/ URL");
+          assert(body.includes(`href="/blog/${PREVIEW_SLUGS[1]}"`), "expected a link through to the real English article");
+          assert(body.includes('name="robots" content="noindex'), "expected the untranslated notice to be marked noindex");
+        });
+
+        await check("Draft slugs stay inaccessible under /vi/blog too", async () => {
+          for (const slug of STILL_DRAFT_SLUGS) {
+            const res = await page.goto(`${BASE}/vi/blog/${slug}`);
+            assert(res && res.status() === 404, `expected 404 for draft slug "${slug}" under /vi/blog, got ${res && res.status()}`);
+          }
+        });
+
+        await check("sitemap.xml includes /vi/blog and the translated article, but not the untranslated preview slug", async () => {
+          await page.goto(`${BASE}/sitemap.xml`, { waitUntil: "load" });
+          const body = await page.content();
+          assert(body.includes(`<loc>https://dantran.vercel.app/vi/blog</loc>`), "expected /vi/blog in the sitemap");
+          assert(body.includes(`<loc>https://dantran.vercel.app/vi/blog/${PREVIEW_SLUGS[0]}</loc>`), "expected the translated article's VI URL in the sitemap");
+          assert(!body.includes(`/vi/blog/${PREVIEW_SLUGS[1]}</loc>`), "the untranslated preview slug must not appear in the sitemap under /vi/blog");
+        });
+
+        await check("Vietnamese search finds the article by its Vietnamese title substring", async () => {
+          await page.goto(`${BASE}/vi/blog`, { waitUntil: "load" });
+          const searchBox = page.getByPlaceholder("Tìm kiếm bài viết…");
+          await searchBox.fill("Toàn cảnh FinTech");
+          assert(
+            (await page.getByText("Toàn cảnh FinTech Nhật Bản 2026").count()) > 0,
+            "expected Vietnamese search to find the article by a Vietnamese title substring"
+          );
+          await searchBox.fill("zzz_khong_co_bai_nao_xyz");
+          assert(
+            (await page.getByText("Không có bài viết phù hợp.").count()) > 0,
+            "expected the Vietnamese no-results message for a query matching nothing"
+          );
+        });
+
+        await check("Vietnamese company-directory chrome renders translated labels, not English ones", async () => {
+          await page.goto(`${BASE}/vi/blog/${PREVIEW_SLUGS[0]}`, { waitUntil: "load" });
+          const body = await page.content();
+          assert(body.includes("Loại hình / tình trạng công ty"), "expected the VI 'Company type / status' label");
+          assert(body.includes("Chi tiết"), "expected the VI 'Details' toggle label");
+          assert(!body.includes(">Company type / status:"), "the VI directory must not show the English chrome label");
+        });
+
+        await check("/vi/blog and the translated article have no horizontal overflow on mobile", async () => {
+          const viewport = page.viewportSize();
+          await page.setViewportSize({ width: 390, height: 844 });
+          for (const url of ["/vi/blog", `/vi/blog/${PREVIEW_SLUGS[0]}`]) {
+            await page.goto(`${BASE}${url}`, { waitUntil: "load" });
+            const overflow = await page.evaluate(
+              () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+            );
+            assert(!overflow, `${url} has horizontal overflow at 390px mobile width`);
+          }
+          if (viewport) await page.setViewportSize(viewport);
+        });
+
+        await check("Academy and Masterclasses are unaffected by the bilingual blog work", async () => {
+          const academyRes = await page.goto(`${BASE}/academy`, { waitUntil: "load" });
+          assert(academyRes && academyRes.status() === 200, `expected /academy to still return 200, got ${academyRes && academyRes.status()}`);
+          const masterclassesRes = await page.goto(`${BASE}/masterclasses`, { waitUntil: "load" });
+          assert(masterclassesRes && masterclassesRes.status() === 200, `expected /masterclasses to still return 200, got ${masterclassesRes && masterclassesRes.status()}`);
+        });
+
+        await screenshotBoth(context, "/vi/blog", "bilingual-vi-blog-listing");
+        await screenshotBoth(context, `/vi/blog/${PREVIEW_SLUGS[0]}`, "bilingual-vi-pillar-article");
+
+        await context.close();
+      }
+
       await browser.close();
     } finally {
       // Kill the whole process group (negative pid), not just the `npx`

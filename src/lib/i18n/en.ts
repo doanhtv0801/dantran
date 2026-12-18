@@ -879,6 +879,10 @@ const en: Content = {
     relatedArticlesLabel: "Related articles",
     relatedAcademyLabel: "Related Academy content",
     updatedLabel: "Updated {date}",
+    viewInEnglishLabel: "English",
+    viewInVietnameseLabel: "Tiếng Việt",
+    notYetTranslatedLabel: "Not yet translated",
+    notYetTranslatedBody: "A Vietnamese translation of this article isn't available yet. You can read the English version instead.",
     categories: {
       "japan-fintech-ecosystem": "Japan FinTech Ecosystem",
       "company-deep-dive": "Company Deep Dive",
