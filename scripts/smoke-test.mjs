@@ -60,6 +60,8 @@ const ROUTES = [
   },
   { path: "/masterclasses", expect: "Financial AI Masterclass Library" },
   { path: "/contact", expect: "Contact" },
+  { path: "/vi/blog", expect: "Góc nhìn Financial AI" },
+  { path: "/vi/blog/japan-fintech-landscape", expect: "Toàn cảnh FinTech Nhật Bản 2026" },
   { path: "/lab", expect: "Financial AI Solutions Lab" },
   { path: "/lab/ai-life-planner", expect: "AI Life Planner" },
   { path: "/blog", expect: "FinTech Insights" },

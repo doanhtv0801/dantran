@@ -2,20 +2,36 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { blogRouteLocale, blogLanguagePath } from "@/lib/blog/route-locale";
 import { useLanguage } from "@/context/LanguageContext";
-import { locales, localeLabels, Locale } from "@/lib/i18n";
+import { locales, localeLabels, Locale, translations } from "@/lib/i18n";
 import { Container, SocialLinks } from "./ui";
 
 export default function Header() {
-  const { t, locale, setLocale } = useLanguage();
+  const { locale: preferredLocale, setLocale } = useLanguage();
+  const pathname = usePathname();
+  const router = useRouter();
+  const routeLocale = blogRouteLocale(pathname);
+  const locale = routeLocale ?? preferredLocale;
+  const t = translations[locale];
+  const supportedLocales: Locale[] = routeLocale ? ["en", "vi"] : locales;
   const [open, setOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
+
+  function chooseLanguage(next: Locale) {
+    setLocale(next);
+    if (routeLocale && (next === "en" || next === "vi") && next !== routeLocale) {
+      router.push(blogLanguagePath(pathname, next));
+      setOpen(false);
+    }
+  }
 
   const primaryLinks = [
     { key: "home" as const, href: "/" },
     { key: "academy" as const, href: "/academy" },
     { key: "masterclasses" as const, href: "/masterclasses" },
-    { key: "insights" as const, href: "/blog" },
+    { key: "insights" as const, href: locale === "vi" ? "/vi/blog" : "/blog" },
     { key: "lab" as const, href: "/lab" },
   ];
 
@@ -28,7 +44,7 @@ export default function Header() {
   ];
 
   return (
-    <header className="fixed top-0 inset-x-0 z-50 border-b border-border/80 bg-background/80 backdrop-blur-md">
+    <header lang={locale} className="fixed top-0 inset-x-0 z-50 border-b border-border/80 bg-background/80 backdrop-blur-md">
       <Container className="flex h-16 items-center justify-between">
         <Link href="/#top" className="flex items-center gap-2 font-display text-lg font-semibold">
           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand text-white text-sm font-bold">
@@ -87,10 +103,10 @@ export default function Header() {
         <div className="flex items-center gap-3">
           <SocialLinks className="hidden xl:flex" />
           <div className="hidden sm:flex items-center rounded-full border border-border p-1 text-xs font-semibold">
-            {locales.map((l) => (
+            {supportedLocales.map((l) => (
               <button
                 key={l}
-                onClick={() => setLocale(l as Locale)}
+                onClick={() => chooseLanguage(l)}
                 className={`rounded-full px-2.5 py-1 transition-colors cursor-pointer ${
                   locale === l ? "bg-brand text-white" : "text-foreground/60 hover:text-foreground"
                 }`}
@@ -131,10 +147,11 @@ export default function Header() {
               )
             )}
             <div className="flex items-center gap-2 pt-3 mt-2 border-t border-border">
-              {locales.map((l) => (
+              {supportedLocales.map((l) => (
                 <button
                   key={l}
-                  onClick={() => setLocale(l as Locale)}
+                  onClick={() => chooseLanguage(l)}
+                  aria-pressed={locale === l}
                   className={`rounded-full px-3 py-1 text-xs font-semibold border ${
                     locale === l ? "bg-brand text-white border-brand" : "border-border text-foreground/60"
                   }`}

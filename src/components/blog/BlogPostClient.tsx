@@ -41,8 +41,8 @@ export default function BlogPostClient({
   // `localeOverride` lets a Server Component (src/app/vi/blog/[slug]/page.tsx)
   // force deterministic Vietnamese SSR — chrome strings and content
   // selection — independent of the visitor's client-side stored locale.
-  // Additive and optional: /blog/[slug]/page.tsx omits it entirely and
-  // keeps its exact original behavior. `basePath`/`backHref` let related-
+  // Both public language routes explicitly select their language.
+  // `basePath`/`backHref` let related-
   // article and back links point within the /vi/blog subtree instead.
   // `alternateLanguageHref`, when present, renders a small EN/VI switcher
   // link to this same article's equivalent URL in the other language.

@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { normalizeBlogSearch } from "@/lib/blog/route-locale";
 import { useLanguage } from "@/context/LanguageContext";
 import { estimateReadingMinutes } from "@/lib/blog/utils";
 import { BLOG_CATEGORIES, BlogPostEntry } from "@/types/blog";
@@ -25,9 +26,9 @@ const INTL_LOCALE: Record<string, string> = {
 // `localeOverride` lets a Server Component (src/app/vi/blog/page.tsx)
 // force deterministic Vietnamese SSR — chrome strings and content
 // selection — independent of the visitor's client-side stored locale
-// preference from useLanguage(). It's additive and optional: /blog/page.tsx
-// omits it entirely and keeps its exact original behavior, always
-// following the visitor's stored locale. `basePath` (default "/blog")
+// preference from useLanguage(). Both public EN/VI routes provide an
+// explicit override so the content always agrees with its canonical URL.
+// `basePath` (default "/blog")
 // lets article links point at "/vi/blog" instead when overridden.
 export default function BlogListClient({
   posts,
@@ -70,12 +71,12 @@ export default function BlogListClient({
   );
 
   const filteredPosts = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = normalizeBlogSearch(query);
     return regularPosts.filter((post) => {
       if (activeCategory && post.category !== activeCategory) return false;
       if (!q) return true;
       const tr = post.translations[locale] ?? post.translations.en;
-      const haystack = [tr.title, tr.excerpt, ...tr.tags].join(" ").toLowerCase();
+      const haystack = normalizeBlogSearch([tr.title, tr.excerpt, ...tr.tags].join(" "));
       return haystack.includes(q);
     });
   }, [regularPosts, activeCategory, query, locale]);

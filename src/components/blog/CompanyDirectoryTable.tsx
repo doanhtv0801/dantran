@@ -30,7 +30,7 @@ const LABELS: Record<Locale, Record<string, string>> = {
     verificationNotes: "Verification notes & limitations: ",
     lastVerified: "Last verified: ",
     aiEnglishNotice:
-      "AI applications, verification notes, and individually-sourced claims below remain in English, to preserve exact technical and legal precision.",
+      "AI applications, verification notes, and individually sourced claims remain in English to facilitate comparison with source material and limit translation errors.",
   },
   vi: {
     company: "Công ty",
@@ -55,7 +55,7 @@ const LABELS: Record<Locale, Record<string, string>> = {
     verificationNotes: "Ghi chú & giới hạn xác minh: ",
     lastVerified: "Xác minh lần cuối: ",
     aiEnglishNotice:
-      "Phần ứng dụng AI, ghi chú xác minh, và các nhận định có trích dẫn nguồn riêng bên dưới vẫn giữ nguyên tiếng Anh, nhằm bảo đảm độ chính xác kỹ thuật và pháp lý tuyệt đối.",
+      "Phần ứng dụng AI, ghi chú xác minh và các nhận định kèm nguồn vẫn được giữ bằng tiếng Anh để người đọc tiện đối chiếu và hạn chế sai lệch khi dịch.",
   },
 };
 
@@ -158,7 +158,7 @@ export default function CompanyDirectoryTable({ locale = "en" }: { locale?: Loca
               {c.aiApplications && (
                 <p>
                   <span className="font-semibold text-foreground">{t.aiApplications}</span>
-                  {c.aiApplications}
+                  <span lang="en">{c.aiApplications}</span>
                 </p>
               )}
               {c.secondarySegments && c.secondarySegments.length > 0 && (
@@ -181,7 +181,7 @@ export default function CompanyDirectoryTable({ locale = "en" }: { locale?: Loca
                   <ul className="list-disc pl-5 space-y-1 mt-1">
                     {c.claims.map((claim, i) => (
                       <li key={i}>
-                        {claim.claim}{" "}
+                        <span lang="en">{claim.claim}</span>{" "}
                         <a href={claim.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-brand hover:underline">
                           [source]
                         </a>{" "}
@@ -208,7 +208,7 @@ export default function CompanyDirectoryTable({ locale = "en" }: { locale?: Loca
               {c.notes && (
                 <p>
                   <span className="font-semibold text-foreground">{t.verificationNotes}</span>
-                  {c.notes}
+                  <span lang="en">{c.notes}</span>
                 </p>
               )}
 

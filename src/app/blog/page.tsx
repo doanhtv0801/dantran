@@ -39,5 +39,5 @@ export const metadata: Metadata = {
 };
 
 export default function BlogPage() {
-  return <BlogListClient posts={blogPosts} alternateLanguageHref="/vi/blog" />;
+  return <BlogListClient posts={blogPosts} localeOverride={{ locale: "en", t }} alternateLanguageHref="/vi/blog" />;
 }

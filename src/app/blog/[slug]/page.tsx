@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { defaultLocale } from "@/lib/i18n";
+import { defaultLocale, translations } from "@/lib/i18n";
 import BlogPostClient from "@/components/blog/BlogPostClient";
 import CompanyDirectoryTable from "@/components/blog/CompanyDirectoryTable";
 import SegmentBreakdownList from "@/components/blog/SegmentBreakdownList";
@@ -69,6 +69,7 @@ function articleJsonLd(post: NonNullable<ReturnType<typeof getPostBySlug>>, titl
     author: { "@type": "Person", name: "Dan Tran" },
     image: post.coverImage ?? DEFAULT_OG_IMAGE,
     mainEntityOfPage: url,
+    inLanguage: "en",
   };
 }
 
@@ -109,6 +110,7 @@ export default async function BlogPostPage({
       />
       <BlogPostClient
         post={post}
+        localeOverride={{ locale: "en", t: translations.en }}
         relatedPosts={relatedPosts}
         companyDirectorySlot={usesCompanyDirectory ? <CompanyDirectoryTable /> : undefined}
         segmentBreakdownSlot={usesSegmentBreakdown ? <SegmentBreakdownList /> : undefined}

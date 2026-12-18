@@ -117,6 +117,65 @@ try {
     if(screenshotDir) await mp.screenshot({path:path.join(screenshotDir,"life-planner-mobile.png"),fullPage:true});
     await mobile.close();
   });
+  await check("Vietnamese Insights URL is authoritative with EN site preference",async()=>{
+    await page.evaluate(()=>localStorage.setItem("dan-tran-portfolio-locale","en"));
+    await page.goto(base+"/vi/blog");
+    await page.getByRole("heading",{name:"Góc nhìn Financial AI & FinTech",exact:true}).waitFor();
+    assert.equal(await page.locator("header").getByRole("button",{name:"VI",exact:true}).first().getAttribute("aria-pressed"),"true");
+    assert.equal(await page.locator("header").getByRole("button",{name:"JA",exact:true}).count(),0);
+    const search=page.getByPlaceholder("Tìm kiếm bài viết…");
+    await search.fill("Toan canh FinTech Nhat Ban");
+    assert.ok(await page.getByText("Toàn cảnh FinTech Nhật Bản 2026",{exact:false}).first().isVisible());
+    await search.fill("xyz-khong-ton-tai-123");
+    await page.getByText("Không có bài viết phù hợp.",{exact:true}).waitFor();
+  });
+  await check("English article stays English even with VI site preference; header and page switches work",async()=>{
+    await page.evaluate(()=>localStorage.setItem("dan-tran-portfolio-locale","vi"));
+    await page.goto(base+"/blog/japan-fintech-landscape");
+    const enTitle=page.getByRole("heading",{level:1,name:/Japan FinTech Landscape 2026/});
+    await enTitle.waitFor();
+    await page.getByRole("link",{name:"Tiếng Việt",exact:true}).click();
+    await page.waitForURL(base+"/vi/blog/japan-fintech-landscape");
+    await page.getByRole("heading",{level:1,name:/Toàn cảnh FinTech Nhật Bản 2026/}).waitFor();
+    assert.equal(await page.locator("header").getByRole("button",{name:"VI",exact:true}).first().getAttribute("aria-pressed"),"true");
+    await page.locator("header").getByRole("button",{name:"EN",exact:true}).first().click();
+    await page.waitForURL(base+"/blog/japan-fintech-landscape");
+    await enTitle.waitFor();
+    assert.equal(await page.locator("header").getByRole("button",{name:"EN",exact:true}).first().getAttribute("aria-pressed"),"true");
+  });
+  await check("Both translated URLs and Lab remain canonical and indexable; drafts stay private",async()=>{
+    for(const route of ["/blog/japan-fintech-landscape","/vi/blog/japan-fintech-landscape","/lab","/lab/ai-life-planner"]){
+      await page.goto(base+route);
+      assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"),"https://dantran.vercel.app"+route);
+    }
+    const sitemap=await (await fetch(base+"/sitemap.xml")).text();
+    for(const route of ["/vi/blog","/vi/blog/japan-fintech-landscape","/lab","/lab/ai-life-planner"])
+      assert.ok(sitemap.includes("https://dantran.vercel.app"+route+"</loc>"));
+    for(const slug of ["milize-company-deep-dive-ai-engineering","finatext-company-deep-dive-outline","layerx-company-deep-dive-outline"]){
+      for(const route of ["/blog/","/vi/blog/"]){
+        assert.equal((await fetch(base+route+slug)).status,404);
+        assert.ok(!sitemap.includes(route+slug));
+      }
+    }
+  });
+  await check("Mobile Vietnamese Insights and directory fit on small screens",async()=>{
+    const mobile=await browser.newContext({viewport:{width:390,height:844}});
+    const mp=await mobile.newPage();
+    mp.on("pageerror",e=>errors.push(mp.url()+" "+String(e)));
+    for(const route of ["/vi/blog","/vi/blog/japan-fintech-landscape"]){
+      await mp.goto(base+route);
+      for(const width of [390,320]){
+        await mp.setViewportSize({width,height:844});
+        assert.ok(await mp.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),`overflow at ${width}px on ${route}`);
+      }
+    }
+    await mp.setViewportSize({width:390,height:844});
+    await mp.getByRole("button",{name:"Toggle menu"}).click();
+    assert.equal(await mp.locator("header").getByRole("button",{name:"VI",exact:true}).filter({visible:true}).getAttribute("aria-pressed"),"true");
+    await mp.locator("header").getByRole("button",{name:"EN",exact:true}).filter({visible:true}).click();
+    await mp.waitForURL(base+"/blog/japan-fintech-landscape");
+    await mobile.close();
+  });
   await check("No JavaScript page errors",async()=>assert.deepEqual(errors,[]));
   await context.close();
   console.log(`${passed} browser checks passed`);
