@@ -57,9 +57,9 @@ export const MODULES: Module[] = [
     example:"Danh mục giả định có tiền gửi 500万円, tài sản khác 800万円 và nghĩa vụ nợ 200万円. Giá trị ròng trước mọi điều chỉnh là 1.100万円; đây không phải số thuế hoặc di sản phân chia theo luật.",
     terms:[term("相続","Thừa kế","Chuyển giao quyền và nghĩa vụ sau khi một người qua đời."),term("贈与","Tặng cho","Chuyển giao tài sản không yêu cầu đối giá giữa các bên."),term("遺言","Di chúc","Ý chí về việc xử lý di sản và các nội dung được pháp luật cho phép."),term("事業承継","Kế thừa doanh nghiệp","Quá trình chuyển giao sở hữu hoặc quyền quản lý và duy trì hoạt động.")],sources:["syllabus"]},
 ];
-export type Question = { id:string; domain:Domain; ja:string; vi:string; choices:string[]; correct:number; explanation:string };
+export type Question = { id:string; domain:Domain; ja:string; vi:string; choices:string[]; correct:number; explanation:string; lesson?:string };
 function q(domain: Domain,id:number,ja:string,vi:string,choices:string[],correct:number,explanation:string):Question {return {id:`${domain}-${id}`,domain,ja,vi,choices,correct,explanation};}
-export const QUESTIONS: Question[] = [
+const BASE_QUESTIONS: Question[] = [
  q("life",1,"資産450万円、負債160万円の純資産はいくらか。","Tài sản 450万円, nợ 160万円. Tài sản ròng?",["610万円","290万円","160万円"],1,"450 − 160 = 290万円."),
  q("life",2,"毎月の手取りが34万円、支出が27万円の場合、年間収支はいくらか。","Thu nhập thực nhận 34万円, chi 27万円 hàng tháng; không có khoản khác.",["84万円","7万円","408万円"],0,"(34 − 27) × 12 = 84万円."),
  q("life",3,"100万円を年2%の複利で2年間運用した場合、税・費用を無視した残高は？","Giả định 100万円, lãi kép 2%/năm trong 2 năm, bỏ qua phí và thuế.",["104万円","102万円","104.04万円"],2,"100 × 1,02² = 104,04万円."),
@@ -97,4 +97,227 @@ export const QUESTIONS: Question[] = [
  q("inheritance",5,"事業承継で考慮する要素は？","Kế thừa doanh nghiệp cần xem xét yếu tố nào?",["社名の文字数 · Độ dài tên","経営・所有・事業継続 · Quản lý, sở hữu và hoạt động","天気だけ · Chỉ thời tiết"],1,"Kế thừa không chỉ là tài sản mà còn là điều hành và duy trì hoạt động."),
  q("inheritance",6,"財産の一覧を作る際、負債をどう扱うか。","Trong danh mục tài sản, xử lý nghĩa vụ nợ thế nào?",["必ず資産に加える · Luôn cộng","無条件で無視 · Luôn bỏ qua","資産と分けて記録 · Ghi riêng với tài sản"],2,"Phân biệt tài sản và nghĩa vụ là bước cần thiết để hiểu giá trị ròng."),
 ];
-export const FLASHCARDS = MODULES.flatMap(m => m.terms.map((t,i)=>({...t,id:`${m.id}-term-${i+1}`,domain:m.id})));
+
+
+// Expanded Chapter 3: original teaching text, examples and exercises.
+// Independent from publisher wording and official exam questions.
+export const ASSET_SOURCES = {
+ syllabus: { label: "日本FP協会 · Phạm vi thi", url: SOURCE.syllabus },
+ monetary: { label: "日本銀行 · Chính sách tiền tệ", url: "https://www.boj.or.jp/mopo/outline/index.htm" },
+ edufsa: { label: "金融庁 · Kiến thức đầu tư", url: SOURCE.investment },
+ deposit: { label: "金融庁 · Bảo hiểm tiền gửi", url: "https://www.fsa.go.jp/policy/payoff/index.html" },
+ order: { label: "JPX · Cơ chế giao dịch", url: "https://www.jpx.co.jp/equities/trading/domestic/04.html" },
+ per: { label: "JPX · PER", url: "https://www.jpx.co.jp/glossary/ka/73.html" },
+ pbr: { label: "JPX · PBR", url: "https://www.jpx.co.jp/glossary/ka/74.html" },
+ roe: { label: "JPX · ROE", url: "https://www.jpx.co.jp/glossary/sa/549.html" },
+ nisa: { label: "金融庁 · NISA và thay đổi chế độ", url: "https://www.fsa.go.jp/policy/nisa2/know/" },
+ nisaTax: { label: "金融庁 · Thuế và lỗ trong NISA", url: "https://www.fsa.go.jp/policy/nisa2/about/nisa2024/slide_202406.pdf" },
+ tax: { label: "国税庁 · Tax Answer", url: "https://www.nta.go.jp/taxes/shiraberu/taxanswer/index2.htm" },
+} as const;
+type AssetExercise = [ja:string,vi:string,choices:[string,string,string],correct:0|1|2,explanation:string];
+type AssetLesson = {id:string; ja:string; title:string; intro:string; points:string[]; formula?:string; example:string; trap:string; terms:Term[]; sources:(keyof typeof ASSET_SOURCES)[]; exercises:AssetExercise[] };
+export const ASSET_LESSONS: AssetLesson[] = [
+ {
+ id:"economy",ja:"経済と金融政策",title:"Kinh tế vĩ mô và chính sách tiền tệ",
+ intro:"Hãy hình dung nền kinh tế như một hệ thống gồm hộ gia đình, doanh nghiệp, chính phủ và ngân hàng trung ương. Dòng tiền, chi tiêu và tín dụng tác động qua lại; chính sách không xác định chắc chắn giá tài sản.",
+ points:["GDP đo giá trị sản phẩm và dịch vụ cuối cùng được tạo ra trong lãnh thổ trong một kỳ; không cộng lại đầu vào trung gian.","GDP danh nghĩa dùng giá hiện hành; GDP thực loại ảnh hưởng biến động giá bằng cách đo khối lượng theo phương pháp thống kê.","Ngân hàng Nhật Bản thực hiện chính sách tiền tệ nhằm ổn định giá. Nới lỏng thường giảm áp lực lãi suất và hỗ trợ hoạt động kinh tế; thắt chặt thường theo hướng ngược lại.","Chính sách tài khóa (財政政策) là thu chi và ngân sách của chính phủ; không đồng nghĩa với chính sách tiền tệ."],
+ formula:"Tốc độ tăng (%) = (giá trị kỳ mới − kỳ cũ) ÷ kỳ cũ × 100",
+ example:"GDP thực giả định tăng từ 500 lên 515 nghìn tỷ yên: tăng 15/500 = 3%. Nếu GDP danh nghĩa tăng nhanh hơn, chênh lệch có thể phản ánh biến động giá; chưa đủ dữ liệu để kết luận về tài sản cụ thể.",
+ trap:"Không đồng nhất GDP tăng với giá cổ phiếu luôn tăng; kết quả còn phụ thuộc kỳ vọng và nhiều yếu tố khác.",
+ terms:[term("国内総生産","Tổng sản phẩm quốc nội","Giá trị sản lượng cuối cùng trong lãnh thổ."),term("金融緩和","Nới lỏng tiền tệ","Chính sách theo hướng hỗ trợ hoạt động kinh tế qua điều kiện tiền tệ."),term("金融引締め","Thắt chặt tiền tệ","Chính sách theo hướng hạn chế áp lực cầu và lạm phát.")],
+ sources:["syllabus","monetary"],
+ exercises:[
+ ["国内で生産された最終財・サービスの価値を表す指標は？","Chỉ tiêu nào đo giá trị sản lượng cuối cùng trong nước?",["GDP","PER","PBR"],0,"GDP đo giá trị gia tăng/sản lượng cuối cùng trong kỳ, không phải chỉ số định giá cổ phiếu."],
+ ["実質GDPが400から412に増えた。増加率は？","GDP thực 400 lên 412. Tăng bao nhiêu?",["12%","3%","0.3%"],1,"(412−400)÷400×100 = 3%."],
+ ["金融政策の主体として適切なのは？","Chủ thể thực hiện chính sách tiền tệ Nhật Bản?",["個人投資家 · Nhà đầu tư","証券会社 · Công ty chứng khoán","日本銀行 · Ngân hàng trung ương"],2,"日本銀行 thực hiện điều tiết tiền tệ. Tài khóa thuộc chính phủ."],
+ ["他の条件が同じなら、金利低下は企業の資金調達にどう作用しやすいか。","Các điều kiện khác không đổi, lãi suất giảm thường tác động gì đến việc huy động vốn của doanh nghiệp?",["借入負担を軽くし得る · Có thể nhẹ gánh lãi","必ず倒産する · Luôn phá sản","必ず金利負担が増える · Luôn tăng gánh lãi"],0,"Điều kiện vay thường thuận lợi hơn khi lãi suất giảm; không bảo đảm mọi doanh nghiệp được vay."],
+ ["財政政策の例はどれか。","Ví dụ nào thuộc chính sách tài khóa?",["株価指数の計算 · Tính chỉ số","政府の支出変更 · Thay đổi chi tiêu chính phủ","個人の定期預金 · Tiền gửi cá nhân"],1,"Thuế và chi tiêu chính phủ là công cụ tài khóa."]
+ ]},
+ {
+ id:"indicators",ja:"経済指標",title:"Đọc chỉ số kinh tế",
+ intro:"Chỉ số cung cấp góc nhìn về giá cả, hoạt động sản xuất và tâm lý doanh nghiệp. So sánh đúng kỳ và đơn vị, phân biệt giá trị chỉ số với tỷ lệ thay đổi.",
+ points:["CPI (消費者物価指数) theo dõi biến động giá giỏ hàng tiêu dùng; chỉ số 105 so với kỳ gốc 100 tương ứng tăng 5% so với kỳ gốc.","Chỉ số giá hàng hóa doanh nghiệp (企業物価指数) quan sát giá giao dịch hàng hóa giữa các doanh nghiệp; khác giỏ tiêu dùng.","景気動向指数 giúp quan sát xu hướng nền kinh tế; các chỉ số đi trước, đồng thời và đi sau có vai trò khác nhau.","日銀短観 khảo sát doanh nghiệp, bao gồm đánh giá điều kiện kinh doanh; DI biểu diễn chênh lệch tỷ lệ trả lời tích cực và tiêu cực theo định nghĩa khảo sát."],
+ formula:"DI minh họa = tỷ lệ trả lời tốt (%) − tỷ lệ trả lời xấu (%)",
+ example:"Khảo sát hư cấu: 45% nói tốt, 30% trung tính, 25% nói xấu. DI = +20 điểm phần trăm. CPI tăng từ 102 lên 105 thì tỷ lệ tăng giữa hai kỳ là 3/102 ≈ 2,94%, không phải 3% chính xác.",
+ trap:"Một DI dương không có nghĩa tất cả doanh nghiệp đều tốt; nó là tỷ lệ chênh lệch, không phải GDP.",
+ terms:[term("消費者物価指数","Chỉ số giá tiêu dùng","Đo sự thay đổi giá của giỏ hàng tiêu dùng."),term("景気動向指数","Chỉ số chu kỳ kinh doanh","Bộ chỉ số quan sát diễn biến kinh tế."),term("日銀短観","Khảo sát Tankan","Khảo sát định kỳ về tình hình doanh nghiệp của BOJ.")],
+ sources:["syllabus","monetary"],
+ exercises:[
+ ["消費者が購入する品目の価格変動を見る指標は？","Chỉ số theo dõi giá giỏ tiêu dùng?",["ROE","CPI","PER"],1,"CPI theo dõi biến động giá tiêu dùng, không đo lợi nhuận doanh nghiệp."],
+ ["物価指数が100から108へ変化した。基準期からの上昇率は？","Chỉ số giá từ 100 lên 108?",["0.8%","18%","8%"],2,"(108−100)/100×100 = 8%."],
+ ["良い回答が38%、悪い回答が24%の仮定でDIは？","38% tốt, 24% xấu. DI?",["＋14ポイント","＋62ポイント","−14ポイント"],0,"38−24 = +14 điểm phần trăm."],
+ ["景気に先行する動きを見るための区分は？","Nhóm chỉ số hướng đến diễn biến đi trước chu kỳ?",["遅行 · Đi sau","先行 · Đi trước","一致 · Đồng thời"],1,"先行 chỉ xu hướng thường đi trước diễn biến kinh tế."],
+ ["指数が前年の120から126に増加した。増加率は？","Chỉ số năm trước 120, hiện 126. Tăng bao nhiêu?",["6%","126%","5%"],2,"6÷120×100 = 5%; chênh lệch 6 điểm chỉ số không phải 6%."]]},
+ {
+ id:"deposits",ja:"預貯金と利息",title:"Tiền gửi, lãi đơn và lãi kép",
+ intro:"Tiền gửi là quan hệ với tổ chức nhận tiền. Tách gốc, lãi suất, thời gian và khả năng rút. Bài này tính toán trước thuế và phí, không dùng lãi suất thị trường.",
+ points:["普通預金 thường linh hoạt hơn 定期預金; tiền gửi kỳ hạn có điều kiện rút trước và lãi suất theo hợp đồng.","Lãi đơn tính lãi trên gốc ban đầu; lãi kép nhập lãi vào gốc theo kỳ rồi tính tiếp.","Tỷ lệ lãi suất năm và số kỳ ghép lãi phải cùng đơn vị. Với ghép lãi hằng năm và không có dòng tiền mới, dùng công thức lũy thừa.","Lợi suất thực xét sức mua: (1 + lợi suất danh nghĩa)/(1 + lạm phát) − 1. Không phải chênh lệch tuyệt đối trong mọi trường hợp."],
+ formula:"Lãi đơn: A = P×(1 + r×n) · Lãi kép hằng năm: A = P×(1 + r)^n",
+ example:"Gốc giả định 20万円, lãi 2%/năm, 2 năm: lãi đơn 20,8万円; lãi kép 20×1,02² = 20,808万円 (208.080円). Chưa tính thuế và phí.",
+ trap:"Lãi suất 2% viết thành 0,02 khi tính; lãi kép minh họa không bảo đảm lợi nhuận của sản phẩm đầu tư.",
+ terms:[term("普通預金","Tiền gửi thông thường","Tiền gửi có thể sử dụng theo điều kiện tài khoản."),term("定期預金","Tiền gửi kỳ hạn","Tiền gửi có kỳ hạn theo hợp đồng."),term("単利","Lãi đơn","Lãi được tính trên số gốc ban đầu.")],
+ sources:["syllabus","edufsa","deposit"],
+ exercises:[
+ ["元本40万円、単利年3%、2年、税引前の元利合計は？","40万円, lãi đơn 3%/năm, 2 năm.",["40.6万円","42.4万円","43.6万円"],1,"40×(1+0,03×2)=42,4万円."],
+ ["元本10万円、年複利5%、2年の元利合計は？","10万円, ghép lãi năm 5%, 2 năm.",["110,000円","100,500円","110,250円"],2,"100.000×1,05²=110.250円."],
+ ["単利の利息計算の基礎は？","Lãi đơn tính trên cơ sở nào?",["当初元本 · Gốc ban đầu","毎回必ず倍の元本 · Gốc luôn gấp đôi","株価 · Giá cổ phiếu"],0,"Lãi đơn không đưa lãi tích lũy vào gốc để tính lãi tiếp."],
+ ["利率2%、物価上昇率3%の場合、実質利回りの符号は？","Lợi suất danh nghĩa 2%, lạm phát 3%. Dấu của lợi suất thực?",["正 · Dương","負 · Âm","必ずゼロ · Luôn bằng 0"],1,"1,02/1,03−1 ≈ −0,97%, sức mua giảm trong giả định."],
+ ["定期預金の中途解約で確認すべきなのは？","Khi rút tiền gửi kỳ hạn trước hạn, cần kiểm tra gì?",["会社のPER · PER ngân hàng","株価指数 · Chỉ số cổ phiếu","契約上の利率や条件 · Lãi suất và điều kiện hợp đồng"],2,"Tiền lãi và điều kiện khi rút trước phụ thuộc hợp đồng."]]},
+ {
+ id:"bonds",ja:"債券の仕組みとリスク",title:"Trái phiếu: cơ chế, giá và rủi ro",
+ intro:"Người mua trái phiếu cung cấp vốn cho người phát hành. Trái phiếu thường quy định dòng tiền theo hợp đồng và giá trên thị trường có thể thay đổi trước khi đến hạn.",
+ points:["額面金額 là mệnh giá; 表面利率 (coupon) tính trên mệnh giá; 償還 là hoàn trả theo điều khoản khi đến hạn.","Quốc trái (国債) do chính phủ phát hành, trái phiếu doanh nghiệp (社債) do doanh nghiệp phát hành. Rủi ro tín dụng không giống nhau.","Với cùng dòng tiền cố định và các điều kiện khác không đổi, lãi suất thị trường tăng thường làm giá trái phiếu đang lưu hành giảm.","Phân biệt rủi ro lãi suất, tín dụng và thanh khoản; giá mua/bán và số tiền hoàn trả có thể khác nhau."],
+ formula:"Tiền coupon năm = mệnh giá × tỷ lệ coupon năm",
+ example:"Mệnh giá 100万円, coupon 1,8%/năm: 1,8万円/năm. Mua trên thị trường với 96万円 không làm coupon hợp đồng thay đổi, nhưng thay đổi lợi suất theo giá mua.",
+ trap:"Coupon 1,8% không đồng nghĩa người mua ở mọi mức giá đều có lợi suất 1,8%.",
+ terms:[term("額面金額","Mệnh giá","Giá trị danh nghĩa của trái phiếu."),term("表面利率","Tỷ lệ coupon","Tỷ lệ lãi trên mệnh giá theo hợp đồng."),term("信用リスク","Rủi ro tín dụng","Khả năng đối tác không thực hiện nghĩa vụ thanh toán.")],
+ sources:["syllabus","edufsa"],
+ exercises:[
+ ["額面60万円、年表面利率2.5%の年間利息は？","Mệnh giá 60万円, coupon 2,5%/năm.",["1.5万円","2.5万円","15万円"],0,"60×0,025=1,5万円."],
+ ["国債の発行主体は？","Ai phát hành quốc trái Nhật Bản?",["個人 · Cá nhân","国 · Nhà nước","投資信託 · Quỹ"],1,"国債 là trái phiếu của nhà nước."],
+ ["発行体が元利金を支払えない可能性は？","Rủi ro tổ chức phát hành không thanh toán gốc/lãi?",["為替リスク · Tỷ giá","物価指数 · CPI","信用リスク · Tín dụng"],2,"信用リスク là rủi ro không thực hiện nghĩa vụ."],
+ ["同じ固定利付債券で市場金利が低下すると価格は一般に？","Các yếu tố khác không đổi, lãi suất thị trường giảm thì giá trái phiếu cố định?",["上昇 · Tăng","必ずゼロ · Luôn 0","下落 · Giảm"],0,"Dòng tiền cố định có giá trị hiện tại cao hơn khi tỷ lệ chiết khấu giảm."],
+ ["額面と市場価格について正しいのは？","Mệnh giá và giá thị trường có quan hệ thế nào?",["必ず同額 · Luôn bằng nhau","異なることがある · Có thể khác","市場価格は常にゼロ · Luôn 0"],1,"Giá trên thị trường có thể cao hoặc thấp hơn mệnh giá."]]},
+ {
+ id:"bond-yield",ja:"債券の利回り",title:"Cách tính lợi suất trái phiếu",
+ intro:"Trong bài thi, nhận dạng dữ kiện trước khi chọn công thức: mệnh giá, giá mua, giá bán, coupon và thời hạn. Các công thức dưới đây là dạng lợi suất đơn giản dùng cho bài tập, không phải IRR/YTM chính xác.",
+ points:["Lợi suất trực tiếp (直接利回り) = coupon năm ÷ giá mua; bỏ qua lãi/lỗ do bán/hoàn trả.","Lợi suất khi giữ đến đáo hạn (最終利回り) dạng đơn giản cộng chênh lệch hoàn trả phân bổ đều theo số năm còn lại vào coupon năm, rồi chia giá mua.","Lợi suất khi bán trước hạn (所有期間利回り) dạng đơn giản dùng chênh lệch giá bán thay cho chênh lệch hoàn trả.","Nếu đề cho giá theo 100円 mệnh giá, giữ nhất quán mọi số liệu theo 100円. Chưa trừ thuế/chi phí nếu đề yêu cầu bỏ qua."],
+ formula:"Lợi suất đơn giản năm = [coupon năm + (giá bán hoặc hoàn trả − giá mua)/số năm] ÷ giá mua × 100%",
+ example:"Mệnh giá 100円, giá mua 95円, coupon năm 2円, còn 5 năm và hoàn trả 100円. Lợi suất đơn giản = [2+(100−95)/5]/95×100 ≈ 3,16%. Lợi suất trực tiếp chỉ 2/95 ≈ 2,11%.",
+ trap:"Không chia coupon cho mệnh giá để tính lợi suất của người mua trái phiếu có giá mua khác mệnh giá.",
+ terms:[term("直接利回り","Lợi suất trực tiếp","Coupon năm chia giá mua."),term("最終利回り","Lợi suất đến đáo hạn","Trong bài này là lợi suất đơn giản có tính chênh lệch hoàn trả."),term("所有期間利回り","Lợi suất trong kỳ nắm giữ","Lợi suất năm dạng đơn giản tính theo giá bán và kỳ nắm giữ.")],
+ sources:["syllabus"],
+ exercises:[
+ ["購入価格80円、年間利息2円の直接利回りは？","Giá mua 80円, coupon 2円/năm.",["2%","2.5%","4%"],1,"2/80×100=2,5%."],
+ ["購入100円、年間利息3円、3年後100円償還の単純な最終利回りは？","Mua 100円, coupon 3円/năm, 3 năm hoàn trả 100円.",["1%","9%","3%"],2,"[3+(100−100)/3]/100×100=3%."],
+ ["購入96円、年間利息2円、4年後100円償還の単純利回りは（概算）？","Mua 96円, coupon 2円/năm, 4 năm hoàn trả 100円.",["3.13%","2.08%","6.25%"],0,"[2+(100−96)/4]/96×100=3,125%, làm tròn 3,13%."],
+ ["購入100円、2年間保有、年利息2円、売却104円。単純な年利回りは？","Mua 100円, nắm 2 năm, coupon 2円/năm, bán 104円.",["6%","4%","2%"],1,"[2+(104−100)/2]/100×100=4%."],
+ ["単純な最終利回りに使う期間は？","Kỳ hạn trong công thức lợi suất đến đáo hạn?",["発行体の設立年数 · Tuổi tổ chức","株式の取引時間 · Giờ giao dịch","購入から償還までの期間 · Từ mua đến hoàn trả"],2,"Số năm còn lại tính từ mua đến hoàn trả."]]},
+ {
+ id:"stock-market",ja:"株式市場と株価指数",title:"Giao dịch cổ phiếu và chỉ số thị trường",
+ intro:"Cổ phiếu biểu thị vốn sở hữu; giao dịch hình thành qua thị trường. Nhà đầu tư có thể nhận cổ tức nhưng mức cổ tức và lãi bán không được bảo đảm.",
+ points:["成行注文 là lệnh không ấn định giá; dễ gặp giá khớp khác dự kiến khi thị trường biến động.","指値注文 ấn định mức giá mua tối đa hoặc bán tối thiểu; có thể không khớp.","Quy tắc ưu tiên giá và thời gian áp dụng theo cơ chế của sàn. Giá mua cao hơn hoặc giá bán thấp hơn thường được ưu tiên; cùng giá thì lệnh sớm thường ưu tiên.","Chỉ số như Nikkei 225 và TOPIX theo dõi nhóm cổ phiếu với phương pháp tính và phạm vi khác nhau; chỉ số tăng không đồng nghĩa từng cổ phiếu tăng."],
+ formula:"Lợi nhuận gộp nắm giữ = giá trị bán − giá trị mua + cổ tức",
+ example:"Mua 100 cổ phiếu ở 1.200円, bán ở 1.250円, nhận cổ tức 20円/cổ phiếu: 5.000 + 2.000 = 7.000円 trước thuế/phí; lợi suất toàn kỳ ≈ 5,83%.",
+ trap:"Lệnh giới hạn mua 1.200円 không đảm bảo mua được, nhưng nếu thực hiện theo giới hạn thì không mua cao hơn giá đó.",
+ terms:[term("成行注文","Lệnh thị trường","Lệnh không chỉ định giá giao dịch."),term("指値注文","Lệnh giới hạn","Lệnh đặt giới hạn giá mua/bán."),term("株価指数","Chỉ số cổ phiếu","Chỉ số tổng hợp diễn biến của nhóm cổ phiếu.")],
+ sources:["syllabus","order"],
+ exercises:[
+ ["価格を指定せずに買う注文は？","Lệnh mua không chỉ định giá?",["指値注文","成行注文","定期預金"],1,"成行注文 không ấn định giá; giá khớp có thể biến động."],
+ ["買いの指値注文で指定価格以下の売り注文がない場合は？","Lệnh giới hạn mua, không có bên bán ở giá bằng/thấp hơn?",["必ず高値で約定 · Luôn mua giá cao","必ず即時約定 · Luôn khớp ngay","約定しないことがある · Có thể không khớp"],2,"Lệnh giới hạn có thể chờ hoặc hết hiệu lực nếu không có đối ứng."],
+ ["1050円で100株購入、1100円で売却。売却益は？","Mua 100 cổ phiếu giá 1.050円, bán 1.100円; bỏ qua phí.",["5,000円","50円","110,000円"],0,"(1.100−1.050)×100=5.000円."],
+ ["株価指数が上昇したとき、全構成銘柄は必ず上がるか。","Chỉ số tăng thì tất cả mã cấu thành chắc chắn tăng?",["必ず上がる · Luôn tăng","必ずしも上がらない · Không nhất thiết","全てゼロ · Tất cả về 0"],1,"Chỉ số phản ánh tổng hợp, không phải giá từng mã."],
+ ["200株保有、1株当たり年間配当25円。年間配当額は？","Giữ 200 cổ phiếu, cổ tức năm 25円/cổ phiếu.",["225円","2,500円","5,000円"],2,"200×25=5.000円 trước thuế."]]},
+ {
+ id:"stock-ratios",ja:"株式の投資指標",title:"PER, PBR, ROE và lợi suất cổ tức",
+ intro:"Một chỉ số luôn đặt hai đại lượng vào quan hệ. Nhìn công thức theo đơn vị: lần hoặc %, và không suy ra khuyến nghị mua bán từ một chỉ số đơn lẻ.",
+ points:["PER = giá cổ phiếu ÷ EPS (lợi nhuận mỗi cổ phiếu). Phản ánh giá so với lợi nhuận, khó diễn giải khi EPS âm hoặc gần 0.","PBR = giá cổ phiếu ÷ BPS (giá trị sổ sách tài sản ròng mỗi cổ phiếu). Không chứng minh chắc chắn cổ phiếu rẻ.","ROE = lợi nhuận ròng ÷ vốn chủ sở hữu bình quân × 100%. Đề đơn giản có thể cho sẵn vốn bình quân.","Lợi suất cổ tức = cổ tức năm mỗi cổ phiếu ÷ giá cổ phiếu × 100%. Cổ tức tương lai có thể khác."],
+ formula:"PER = P/EPS · PBR = P/BPS · ROE = lợi nhuận ròng/vốn CSH bình quân × 100%",
+ example:"Giá 1.800円, EPS 120円, BPS 1.200円, cổ tức năm 36円. PER = 15 lần, PBR = 1,5 lần, lợi suất cổ tức = 2%. Nếu lợi nhuận 90億円 và vốn bình quân 900億円, ROE = 10%.",
+ trap:"PER 15 lần không phải lợi suất 15%; ROE của doanh nghiệp cũng không phải lợi suất thực nhận của cổ đông.",
+ terms:[term("PER（株価収益率）","Hệ số giá/lợi nhuận","Giá cổ phiếu chia lợi nhuận mỗi cổ phiếu."),term("PBR（株価純資産倍率）","Hệ số giá/giá trị sổ sách","Giá cổ phiếu chia BPS."),term("ROE（自己資本利益率）","Tỷ suất lợi nhuận trên vốn chủ","Lợi nhuận ròng chia vốn chủ sở hữu bình quân.")],
+ sources:["syllabus","per","pbr","roe"],
+ exercises:[
+ ["株価2400円、EPS160円のPERは？","Giá 2.400円, EPS 160円.",["15倍","6.67倍","24倍"],0,"2.400/160=15 lần."],
+ ["株価1500円、BPS1000円のPBRは？","Giá 1.500円, BPS 1.000円.",["0.67倍","1.5倍","15倍"],1,"1.500/1.000=1,5 lần."],
+ ["当期純利益40億円、平均自己資本500億円のROEは？","Lợi nhuận 40億円, vốn chủ bình quân 500億円.",["12.5%","80%","8%"],2,"40/500×100=8%."],
+ ["株価2500円、年間1株配当75円の配当利回りは？","Giá 2.500円, cổ tức năm 75円.",["3%","30%","0.3%"],0,"75/2.500×100=3%."],
+ ["PERが低いだけで将来の株価上昇は保証されるか。","PER thấp có bảo đảm giá tăng trong tương lai?",["保証される · Có","保証されない · Không","必ず配当ゼロ · Luôn không cổ tức"],1,"PER chỉ là chỉ số tương đối; cần hiểu lợi nhuận, rủi ro và kỳ vọng."]]},
+ {
+ id:"funds",ja:"投資信託と費用",title:"Quỹ đầu tư, ETF và phí",
+ intro:"Quỹ tập hợp tiền của nhiều người để đầu tư vào tài sản theo mục tiêu và quy tắc. Giá trị phần vốn có thể tăng hoặc giảm; không phải tiền gửi.",
+ points:["基準価額 phản ánh giá trị tài sản ròng của quỹ trên đơn vị công bố (thường theo 10.000 đơn vị đối với nhiều quỹ Nhật).","Tách phí mua, phí quản lý trong thời gian nắm giữ (信託報酬) và khoản phí/chi phí khi bán nếu có. Mức phí tùy quỹ.","Quỹ chỉ số tìm cách bám chỉ số tham chiếu; quỹ chủ động chọn tài sản theo chiến lược. Cả hai đều có thể thua lỗ hoặc lệch chỉ số.","ETF là quỹ được niêm yết, giao dịch trên sàn trong giờ giao dịch. Giá giao dịch có thể khác giá trị tài sản ròng trên đơn vị."],
+ formula:"Giá trị quỹ minh họa = số đơn vị ÷ 10.000 × giá trị công bố mỗi 10.000 đơn vị",
+ example:"Nếu giữ 18.000 đơn vị, 基準価額 = 12.500円 trên 10.000 đơn vị thì giá trị = 22.500円 trước phí. Phí quản lý giả định 0,4%/năm trên giá trị bình quân cố định 100万円 tương đương 4.000円, thực tế cách khấu trừ phụ thuộc quỹ.",
+ trap:"Không coi phân phối tiền mặt của quỹ là toàn bộ lợi nhuận; sau phân phối, giá trị còn lại có thể giảm.",
+ terms:[term("基準価額","Giá trị tài sản ròng công bố","Giá trị ròng của quỹ tính theo đơn vị công bố."),term("信託報酬","Phí quản lý quỹ","Chi phí định kỳ trong thời gian nắm giữ."),term("ETF（上場投資信託）","Quỹ giao dịch trên sàn","Quỹ niêm yết có thể giao dịch trên sàn.")],
+ sources:["syllabus","edufsa"],
+ exercises:[
+ ["保有20,000口、1万口当たり基準価額13,200円の評価額は？","20.000 đơn vị, giá trị 13.200円/10.000 đơn vị.",["13,200円","26,400円","264,000円"],1,"20.000/10.000×13.200=26.400円."],
+ ["保有中に継続的に発生する代表的な費用は？","Phí tiêu biểu phát sinh trong quá trình nắm giữ?",["額面金額 · Mệnh giá","配当金 · Cổ tức","信託報酬 · Phí quản lý"],2,"信託報酬 là phí quản lý quỹ trong thời gian nắm giữ."],
+ ["仮に平均残高80万円、年率0.5%の費用はいくらか。","Dư bình quân 80万円, phí giả định 0,5%/năm.",["4,000円","40,000円","400円"],0,"800.000×0,005=4.000円."],
+ ["指数への連動を目標とする運用は？","Phương thức hướng tới bám chỉ số?",["定期預金 · Tiền gửi","インデックス運用 · Quỹ chỉ số","保険料 · Phí bảo hiểm"],1,"Quỹ chỉ số có mục tiêu bám chỉ số, không bảo đảm kết quả y hệt."],
+ ["ETFの特徴は？","Đặc trưng ETF?",["必ず元本保証 · Bảo đảm gốc","取引所では売買できない · Không giao dịch sàn","取引所で売買される · Giao dịch trên sàn"],2,"ETF là quỹ niêm yết; giá thị trường có thể khác NAV."]]},
+ {
+ id:"fx",ja:"外貨建商品と為替",title:"Ngoại tệ và tỷ giá",
+ intro:"Giá trị quy đổi sang yên phụ thuộc số ngoại tệ và tỷ giá. Cần phân biệt chiều khách mua ngoại tệ và chiều bán ngoại tệ.",
+ points:["Với tỷ giá số yên trên một USD, tăng từ 140 lên 150 nghĩa là yên yếu đi so với USD; giảm theo chiều ngược lại.","TTS thường là tỷ giá khách mua ngoại tệ từ ngân hàng; TTB thường là tỷ giá khách bán ngoại tệ cho ngân hàng; TTM là tỷ giá tham chiếu giữa.","Khoản gửi ngoại tệ có thể sinh lãi ngoại tệ nhưng giá trị quy đổi sang yên vẫn giảm vì biến động tỷ giá.","Tách lãi/lỗ ngoại tệ, biến động tỷ giá và phí/chênh lệch tỷ giá. Không nhầm lãi suất ngoại tệ với lợi suất tính bằng yên."],
+ formula:"Quy đổi sang yên = số ngoại tệ × tỷ giá yên/ngoại tệ",
+ example:"Mua 1.000 USD ở TTS 148円/USD hết 148.000円. Khi bán 1.000 USD ở TTB 143円/USD nhận 143.000円: lỗ 5.000円 nếu không có lãi/chi phí khác.",
+ trap:"145 lên 150円/USD là 円安 (yên yếu), không phải 円高 (yên mạnh).",
+ terms:[term("円安・円高","Yên yếu / yên mạnh","Giá trị tương đối của yên với ngoại tệ."),term("TTS","Tỷ giá khách mua ngoại tệ","Tỷ giá ngân hàng bán ngoại tệ cho khách."),term("TTB","Tỷ giá khách bán ngoại tệ","Tỷ giá ngân hàng mua ngoại tệ từ khách.")],
+ sources:["syllabus","edufsa"],
+ exercises:[
+ ["1ドル=130円から140円へ変化した。円はドルに対して？","USD từ 130 lên 140 JPY. Yên thay đổi thế nào?",["円安 · Yên yếu","円高 · Yên mạnh","不変 · Không đổi"],0,"Cần nhiều yên hơn để mua USD, nên yên yếu so với USD."],
+ ["顧客が銀行から外貨を買う場合に通常使うレートは？","Khách mua ngoại tệ từ ngân hàng thường dùng tỷ giá?",["TTB","TTS","PER"],1,"TTS là chiều ngân hàng bán ngoại tệ."],
+ ["800ドルをTTB 145円で円に換える。受取額は？","Đổi 800 USD sang yên với TTB 145.",["1,160円","11,600円","116,000円"],2,"800×145=116.000円."],
+ ["1,500ドルを150円で購入し、140円で全額売却。利息なしの損益は？","Mua 1.500 USD ở 150, bán hết ở 140. Không lãi.",["15,000円の損","15,000円の益","0円"],0,"1.500×(140−150)=−15.000円."],
+ ["外貨預金の外貨額が増えても円換算額が減ることはあるか。","Tiền gửi ngoại tệ tăng về số ngoại tệ nhưng giá trị yên giảm được không?",["ない · Không","ある · Có","常に2倍 · Luôn gấp đôi"],1,"Biến động tỷ giá có thể lớn hơn phần lãi ngoại tệ."]]},
+ {
+ id:"derivatives",ja:"デリバティブと保険商品",title:"Phái sinh và sản phẩm bảo hiểm có yếu tố đầu tư",
+ intro:"Phái sinh là hợp đồng có giá trị phụ thuộc một tài sản hoặc chỉ số cơ sở. Mục tiêu có thể là phòng ngừa hoặc tạo vị thế rủi ro; bài học chỉ giải thích cấu trúc.",
+ points:["先物 là hợp đồng có nghĩa vụ giao dịch theo điều khoản tương lai; giá trị thay đổi theo tài sản cơ sở.","Call option (コール) là quyền mua; put option (プット) là quyền bán ở giá thực hiện theo điều khoản. Người mua trả premium cho quyền.","Lợi nhuận đơn giản của người mua call khi đáo hạn = max(giá cơ sở − giá thực hiện, 0) − premium mỗi đơn vị, chưa phí.","Sản phẩm bảo hiểm có yếu tố ngoại tệ hoặc tài sản đầu tư có thể chịu rủi ro tỷ giá, thị trường, phí và thời điểm hủy. Không coi bảo hiểm là tiền gửi."],
+ formula:"Call đáo hạn = max(S−K,0)−premium · Put đáo hạn = max(K−S,0)−premium",
+ example:"Call giả định giá thực hiện 1.000円, premium 40円, giá cơ sở tại đáo hạn 1.080円: 80−40=40円/đơn vị. Nếu giá 950円, quyền không có giá trị nội tại, lỗ premium 40円.",
+ trap:"Quyền mua không đồng nghĩa nghĩa vụ mua. Kết quả người mua quyền không mô tả mọi loại vị thế phái sinh.",
+ terms:[term("先物取引","Giao dịch tương lai","Hợp đồng giao dịch theo điều kiện tương lai."),term("コールオプション","Quyền chọn mua","Quyền mua tài sản theo điều khoản."),term("プットオプション","Quyền chọn bán","Quyền bán tài sản theo điều khoản.")],
+ sources:["syllabus"],
+ exercises:[
+ ["コールオプションの買い手が取得するのは？","Người mua call nhận gì?",["売る義務 · Nghĩa vụ bán","買う権利 · Quyền mua","預金保険 · Bảo hiểm tiền gửi"],1,"Call là quyền mua theo điều khoản."],
+ ["プットオプションはどの権利か。","Put là quyền gì?",["買う権利 · Quyền mua","議決権 · Biểu quyết","売る権利 · Quyền bán"],2,"Put là quyền bán theo điều khoản."],
+ ["コールの権利行使価格500円、満期価格560円、プレミアム20円。損益は？","Call K=500円, S=560円, premium 20円.",["40円の益","60円の益","20円の損"],0,"max(560−500,0)−20=40円."],
+ ["プットの行使価格700円、満期価格740円、プレミアム30円。損益は？","Put K=700円, S=740円, premium 30円.",["40円の益","30円の損","0円"],1,"max(700−740,0)=0; trừ premium là −30円."],
+ ["外貨建て保険商品の円換算受取額について正しいのは？","Số tiền quy đổi của bảo hiểm ngoại tệ?",["必ず円元本保証 · Luôn bảo đảm gốc yên","為替変動と無関係 · Không liên quan tỷ giá","為替や契約条件の影響を受け得る · Có thể chịu ảnh hưởng tỷ giá và hợp đồng"],2,"Số tiền nhận tính bằng yên phụ thuộc cả tỷ giá và điều khoản."]]},
+ {
+ id:"portfolio",ja:"ポートフォリオ運用",title:"Danh mục, đa dạng hóa và rủi ro",
+ intro:"Danh mục là tập hợp tài sản với tỷ trọng cụ thể. Lợi suất danh mục là bình quân có trọng số; rủi ro còn phụ thuộc các tài sản biến động cùng nhau thế nào.",
+ points:["Tỷ trọng là giá trị từng tài sản chia tổng giá trị; tổng tỷ trọng bằng 100% trong danh mục không dùng đòn bẩy.","Lợi suất kỳ vọng danh mục trong mô hình đơn giản là tổng tỷ trọng nhân lợi suất kỳ vọng từng tài sản.","Tương quan +1 biểu thị hai biến động tuyến tính hoàn toàn cùng chiều, −1 ngược chiều, 0 không có tương quan tuyến tính; không đồng nghĩa độc lập.","Phân tán giữa các tài sản khác đặc tính có thể giảm rủi ro tập trung. Tái cân bằng đưa tỷ trọng về mục tiêu nhưng có thể phát sinh phí/thuế."],
+ formula:"r danh mục = w₁r₁ + w₂r₂ + …",
+ example:"Danh mục giả định 60% A có lợi suất kỳ vọng 4%, 40% B có 1%. Ước tính 0,6×4% + 0,4×1% = 2,8%. Đây là giả định học tập; không phải dự báo.",
+ trap:"Tính lợi suất theo tỷ trọng, không cộng thẳng hai tỷ suất. Rủi ro không chỉ là trung bình cộng của độ lệch chuẩn.",
+ terms:[term("ポートフォリオ","Danh mục tài sản","Tập hợp tài sản và tỷ trọng sở hữu."),term("相関係数","Hệ số tương quan","Chỉ mức liên hệ tuyến tính giữa hai biến."),term("リバランス","Tái cân bằng","Điều chỉnh tỷ trọng về mục tiêu.")],
+ sources:["syllabus","edufsa"],
+ exercises:[
+ ["A70%、B30%、想定収益率A3%、B1%。全体の期待収益率は？","70% A kỳ vọng 3%, 30% B kỳ vọng 1%.",["4%","2.4%","2%"],1,"0,7×3%+0,3×1%=2,4%."],
+ ["資産A30万円、資産B70万円。Aの構成比は？","A 30万円, B 70万円. Tỷ trọng A?",["70%","43%","30%"],2,"30/(30+70)=30%."],
+ ["完全な負の線形相関を表す係数は？","Hệ số tương quan tuyến tính âm hoàn hảo?",["−1","+1","0"],0,"−1 là tương quan tuyến tính âm hoàn hảo."],
+ ["分散投資の効果について適切なのは？","Phát biểu đúng về đa dạng hóa?",["常に無損失 · Luôn không lỗ","集中リスクを減らし得る · Có thể giảm rủi ro tập trung","必ず利益が2倍 · Luôn gấp đôi lãi"],1,"Đa dạng hóa không loại bỏ mọi rủi ro."],
+ ["リバランスの目的として適切なのは？","Mục đích tái cân bằng?",["税を必ずゼロにする · Thuế luôn 0","相関を必ず−1にする · Luôn tương quan −1","資産構成を目標に近づける · Đưa tỷ trọng về mục tiêu"],2,"Tái cân bằng điều chỉnh phân bổ; chi phí có thể phát sinh."]]},
+ {
+ id:"protection",ja:"セーフティネットと関連法規",title:"Bảo vệ người gửi tiền và nhà đầu tư",
+ intro:"Mạng lưới an toàn giảm hậu quả khi tổ chức tài chính gặp sự cố, nhưng không phải cơ chế bù mọi tổn thất đầu tư. Đọc quy định theo ngày hiệu lực của kỳ thi.",
+ points:["Theo 金融庁, tiền gửi thanh toán đủ điều kiện (決済用預金) được bảo vệ toàn bộ; tiền gửi thông thường thuộc diện bảo vệ được cộng theo từng người tại từng tổ chức, gốc đến 1.000万円 cùng lãi đến ngày phá sản.","Phần vượt mức có thể được thanh toán tùy tài sản còn lại của tổ chức; không phải luôn mất toàn bộ hay luôn được trả hết.","Bảo vệ nhà đầu tư và người gửi tiền là các cơ chế khác nhau; không có nghĩa tổn thất do giá thị trường được hoàn lại.","Phân biệt thông tin, giải thích hợp đồng và hành vi tư vấn/kinh doanh tài chính chịu quy định; năng lực FP không tự động cho phép mọi hoạt động có giấy phép."],
+ formula:"Minh họa tiền gửi thường thuộc diện bảo vệ: gốc bảo vệ = min(tổng gốc tại một tổ chức, 1.000万円)",
+ example:"Một người có tiền gửi thông thường thuộc diện bảo vệ tại cùng ngân hàng: 600万円 và 650万円. Gộp 1.250万円; gốc được bảo vệ theo giới hạn nêu trên là 1.000万円, phần vượt 250万円 có thể chịu tổn thất (chưa tính lãi).",
+ trap:"Không tính giới hạn riêng cho từng chi nhánh hoặc từng sổ của cùng người tại cùng tổ chức.",
+ terms:[term("預金保険制度","Bảo hiểm tiền gửi","Cơ chế bảo vệ tiền gửi đủ điều kiện khi tổ chức nhận tiền phá sản."),term("決済用預金","Tiền gửi thanh toán","Loại tiền gửi đáp ứng điều kiện luật định để được bảo vệ toàn bộ."),term("投資者保護","Bảo vệ nhà đầu tư","Cơ chế bảo vệ theo phạm vi quy định, không bù lỗ thị trường thông thường.")],
+ sources:["syllabus","deposit"],
+ exercises:[
+ ["一般預金等の保護限度は原則として誰とどの単位で合算するか。","Giới hạn của tiền gửi thông thường đủ điều kiện cộng theo đơn vị nào?",["各通帳 · Từng sổ","預金者1人・1金融機関 · Từng người và tổ chức","各支店 · Từng chi nhánh"],1,"Cộng theo cùng người và cùng tổ chức tài chính."],
+ ["同一金融機関の対象一般預金が1200万円。保護対象の元本上限は？","Tại một ngân hàng, gốc tiền gửi thường thuộc diện bảo vệ 1.200万円.",["1,200万円","200万円","1,000万円"],2,"Theo quy định nguồn đã dẫn, gốc tối đa 1.000万円 cộng lãi đủ điều kiện."],
+ ["条件を満たす決済用預金の保護は？","Tiền gửi thanh toán đáp ứng điều kiện được bảo vệ thế nào?",["全額 · Toàn bộ","元本の半分 · Nửa gốc","ゼロ · Không"],0,"Tiền gửi thanh toán đáp ứng điều kiện được bảo vệ toàn bộ."],
+ ["投資商品の市場価格下落は預金保険で補償されるか。","Giá sản phẩm đầu tư giảm có được bảo hiểm tiền gửi bù?",["常に補償 · Luôn bù","補償されない · Không","利益も必ず補償 · Bù cả lãi"],1,"Bảo hiểm tiền gửi không bù tổn thất đầu tư do giá thị trường."],
+ ["金融商品に関する制度を学習するとき確認すべきなのは？","Khi học quy định sản phẩm tài chính cần kiểm tra gì?",["広告の色 · Màu quảng cáo","担当者の年齢 · Tuổi nhân viên","法令基準日と適用条件 · Ngày luật và điều kiện"],2,"Các quy định có thể cập nhật; dùng ngày luật áp dụng và nguồn chính thức."]]},
+ {
+ id:"tax-nisa",ja:"金融商品の税金・NISA",title:"Thuế sản phẩm tài chính và NISA",
+ intro:"Thu nhập lãi, cổ tức, phân phối và lãi chuyển nhượng có thể được xử lý khác nhau. Tách khoản tiền nhận được, khoản chịu thuế, chế độ tài khoản và năm luật áp dụng.",
+ points:["利子 là lãi, 配当 là cổ tức, 譲渡益 là lãi chuyển nhượng; khoản phân phối của quỹ có thể bao gồm cả phần hoàn vốn tùy trường hợp.","Lợi nhuận ròng minh họa = thu nhập và chênh lệch giá − chi phí − thuế. Nếu đề cung cấp thuế suất giả định, dùng đúng số đề cho; không xem là thuế suất thực tế.","NISA là chế độ miễn thuế đối với lợi ích đủ điều kiện từ sản phẩm trong tài khoản theo quy định. Không phải sản phẩm bảo đảm gốc.","Theo tài liệu 金融庁, lỗ phát sinh trong NISA không được bù trừ với lãi của tài khoản chịu thuế và không được chuyển lỗ sang năm sau; kiểm tra điều kiện, ngày luật và cập nhật, đặc biệt chế độ từ 2027."],
+ formula:"Tiền sau thuế trong bài giả định = tiền chịu thuế × (1 − thuế suất giả định)",
+ example:"Thu nhập lãi giả định 12.000円 với thuế suất minh họa 20% do đề cho: thuế 2.400円, còn 9.600円. Không dùng 20% này để khai thuế thực tế.",
+ trap:"NISA miễn thuế lợi ích đủ điều kiện, không bù thua lỗ; không mặc định mọi cổ tức được miễn thuế bất kể điều kiện nhận.",
+ terms:[term("譲渡益","Lãi chuyển nhượng","Chênh lệch dương giữa khoản thu bán và giá vốn/chi phí theo quy tắc."),term("損益通算","Bù trừ lãi/lỗ","Bù trừ theo những loại thu nhập và điều kiện luật quy định."),term("NISA（少額投資非課税制度）","Chế độ đầu tư miễn thuế NISA","Chế độ tài khoản có ưu đãi thuế cho đầu tư đủ điều kiện.")],
+ sources:["syllabus","nisa","nisaTax","tax"],
+ exercises:[
+ ["仮に課税対象の収益18,000円、税率20%とする。税引後はいくらか。","Giả định thu nhập chịu thuế 18.000円, thuế suất đề cho 20%.",["14,400円","3,600円","18,000円"],0,"18.000×0,8=14.400円. Đây là thuế suất giả định."],
+ ["通常、株式を売却して取得費用を上回った利益は？","Lãi khi bán cổ phiếu cao hơn chi phí mua thường gọi?",["保険料 · Phí bảo hiểm","譲渡益 · Lãi chuyển nhượng","借入元金 · Gốc vay"],1,"Lãi chuyển nhượng khác cổ tức và lãi tiền gửi."],
+ ["NISAの性質について適切なのは？","Mô tả đúng về NISA?",["元本保証商品 · Sản phẩm đảm bảo gốc","すべての損失を補償 · Bù mọi lỗ","条件を満たす運用益に非課税の仕組み · Chế độ miễn thuế lợi ích đủ điều kiện"],2,"NISA là chế độ thuế, không bảo đảm hiệu quả đầu tư."],
+ ["NISA口座で生じた損失を一般口座の利益と損益通算できるか。","Có thể bù lỗ NISA với lãi tài khoản thông thường không?",["できない · Không","必ずできる · Luôn có thể","損失の倍だけできる · Gấp đôi lỗ"],0,"Theo tài liệu FSA, NISA không cho bù trừ với lãi của tài khoản thông thường/đặc định."],
+ ["試験の税制を確認する際、最も重要なのは？","Khi kiểm tra thuế theo kỳ thi?",["過去の広告 · Quảng cáo cũ","法令基準日と公式情報 · Ngày luật và nguồn chính thức","商品名の長さ · Độ dài tên"],1,"Dùng nguồn chính thức và ngày hiệu lực áp dụng cho kỳ thi."]]},
+];
+
+export const QUESTIONS: Question[] = [...BASE_QUESTIONS,...ASSET_LESSONS.flatMap(l=>l.exercises.map((e,i):Question=>({id:`assets-${l.id}-q${i+1}`,domain:"assets",lesson:l.id,ja:e[0],vi:e[1],choices:e[2],correct:e[3],explanation:e[4]})))];
+export const FLASHCARDS = [
+ ...MODULES.flatMap(m => m.terms.map((t,i)=>({...t,id:`${m.id}-term-${i+1}`,domain:m.id,lesson:undefined as string|undefined}))),
+ ...ASSET_LESSONS.flatMap(l=>l.terms.map((t,i)=>({...t,id:`assets-${l.id}-term-${i+1}`,domain:"assets" as const,lesson:l.id}))),
+];
+export const assetReadId=(lesson:string)=>`assets-lesson-${lesson}`;

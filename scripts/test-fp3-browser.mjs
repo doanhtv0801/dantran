@@ -3,7 +3,7 @@ import { spawn } from "node:child_process";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "playwright";
-import { MODULES, QUESTIONS, FLASHCARDS } from "../src/content/fp3/curriculum.ts";
+import { MODULES, QUESTIONS, FLASHCARDS, ASSET_LESSONS, assetReadId } from "../src/content/fp3/curriculum.ts";
 const port=process.env.FP3_TEST_PORT??"3991";
 const base=`http://127.0.0.1:${port}`;
 const route="/academy/financial-planning/fp3";
@@ -19,8 +19,13 @@ try{
  const stored=()=>page.evaluate(()=>JSON.parse(localStorage.getItem("dan-tran-fp3-progress-v1")||"{}"));
  const chooseMode=label=>page.getByRole("button",{name:label,exact:true}).click();
  await check("Content counts, IDs, correct indices, balanced domains",async()=>{
-  assert.equal(MODULES.length,6);assert.equal(QUESTIONS.length,36);assert.equal(FLASHCARDS.length,24);assert.equal(new Set(QUESTIONS.map(q=>q.id)).size,36);
-  for(const m of MODULES){assert.equal(QUESTIONS.filter(q=>q.domain===m.id).length,6);assert.equal(FLASHCARDS.filter(f=>f.domain===m.id).length,4);}
+  assert.equal(MODULES.length,6);assert.equal(ASSET_LESSONS.length,13);
+  assert.equal(QUESTIONS.length,101);assert.equal(FLASHCARDS.length,63);
+  assert.equal(new Set(QUESTIONS.map(q=>q.id)).size,QUESTIONS.length);assert.equal(new Set(FLASHCARDS.map(q=>q.id)).size,FLASHCARDS.length);
+  for(const m of MODULES){assert.equal(QUESTIONS.filter(q=>q.domain===m.id&&!q.lesson).length,6);assert.equal(FLASHCARDS.filter(f=>f.domain===m.id&&!f.lesson).length,4);}
+  for(const l of ASSET_LESSONS){assert.equal(QUESTIONS.filter(q=>q.lesson===l.id).length,5);assert.equal(FLASHCARDS.filter(f=>f.lesson===l.id).length,3);assert.ok(l.example&&l.trap&&l.sources.length&&l.points.length);}
+  for(const old of ["assets-1","assets-6"])assert.ok(QUESTIONS.some(q=>q.id===old));
+  assert.ok(FLASHCARDS.some(c=>c.id==="assets-term-1"));
   for(const q of QUESTIONS){assert.equal(q.choices.length,3);assert.ok(q.correct>=0&&q.correct<3);assert.ok(q.ja&&q.vi&&q.explanation);}
  });
  await check("Academy entry, existing course entry, reachable FP3",async()=>{
@@ -50,6 +55,34 @@ try{
   await page.getByRole("button",{name:"Đã nhớ ✓",exact:true}).click();assert.ok((await stored()).known.includes(FLASHCARDS[0].id));
   await page.getByRole("button",{name:"Tiếp →",exact:true}).click();await page.getByRole("button",{name:"Lật thẻ"}).waitFor();
  });
+ await check("Chapter 3 detailed lessons, legacy progress and targeted practice/cards",async()=>{
+  await page.evaluate(()=>localStorage.setItem("dan-tran-fp3-progress-v1",JSON.stringify({read:["assets"],known:["assets-term-1"],answers:{"assets-1":true}})));
+  await page.reload();await page.getByTestId("module-assets").click();
+  for(const l of ASSET_LESSONS){await page.getByTestId("asset-lesson-"+l.id).click();await page.getByTestId("asset-lesson-detail").getByRole("heading",{name:l.title,exact:true}).waitFor();}
+  await page.getByTestId("asset-lesson-stock-ratios").click();
+  await page.getByRole("button",{name:"Đánh dấu đã học bài này",exact:true}).click();
+  assert.ok((await stored()).read.includes(assetReadId("stock-ratios")));
+  assert.ok((await stored()).read.includes("assets"));
+  assert.ok((await stored()).known.includes("assets-term-1"));
+  assert.equal((await stored()).answers["assets-1"],true);
+  await page.reload();await page.getByTestId("module-assets").click();
+  await page.getByTestId("asset-lesson-stock-ratios").click();
+  await page.getByRole("button",{name:"✓ Đã học bài này",exact:true}).waitFor();
+  await page.getByRole("button",{name:"Luyện 5 câu bài này"}).click();
+  assert.equal(await page.getByLabel("Chủ đề",{exact:true}).inputValue(),"assets");
+  assert.equal(await page.getByLabel("Bài học chương 3").inputValue(),"stock-ratios");
+  await page.getByRole("button",{name:"Bắt đầu luyện tập",exact:true}).click();
+  const stem=await page.locator("legend").innerText();const q=QUESTIONS.find(q=>q.ja===stem);assert.ok(q);
+  await page.getByTestId("choice-"+q.correct).click();await page.getByRole("button",{name:"Kiểm tra đáp án"}).click();
+  assert.equal(q.lesson,"stock-ratios");assert.equal((await stored()).answers[q.id],true);
+  await chooseMode("Học kiến thức");await page.getByTestId("asset-lesson-stock-ratios").click();
+  await page.getByRole("button",{name:"Ôn 3 flashcards",exact:true}).click();
+  assert.equal(await page.getByLabel("Bài học chương 3").inputValue(),"stock-ratios");
+  await page.getByRole("button",{name:"Lật thẻ"}).click();
+  await page.getByText(FLASHCARDS.find(f=>f.lesson==="stock-ratios").meaning,{exact:true}).waitFor();
+  await page.getByRole("button",{name:"Đã nhớ ✓",exact:true}).click();
+  assert.ok((await stored()).known.includes(FLASHCARDS.find(f=>f.lesson==="stock-ratios").id));
+ });
  await check("Mini CBT starts, hides answers, navigation and score",async()=>{
   await chooseMode("Thi thử ngắn");await page.getByRole("button",{name:"Bắt đầu Mini CBT"}).click();
   const text=await page.locator("legend").innerText();const q=QUESTIONS.find(q=>q.ja===text);assert.ok(q);
@@ -76,8 +109,12 @@ try{
   const mobile=await browser.newContext({viewport:{width:390,height:844}});const p=await mobile.newPage();p.on("pageerror",e=>errors.push(String(e)));
   await p.goto(base+route);for(const width of [320,390,768]){await p.setViewportSize({width,height:844});for(const label of ["Học kiến thức","Luyện câu hỏi","Flashcards","Thi thử ngắn"]){await p.getByRole("button",{name:label,exact:true}).click();assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),`${width}: ${label}`);}}
   if(process.env.FP3_SCREENSHOTS){await p.setViewportSize({width:390,height:844});await p.getByRole("button",{name:"Học kiến thức",exact:true}).click();await p.screenshot({path:path.join(process.env.FP3_SCREENSHOTS,"fp3-mobile.png"),fullPage:true});}
+  await p.getByRole("button",{name:"Học kiến thức",exact:true}).click();
+  await p.getByTestId("module-assets").click();
+  for(const width of [320,390,768]){await p.setViewportSize({width,height:844});if(width<640){await p.getByLabel("Chọn bài chương 3").selectOption("bond-yield");await p.getByTestId("asset-lesson-detail").getByRole("heading",{name:ASSET_LESSONS.find(l=>l.id==="bond-yield").title,exact:true}).waitFor();}else{await p.getByTestId("asset-lesson-bond-yield").click();}assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),`Chapter 3 at ${width}`);}
+  if(process.env.FP3_SCREENSHOTS){await p.setViewportSize({width:390,height:844});await p.locator("#assets-chapter-title").scrollIntoViewIfNeeded();await p.screenshot({path:path.join(process.env.FP3_SCREENSHOTS,"fp3-ch3-mobile.png"),fullPage:true});}
   await mobile.close();
  });
- if(process.env.FP3_SCREENSHOTS){const p=await context.newPage();await p.goto(base+route);await p.screenshot({path:path.join(process.env.FP3_SCREENSHOTS,"fp3-desktop.png"),fullPage:true});await p.goto(base+"/academy");await p.screenshot({path:path.join(process.env.FP3_SCREENSHOTS,"academy-fp3-desktop.png"),fullPage:true});}
+ if(process.env.FP3_SCREENSHOTS){const p=await context.newPage();await p.goto(base+route);await p.screenshot({path:path.join(process.env.FP3_SCREENSHOTS,"fp3-desktop.png"),fullPage:true});await p.getByTestId("module-assets").click();await p.getByTestId("asset-lesson-stock-ratios").click();await p.screenshot({path:path.join(process.env.FP3_SCREENSHOTS,"fp3-ch3-desktop.png"),fullPage:true});await p.goto(base+"/academy");await p.screenshot({path:path.join(process.env.FP3_SCREENSHOTS,"academy-fp3-desktop.png"),fullPage:true});}
  assert.deepEqual(errors,[]);console.log(`FP3: ${passed} checks passed; no browser JS errors.`);
 }finally{await browser?.close();server.kill();}
