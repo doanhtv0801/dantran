@@ -36,6 +36,7 @@ const ROUTES = [
   { path: "/case-studies", expect: "Featured Case Studies" },
   { path: "/ventures", expect: "Previous Ventures" },
   { path: "/academy", expect: "Financial AI Academy" },
+  { path: "/academy/financial-planning/fp3", expect: "FP3級 Study Center" },
   { path: "/academy/financial-ai-fundamentals", expect: "Financial AI Fundamentals" },
   { path: "/academy/does-not-exist-xyz", expect: "Track not found", expectStatus: 404 },
   // Phase 2.2: the first three AI Solution Architecture lessons are now

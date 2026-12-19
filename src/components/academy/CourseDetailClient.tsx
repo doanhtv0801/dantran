@@ -12,6 +12,7 @@ import {
   Tag,
 } from "@/components/ui";
 import { getCourseBySlug } from "@/content/academy/courses";
+import FP3Entry from "@/components/fp3/FP3Entry";
 import type { CourseWithStats } from "@/types/academy";
 
 // Course categories map onto the 5 Core Competencies for the "Related
@@ -66,6 +67,8 @@ export default function CourseDetailClient({ course }: { course: CourseWithStats
       </div>
       <SectionHeading className="mb-4">{course.title}</SectionHeading>
       <p className="max-w-2xl text-base text-foreground/70 mb-10">{course.description}</p>
+
+      {course.slug === "financial-planning" && <FP3Entry />}
 
       {prerequisiteCourses.length > 0 && (
         <div className="mb-8">

@@ -23,6 +23,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/case-studies",
     "/ventures",
     "/academy",
+    "/academy/financial-planning/fp3",
     "/masterclasses",
     "/contact",
     "/blog",
