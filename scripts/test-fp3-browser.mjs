@@ -4,6 +4,7 @@ import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "playwright";
 import { MODULES, QUESTIONS, FLASHCARDS, ASSET_LESSONS, assetReadId } from "../src/content/fp3/curriculum.ts";
+import { SIMULATORS } from "../src/lib/fp3-simulator.ts";
 const port=process.env.FP3_TEST_PORT??"3991";
 const base=`http://127.0.0.1:${port}`;
 const route="/academy/financial-planning/fp3";
@@ -83,6 +84,32 @@ try{
   await page.getByRole("button",{name:"Đã nhớ ✓",exact:true}).click();
   assert.ok((await stored()).known.includes(FLASHCARDS.find(f=>f.lesson==="stock-ratios").id));
  });
+ await check("Financial Simulator: lesson entry, seven tools, validated results and no storage/network writes",async()=>{
+  await chooseMode("Học kiến thức");await page.getByTestId("module-assets").click();await page.getByTestId("asset-lesson-deposits").click();
+  const before=await stored();const requests=[];const track=r=>requests.push(r.url());page.on("request",track);
+  await page.getByRole("button",{name:"Thực hành mô phỏng"}).click();
+  assert.equal(await page.getByTestId("sim-pick-interest").getAttribute("aria-pressed"),"true");
+  const input=k=>page.getByTestId("sim-input-"+k), output=k=>page.getByTestId("sim-result-"+k);
+  await input("principal").fill("100000");await input("rate").fill("5");await input("years").fill("2");
+  assert.match(await output("compound").innerText(),/110.250/);
+  await page.getByText("Bảng số liệu từng năm",{exact:true}).click();assert.equal(await page.getByRole("row").count(),4);
+  await input("years").fill("");await page.getByRole("alert").filter({hasText:"Kiểm tra các ô nhập"}).waitFor();assert.equal(await output("compound").count(),0);
+  await page.getByRole("button",{name:"Khôi phục ví dụ mẫu"}).click();assert.equal(await input("years").inputValue(),"10");
+  const expected={bond:["maturity",/2,45/],stocks:["per",/15/],fund:["value",/26.400/],fx:["profit",/-5.000/],portfolio:["return",/2,8/],nisa:["principal",/7.200.000/]};
+  for(const s of SIMULATORS.slice(1)){
+   await page.getByTestId("sim-pick-"+s.id).click();const [key,pattern]=expected[s.id];assert.match(await output(key).innerText(),pattern);
+  }
+  await input("rate").fill("-10");assert.match(await output("gain").innerText(),/^-/);assert.match(await output("tax").innerText(),/^0/);
+  await page.getByTestId("sim-pick-stocks").click();await input("eps").fill("0");assert.equal(await output("per").innerText(),"Không xác định");
+  await page.getByTestId("sim-pick-fx").click();await input("ttb").fill("150");assert.match(await output("profit").innerText(),/2.000/);
+  await page.getByTestId("sim-pick-stocks").click();assert.equal(await input("eps").inputValue(),"0");
+  assert.deepEqual(await stored(),before);assert.deepEqual(requests,[]);page.off("request",track);
+  await page.getByRole("button",{name:"Học bài liên quan"}).click();
+  await page.getByTestId("asset-lesson-detail").getByRole("heading",{name:ASSET_LESSONS.find(l=>l.id==="stock-ratios").title,exact:true}).waitFor();
+  await page.getByRole("button",{name:"Thực hành mô phỏng"}).click();
+  await page.getByRole("button",{name:"Luyện 5 câu liên quan"}).click();
+  assert.equal(await page.getByLabel("Bài học chương 3").inputValue(),"stock-ratios");
+ });
  await check("Mini CBT starts, hides answers, navigation and score",async()=>{
   await chooseMode("Thi thử ngắn");await page.getByRole("button",{name:"Bắt đầu Mini CBT"}).click();
   const text=await page.locator("legend").innerText();const q=QUESTIONS.find(q=>q.ja===text);assert.ok(q);
@@ -107,14 +134,24 @@ try{
  });
  await check("Mobile layouts at 320, 390, 768 px in all modes",async()=>{
   const mobile=await browser.newContext({viewport:{width:390,height:844}});const p=await mobile.newPage();p.on("pageerror",e=>errors.push(String(e)));
-  await p.goto(base+route);for(const width of [320,390,768]){await p.setViewportSize({width,height:844});for(const label of ["Học kiến thức","Luyện câu hỏi","Flashcards","Thi thử ngắn"]){await p.getByRole("button",{name:label,exact:true}).click();assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),`${width}: ${label}`);}}
+  await p.goto(base+route);for(const width of [320,390,768]){await p.setViewportSize({width,height:844});for(const label of ["Học kiến thức","Luyện câu hỏi","Flashcards","Thi thử ngắn","Financial Simulator"]){await p.getByRole("button",{name:label,exact:true}).click();assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),`${width}: ${label}`);}}
   if(process.env.FP3_SCREENSHOTS){await p.setViewportSize({width:390,height:844});await p.getByRole("button",{name:"Học kiến thức",exact:true}).click();await p.screenshot({path:path.join(process.env.FP3_SCREENSHOTS,"fp3-mobile.png"),fullPage:true});}
   await p.getByRole("button",{name:"Học kiến thức",exact:true}).click();
   await p.getByTestId("module-assets").click();
   for(const width of [320,390,768]){await p.setViewportSize({width,height:844});if(width<640){await p.getByLabel("Chọn bài chương 3").selectOption("bond-yield");await p.getByTestId("asset-lesson-detail").getByRole("heading",{name:ASSET_LESSONS.find(l=>l.id==="bond-yield").title,exact:true}).waitFor();}else{await p.getByTestId("asset-lesson-bond-yield").click();}assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),`Chapter 3 at ${width}`);}
   if(process.env.FP3_SCREENSHOTS){await p.setViewportSize({width:390,height:844});await p.locator("#assets-chapter-title").scrollIntoViewIfNeeded();await p.screenshot({path:path.join(process.env.FP3_SCREENSHOTS,"fp3-ch3-mobile.png"),fullPage:true});}
+  await p.getByRole("button",{name:"Financial Simulator",exact:true}).click();
+  for(const width of [320,390,768]){
+   await p.setViewportSize({width,height:844});
+   for(const sim of SIMULATORS){
+    if(width<640)await p.getByLabel("Chọn công cụ",{exact:true}).selectOption(sim.id);
+    else await p.getByTestId("sim-pick-"+sim.id).click();
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),`Simulator ${sim.id} at ${width}`);
+   }
+  }
+  if(process.env.FP3_SCREENSHOTS){await p.setViewportSize({width:390,height:844});await p.getByLabel("Chọn công cụ",{exact:true}).selectOption("interest");await p.screenshot({path:path.join(process.env.FP3_SCREENSHOTS,"fp3-simulator-mobile.png"),fullPage:true});}
   await mobile.close();
  });
- if(process.env.FP3_SCREENSHOTS){const p=await context.newPage();await p.goto(base+route);await p.screenshot({path:path.join(process.env.FP3_SCREENSHOTS,"fp3-desktop.png"),fullPage:true});await p.getByTestId("module-assets").click();await p.getByTestId("asset-lesson-stock-ratios").click();await p.screenshot({path:path.join(process.env.FP3_SCREENSHOTS,"fp3-ch3-desktop.png"),fullPage:true});await p.goto(base+"/academy");await p.screenshot({path:path.join(process.env.FP3_SCREENSHOTS,"academy-fp3-desktop.png"),fullPage:true});}
+ if(process.env.FP3_SCREENSHOTS){const p=await context.newPage();await p.goto(base+route);await p.screenshot({path:path.join(process.env.FP3_SCREENSHOTS,"fp3-desktop.png"),fullPage:true});await p.getByTestId("module-assets").click();await p.getByTestId("asset-lesson-stock-ratios").click();await p.screenshot({path:path.join(process.env.FP3_SCREENSHOTS,"fp3-ch3-desktop.png"),fullPage:true});await p.getByRole("button",{name:"Financial Simulator",exact:true}).click();await p.screenshot({path:path.join(process.env.FP3_SCREENSHOTS,"fp3-simulator-desktop.png"),fullPage:true});await p.goto(base+"/academy");await p.screenshot({path:path.join(process.env.FP3_SCREENSHOTS,"academy-fp3-desktop.png"),fullPage:true});}
  assert.deepEqual(errors,[]);console.log(`FP3: ${passed} checks passed; no browser JS errors.`);
 }finally{await browser?.close();server.kill();}

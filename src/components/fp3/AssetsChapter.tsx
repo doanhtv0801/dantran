@@ -1,15 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ASSET_LESSONS, ASSET_SOURCES, assetReadId, QUESTIONS, FLASHCARDS, REVIEW_DATE } from "@/content/fp3/curriculum";
 import { useProgress, updateProgress } from "./progress";
 
-type Props = { onPractice: (lesson:string)=>void; onCards:(lesson:string)=>void };
+import { simulatorForLesson, type SimulatorId } from "@/lib/fp3-simulator";
+
+type Props = { onPractice: (lesson:string)=>void; onCards:(lesson:string)=>void; onSimulator:(id:SimulatorId)=>void; initialLesson?:string };
 const button="rounded-xl border border-border bg-white px-4 py-3 text-sm font-semibold hover:border-brand focus-visible:outline-2 focus-visible:outline-brand";
 const action="rounded-xl bg-brand px-4 py-3 text-sm font-semibold text-white hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 
-export default function AssetsChapter({onPractice,onCards}:Props) {
- const [selected,setSelected]=useState(ASSET_LESSONS[0].id);
+export default function AssetsChapter({onPractice,onCards,onSimulator,initialLesson}:Props) {
+ const [selected,setSelected]=useState(initialLesson??ASSET_LESSONS[0].id);
+ useEffect(()=>{if(initialLesson)document.getElementById("asset-lesson-detail")?.scrollIntoView({block:"start"});},[initialLesson]);
  const progress=useProgress();
  const lesson=ASSET_LESSONS.find(l=>l.id===selected)!;
  const index=ASSET_LESSONS.indexOf(lesson);
@@ -36,7 +39,7 @@ export default function AssetsChapter({onPractice,onCards}:Props) {
       <span lang="ja" className="block text-xs text-muted mt-1">{m.ja}</span>
     </button>)}
   </div>
-  <div className="mt-6 rounded-2xl border border-border p-4 sm:p-6" data-testid="asset-lesson-detail">
+  <div className="mt-6 scroll-mt-28 rounded-2xl border border-border p-4 sm:p-6" id="asset-lesson-detail" data-testid="asset-lesson-detail">
     <p className="text-brand font-semibold text-sm" lang="ja">{lesson.ja}</p>
     <h4 className="text-xl font-display font-semibold mt-2">{lesson.title}</h4>
     <p className="mt-3 leading-relaxed">{lesson.intro}</p>
@@ -56,6 +59,7 @@ export default function AssetsChapter({onPractice,onCards}:Props) {
      <button className={button} aria-pressed={read} onClick={()=>updateProgress(p=>({...p,read:read?p.read.filter(id=>id!==assetReadId(lesson.id)):[...p.read,assetReadId(lesson.id)]}))}>{read?"✓ Đã học bài này":"Đánh dấu đã học bài này"}</button>
      <button className={action} onClick={()=>onPractice(lesson.id)}>Luyện {lesson.exercises.length} câu bài này →</button>
      <button className={button} onClick={()=>onCards(lesson.id)}>Ôn {lesson.terms.length} flashcards</button>
+     {simulatorForLesson(lesson.id)&&<button className={action} onClick={()=>onSimulator(simulatorForLesson(lesson.id)!)}>Thực hành mô phỏng →</button>}
     </div>
     <div className="mt-5 flex flex-wrap gap-2">
      <button className={button+" disabled:opacity-40"} disabled={index===0} onClick={()=>setSelected(ASSET_LESSONS[index-1].id)}>← Bài trước</button>

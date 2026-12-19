@@ -17,7 +17,8 @@
     "test:life-planner:browser": "node scripts/test-life-planner-browser.mjs",
     "test:fp3:browser": "node --experimental-strip-types scripts/test-fp3-browser.mjs",
     "test:e2e": "node scripts/playwright-regression.mjs",
-    "verify": "npm run lint && npm run typecheck && npm run validate:content && npm run test:security && npm run test:youtube && npm run test:life-planner && npm run build"
+    "verify": "npm run lint && npm run typecheck && npm run validate:content && npm run test:security && npm run test:youtube && npm run test:life-planner && npm run test:fp3:simulator && npm run build",
+    "test:fp3:simulator": "node --experimental-strip-types --test scripts/test-fp3-simulator.mjs"
   },
   "dependencies": {
     "gray-matter": "^4.0.3",
