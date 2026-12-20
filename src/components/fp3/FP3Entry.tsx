@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
-import { FP3_PATH, MODULES, QUESTIONS, ASSET_LESSONS } from "@/content/fp3/curriculum";
+import { FP3_PATH, MODULES, QUESTIONS, DETAILED_LESSONS } from "@/content/fp3/curriculum";
 import { SIMULATORS } from "@/lib/fp3-simulator";
 
 const copy = {
-  en:{heading:"Japan FP3 Study Center",desc:"Prepare for Japan’s FP3 exam with Japanese terminology, Vietnamese explanations, original exercises and a mini mock exam.",action:"Start studying FP3",label:"Certification preparation · Japanese / Vietnamese",details:`${MODULES.length} subject areas · ${ASSET_LESSONS.length} detailed finance lessons · ${QUESTIONS.length} practice questions · ${SIMULATORS.length} simulators`},
-  vi:{heading:"Trung tâm luyện thi FP3級 Nhật Bản",desc:"Ôn luyện thuật ngữ tiếng Nhật, giải thích tiếng Việt, câu hỏi tự biên soạn và bài thi thử ngắn.",action:"Bắt đầu ôn thi FP3",label:"Luyện thi chứng chỉ · Nhật / Việt",details:`${MODULES.length} lĩnh vực · ${ASSET_LESSONS.length} bài chuyên đề chương 3 · ${QUESTIONS.length} câu luyện tập · ${SIMULATORS.length} công cụ mô phỏng`},
-  ja:{heading:"FP3級 学習センター",desc:"日本語の用語・問題とベトナム語の解説で、FP3級の基礎を学びます。",action:"FP3級の学習を始める",label:"資格学習 · 日本語 / ベトナム語",details:`${MODULES.length}分野 · 金融資産運用 ${ASSET_LESSONS.length}レッスン · ${QUESTIONS.length}問 · ${SIMULATORS.length}種の計算ツール`},
-  zh:{heading:"日本 FP3级 学习中心",desc:"日语术语与越南语解释、原创练习题及小型模拟测试。",action:"开始 FP3 学习",label:"资格考试学习 · 日语 / 越南语",details:`${MODULES.length}个领域 · 金融资产运用 ${ASSET_LESSONS.length}课 · ${QUESTIONS.length}道练习题 · ${SIMULATORS.length}个模拟工具`},
+  en:{heading:"Japan FP3 Study Center",desc:"Prepare for Japan’s FP3 exam with Japanese terminology, Vietnamese explanations, original exercises and a mini mock exam.",action:"Start studying FP3",label:"Certification preparation · Japanese / Vietnamese",details:`${MODULES.length} subject areas · ${DETAILED_LESSONS.length} detailed lessons · ${QUESTIONS.length} practice questions · ${SIMULATORS.length} simulators`},
+  vi:{heading:"Trung tâm luyện thi FP3級 Nhật Bản",desc:"Ôn luyện thuật ngữ tiếng Nhật, giải thích tiếng Việt, câu hỏi tự biên soạn và bài thi thử ngắn.",action:"Bắt đầu ôn thi FP3",label:"Luyện thi chứng chỉ · Nhật / Việt",details:`${MODULES.length} lĩnh vực · ${DETAILED_LESSONS.length} bài học chi tiết · ${QUESTIONS.length} câu luyện tập · ${SIMULATORS.length} công cụ mô phỏng`},
+  ja:{heading:"FP3級 学習センター",desc:"日本語の用語・問題とベトナム語の解説で、FP3級の基礎を学びます。",action:"FP3級の学習を始める",label:"資格学習 · 日本語 / ベトナム語",details:`${MODULES.length}分野 · 全6分野 ${DETAILED_LESSONS.length}レッスン · ${QUESTIONS.length}問 · ${SIMULATORS.length}種の計算ツール`},
+  zh:{heading:"日本 FP3级 学习中心",desc:"日语术语与越南语解释、原创练习题及小型模拟测试。",action:"开始 FP3 学习",label:"资格考试学习 · 日语 / 越南语",details:`${MODULES.length}个领域 · ${DETAILED_LESSONS.length}节详细课程 · ${QUESTIONS.length}道练习题 · ${SIMULATORS.length}个模拟工具`},
 };
 export default function FP3Entry() {
  const {locale}=useLanguage(); const c=copy[locale];
