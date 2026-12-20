@@ -3,7 +3,7 @@ import { spawn } from "node:child_process";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "playwright";
-import { MODULES, QUESTIONS, FLASHCARDS, ASSET_LESSONS, assetReadId } from "../src/content/fp3/curriculum.ts";
+import { MODULES, QUESTIONS, FLASHCARDS, ASSET_LESSONS, CHAPTERS, DETAILED_LESSONS, lessonReadId, chapterNumber, assetReadId } from "../src/content/fp3/curriculum.ts";
 import { SIMULATORS } from "../src/lib/fp3-simulator.ts";
 const port=process.env.FP3_TEST_PORT??"3991";
 const base=`http://127.0.0.1:${port}`;
@@ -13,7 +13,7 @@ let browser;let passed=0;
 const check=async(label,fn)=>{await fn();console.log("PASS",label);passed++;};
 try{
  if(process.env.FP3_SCREENSHOTS)await mkdir(process.env.FP3_SCREENSHOTS,{recursive:true});
- for(let i=0;i<100;i++){try{if((await fetch(base+route)).ok)break;}catch{}if(i===99)throw Error("Server not ready");await new Promise(r=>setTimeout(r,250));}
+ for(let i=0;i<100;i++){if(server.exitCode!==null)throw Error("FP3 test server exited before readiness");try{if((await fetch(base+route)).ok)break;}catch{}if(i===99)throw Error("Server not ready");await new Promise(r=>setTimeout(r,250));}
  browser=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,args:["--no-sandbox"]}:{});
  const context=await browser.newContext({viewport:{width:1440,height:1000}});const page=await context.newPage(); const errors=[];
  page.on("pageerror",e=>errors.push(String(e)));
@@ -21,7 +21,7 @@ try{
  const chooseMode=label=>page.getByRole("button",{name:label,exact:true}).click();
  await check("Content counts, IDs, correct indices, balanced domains",async()=>{
   assert.equal(MODULES.length,6);assert.equal(ASSET_LESSONS.length,13);
-  assert.equal(QUESTIONS.length,101);assert.equal(FLASHCARDS.length,63);
+  assert.equal(QUESTIONS.length,301);assert.equal(FLASHCARDS.length,183);assert.equal(DETAILED_LESSONS.length,53);
   assert.equal(new Set(QUESTIONS.map(q=>q.id)).size,QUESTIONS.length);assert.equal(new Set(FLASHCARDS.map(q=>q.id)).size,FLASHCARDS.length);
   for(const m of MODULES){assert.equal(QUESTIONS.filter(q=>q.domain===m.id&&!q.lesson).length,6);assert.equal(FLASHCARDS.filter(f=>f.domain===m.id&&!f.lesson).length,4);}
   for(const l of ASSET_LESSONS){assert.equal(QUESTIONS.filter(q=>q.lesson===l.id).length,5);assert.equal(FLASHCARDS.filter(f=>f.lesson===l.id).length,3);assert.ok(l.example&&l.trap&&l.sources.length&&l.points.length);}
@@ -36,11 +36,11 @@ try{
  });
  await check("Six modules, learning progress persists",async()=>{
   for(const m of MODULES){await page.getByTestId("module-"+m.id).click();await page.getByRole("heading",{name:m.title,exact:true}).waitFor();}
-  await page.getByRole("button",{name:"Đánh dấu đã học",exact:true}).click();assert.ok((await stored()).read.includes("inheritance"));
+  await page.getByRole("button",{name:"Đánh dấu đã học tổng quan",exact:true}).click();assert.ok((await stored()).read.includes("inheritance"));
   await page.reload();assert.ok((await stored()).read.includes("inheritance"));
  });
  await check("Module practice, correct and wrong marking, wrong review",async()=>{
-  await page.getByTestId("module-life").click();await page.getByRole("button",{name:"Luyện 6 câu"}).click();assert.equal(await page.getByLabel("Chủ đề").inputValue(),"life");
+  await page.getByTestId("module-life").click();await page.getByRole("button",{name:/^Luyện 51 câu/}).click();assert.equal(await page.getByLabel("Chủ đề").inputValue(),"life");
   await page.getByRole("button",{name:"Bắt đầu luyện tập",exact:true}).click();
   const text=await page.locator("legend").innerText();const q=QUESTIONS.find(q=>q.ja===text);assert.ok(q);
   await page.getByTestId("choice-"+((q.correct+1)%3)).click();await page.getByRole("button",{name:"Kiểm tra đáp án"}).click();assert.equal((await stored()).answers[q.id],false);
@@ -83,6 +83,37 @@ try{
   await page.getByText(FLASHCARDS.find(f=>f.lesson==="stock-ratios").meaning,{exact:true}).waitFor();
   await page.getByRole("button",{name:"Đã nhớ ✓",exact:true}).click();
   assert.ok((await stored()).known.includes(FLASHCARDS.find(f=>f.lesson==="stock-ratios").id));
+ });
+ await check("Phase 3: every expanded chapter, every lesson, targeted practice and flashcards",async()=>{
+  await chooseMode("Học kiến thức");
+  for(const m of MODULES.filter(m=>m.id!=="assets")){
+   const prefix=m.id;const lessons=CHAPTERS[m.id];const n=chapterNumber(m.id);
+   await page.getByTestId("module-"+m.id).click();
+   for(const l of lessons){
+    await page.getByTestId(prefix+"-lesson-"+l.id).click();
+    await page.getByTestId(prefix+"-lesson-detail").getByRole("heading",{name:l.title,exact:true}).waitFor();
+   }
+   const l=lessons.at(-1);
+   await page.getByRole("button",{name:"Đánh dấu đã học bài này",exact:true}).click();
+   assert.ok((await stored()).read.includes(lessonReadId(m.id,l.id)));
+   await page.getByRole("button",{name:"Luyện 5 câu bài này"}).click();
+   assert.equal(await page.getByLabel("Chủ đề",{exact:true}).inputValue(),m.id);
+   assert.equal(await page.getByLabel("Bài học chương "+n).inputValue(),l.id);
+   await page.getByRole("button",{name:"Bắt đầu luyện tập",exact:true}).click();
+   const stem=await page.locator("legend").innerText();const q=QUESTIONS.find(q=>q.ja===stem);
+   assert.ok(q&&q.domain===m.id&&q.lesson===l.id);
+   await page.getByTestId("choice-"+q.correct).click();await page.getByRole("button",{name:"Kiểm tra đáp án"}).click();
+   assert.equal((await stored()).answers[q.id],true);
+   await chooseMode("Học kiến thức");await page.getByTestId(prefix+"-lesson-"+l.id).click();
+   await page.getByRole("button",{name:"Ôn 3 flashcards",exact:true}).click();
+   assert.equal(await page.getByLabel("Chủ đề",{exact:true}).inputValue(),m.id);
+   assert.equal(await page.getByLabel("Bài học chương "+n).inputValue(),l.id);
+   const card=FLASHCARDS.find(f=>f.domain===m.id&&f.lesson===l.id);
+   await page.getByRole("button",{name:"Lật thẻ"}).click();await page.getByText(card.meaning,{exact:true}).waitFor();
+   await page.getByRole("button",{name:"Đã nhớ ✓",exact:true}).click();assert.ok((await stored()).known.includes(card.id));
+   await chooseMode("Học kiến thức");
+
+  }
  });
  await check("Financial Simulator: lesson entry, seven tools, validated results and no storage/network writes",async()=>{
   await chooseMode("Học kiến thức");await page.getByTestId("module-assets").click();await page.getByTestId("asset-lesson-deposits").click();
@@ -137,6 +168,17 @@ try{
   await p.goto(base+route);for(const width of [320,390,768]){await p.setViewportSize({width,height:844});for(const label of ["Học kiến thức","Luyện câu hỏi","Flashcards","Thi thử ngắn","Financial Simulator"]){await p.getByRole("button",{name:label,exact:true}).click();assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),`${width}: ${label}`);}}
   if(process.env.FP3_SCREENSHOTS){await p.setViewportSize({width:390,height:844});await p.getByRole("button",{name:"Học kiến thức",exact:true}).click();await p.screenshot({path:path.join(process.env.FP3_SCREENSHOTS,"fp3-mobile.png"),fullPage:true});}
   await p.getByRole("button",{name:"Học kiến thức",exact:true}).click();
+  for(const width of [320,390,768]){
+   await p.setViewportSize({width,height:844});
+   for(const m of MODULES){
+    await p.getByTestId("module-"+m.id).click();
+    const l=CHAPTERS[m.id].at(-1);const prefix=m.id==="assets"?"asset":m.id;
+    if(width<640)await p.getByLabel("Chọn bài chương "+chapterNumber(m.id)).selectOption(l.id);
+    else await p.getByTestId(prefix+"-lesson-"+l.id).click();
+    await p.getByTestId(prefix+"-lesson-detail").getByRole("heading",{name:l.title,exact:true}).waitFor();
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),m.id+" "+width);
+   }
+  }
   await p.getByTestId("module-assets").click();
   for(const width of [320,390,768]){await p.setViewportSize({width,height:844});if(width<640){await p.getByLabel("Chọn bài chương 3").selectOption("bond-yield");await p.getByTestId("asset-lesson-detail").getByRole("heading",{name:ASSET_LESSONS.find(l=>l.id==="bond-yield").title,exact:true}).waitFor();}else{await p.getByTestId("asset-lesson-bond-yield").click();}assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),`Chapter 3 at ${width}`);}
   if(process.env.FP3_SCREENSHOTS){await p.setViewportSize({width:390,height:844});await p.locator("#assets-chapter-title").scrollIntoViewIfNeeded();await p.screenshot({path:path.join(process.env.FP3_SCREENSHOTS,"fp3-ch3-mobile.png"),fullPage:true});}
@@ -152,6 +194,6 @@ try{
   if(process.env.FP3_SCREENSHOTS){await p.setViewportSize({width:390,height:844});await p.getByLabel("Chọn công cụ",{exact:true}).selectOption("interest");await p.screenshot({path:path.join(process.env.FP3_SCREENSHOTS,"fp3-simulator-mobile.png"),fullPage:true});}
   await mobile.close();
  });
- if(process.env.FP3_SCREENSHOTS){const p=await context.newPage();await p.goto(base+route);await p.screenshot({path:path.join(process.env.FP3_SCREENSHOTS,"fp3-desktop.png"),fullPage:true});await p.getByTestId("module-assets").click();await p.getByTestId("asset-lesson-stock-ratios").click();await p.screenshot({path:path.join(process.env.FP3_SCREENSHOTS,"fp3-ch3-desktop.png"),fullPage:true});await p.getByRole("button",{name:"Financial Simulator",exact:true}).click();await p.screenshot({path:path.join(process.env.FP3_SCREENSHOTS,"fp3-simulator-desktop.png"),fullPage:true});await p.goto(base+"/academy");await p.screenshot({path:path.join(process.env.FP3_SCREENSHOTS,"academy-fp3-desktop.png"),fullPage:true});}
+ if(process.env.FP3_SCREENSHOTS){const p=await context.newPage();await p.goto(base+route);await p.screenshot({path:path.join(process.env.FP3_SCREENSHOTS,"fp3-desktop.png"),fullPage:true});await p.getByTestId("module-assets").click();await p.getByTestId("asset-lesson-stock-ratios").click();await p.screenshot({path:path.join(process.env.FP3_SCREENSHOTS,"fp3-ch3-desktop.png"),fullPage:true});await p.getByRole("button",{name:"Financial Simulator",exact:true}).click();await p.screenshot({path:path.join(process.env.FP3_SCREENSHOTS,"fp3-simulator-desktop.png"),fullPage:true});await p.getByRole("button",{name:"Học kiến thức",exact:true}).click();await p.getByTestId("module-tax").click();await p.getByTestId("tax-lesson-income-tax-flow").click();await p.screenshot({path:path.join(process.env.FP3_SCREENSHOTS,"fp3-phase3-tax-desktop.png"),fullPage:true});await p.goto(base+"/academy");await p.screenshot({path:path.join(process.env.FP3_SCREENSHOTS,"academy-fp3-desktop.png"),fullPage:true});}
  assert.deepEqual(errors,[]);console.log(`FP3: ${passed} checks passed; no browser JS errors.`);
 }finally{await browser?.close();server.kill();}

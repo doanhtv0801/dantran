@@ -1,3 +1,5 @@
+import { PHASE3_LESSONS } from "./phase3-lessons.ts";
+
 // Original introductory learning material. The uploaded textbook is not shipped.
 export const FP3_PATH = "/academy/financial-planning/fp3";
 export const REVIEW_DATE = "2026-12-20";
@@ -10,7 +12,7 @@ export const SOURCE = {
 } as const;
 
 export type Domain = "life" | "risk" | "assets" | "tax" | "real-estate" | "inheritance";
-type Term = { ja: string; vi: string; meaning: string };
+export type Term = { ja: string; vi: string; meaning: string };
 export type Module = { id: Domain; ja: string; vi: string; title: string; intro: string; points: string[]; example: string; terms: Term[]; sources: (keyof typeof SOURCE)[] };
 const term = (ja: string, vi: string, meaning: string): Term => ({ ja, vi, meaning });
 export const MODULES: Module[] = [
@@ -113,10 +115,46 @@ export const ASSET_SOURCES = {
  nisa: { label: "金融庁 · NISA và thay đổi chế độ", url: "https://www.fsa.go.jp/policy/nisa2/know/" },
  nisaTax: { label: "金融庁 · Thuế và lỗ trong NISA", url: "https://www.fsa.go.jp/policy/nisa2/about/nisa2024/slide_202406.pdf" },
  tax: { label: "国税庁 · Tax Answer", url: "https://www.nta.go.jp/taxes/shiraberu/taxanswer/index2.htm" },
+ ethics: {label:"日本FP協会 · Đạo đức và nghiệp vụ",url:"https://www.jafp.or.jp/kojin/keizoku/guide/files/guide.pdf"},
+ pension: {label:"日本年金機構 · Hệ thống lương hưu",url:"https://www.nenkin.go.jp/service/seidozenpan/20140710.html"},
+ oldAge: {label:"日本年金機構 · Lương hưu tuổi già",url:"https://www.nenkin.go.jp/service/jukyu/seido/roureinenkin/jukyu-yoken/20150401-02.html"},
+ healthcare: {label:"協会けんぽ · Quyền lợi BHYT",url:"https://www.kyoukaikenpo.or.jp/faq/benefit/001/index.html"},
+ social: {label:"厚生労働省 · Bảo hiểm việc làm và tai nạn lao động",url:"https://www.mhlw.go.jp/seisakunitsuite/bunya/koyou_roudou/roudoukijun/hoken/tokusetusaito/about.html"},
+ care: {label:"厚生労働省 · Bảo hiểm chăm sóc",url:"https://www.kaigokensaku.mhlw.go.jp/commentary/about.html"},
+ earthquake: {label:"日本損害保険協会 · Bảo hiểm động đất",url:"https://www.sonpo.or.jp/insurance/jishin/"},
+ lease: {label:"国土交通省 · Hợp đồng thuê nhà có thời hạn",url:"https://www.mlit.go.jp/jutakukentiku/house/jutakukentiku_house_tk3_000060.html"},
+ zoning: {label:"国土交通省 · Mật độ xây dựng và diện tích sàn",url:"https://www.mlit.go.jp/plateaudocument01-01/Contents/%E5%AE%9A%E7%BE%A9%E6%96%87%E6%9B%B8/uro--BuildingDetailAttribute.html"},
+ giftSettlement: {label:"国税庁 4103 · 相続時精算課税",url:"https://www.nta.go.jp/taxes/shiraberu/taxanswer/sozoku/4103.htm"},
+ wills: {label:"法務局 · Di chúc và 遺留分",url:"https://houmukyoku.moj.go.jp/sapporo/content/001453020.pdf"},
+ ideco: {label:"iDeCo · Hướng dẫn chính thức",url:"https://www.ideco-koushiki.jp/guide/"},
+ incomeTypes: {label:"国税庁 1300 · Các loại thu nhập",url:"https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1300.htm"},
+ pensionTax: {label:"国税庁 1500 · 雑所得",url:"https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1500.htm"},
+ deductions: {label:"国税庁 1100 · Khấu trừ thu nhập",url:"https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1100.htm"},
+ credits: {label:"国税庁 1200 · Khấu trừ thuế",url:"https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1200.htm"},
+ taxRates: {label:"国税庁 2260 · Biểu thuế",url:"https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm"},
+ losses: {label:"国税庁 2250 · Bù trừ lỗ",url:"https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2250.htm"},
+ filing: {label:"国税庁 1900 · Khai thuế",url:"https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1900.htm"},
+ insuranceProtection: {label:"金融庁 · Bảo vệ người mua bảo hiểm",url:"https://www.fsa.go.jp/ordinary/hoken_hogo/"},
+ lifeInsurance: {label:"生命保険文化センター · Loại bảo hiểm",url:"https://www.jili.or.jp/knows_learns/q_a/life_insurance/8797.html"},
+ carInsurance: {label:"日本損害保険協会 · 自賠責",url:"https://www.sonpo.or.jp/insurance/jibai/index.html"},
+ insuranceTax: {label:"国税庁 1750 · Thuế tiền tử vong",url:"https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1750.htm"},
+ registry: {label:"法務省 · Đăng ký bất động sản",url:"https://www.moj.go.jp/MINJI/minji02.html"},
+ property: {label:"国土交通省 · Thông tin bất động sản",url:"https://www.mlit.go.jp/"},
+ transaction: {label:"国土交通省 · 重要事項説明",url:"https://www.mlit.go.jp/common/001354712.pdf"},
+ saleTax: {label:"国税庁 3208 · Thuế chuyển nhượng dài hạn",url:"https://www.nta.go.jp/taxes/shiraberu/taxanswer/joto/3208.htm"},
+ saleHome: {label:"国税庁 3302 · Nhà ở tự sử dụng",url:"https://www.nta.go.jp/taxes/shiraberu/taxanswer/joto/3302.htm"},
+ gift: {label:"国税庁 4402 · Thuế tặng cho",url:"https://www.nta.go.jp/taxes/shiraberu/taxanswer/zoyo/4402.htm"},
+ giftRates: {label:"国税庁 4408 · Biểu thuế tặng cho",url:"https://www.nta.go.jp/taxes/shiraberu/taxanswer/zoyo/4408.htm"},
+ heirs: {label:"国税庁 4132 · Người thừa kế",url:"https://www.nta.go.jp/taxes/shiraberu/taxanswer/sozoku/4132.htm"},
+ renunciation: {label:"裁判所 · Chấp nhận/từ chối di sản",url:"https://www.courts.go.jp/saiban/syurui/syurui_kazi/kazi_06_25/index.html"},
+ estateTax: {label:"国税庁 4152 · Thuế thừa kế",url:"https://www.nta.go.jp/taxes/shiraberu/taxanswer/sozoku/4152.htm"},
+ estateInsurance: {label:"国税庁 4114 · Bảo hiểm tử vong",url:"https://www.nta.go.jp/taxes/shiraberu/taxanswer/sozoku/4114.htm"},
+ valuation: {label:"国税庁 4602 · Định giá đất/nhà",url:"https://www.nta.go.jp/taxes/shiraberu/taxanswer/sozoku/4602.htm"},
+ smallLand: {label:"国税庁 4124 · Tiểu quy mô đất",url:"https://www.nta.go.jp/taxes/shiraberu/taxanswer/sozoku/4124.htm"},
 } as const;
-type AssetExercise = [ja:string,vi:string,choices:[string,string,string],correct:0|1|2,explanation:string];
-type AssetLesson = {id:string; ja:string; title:string; intro:string; points:string[]; formula?:string; example:string; trap:string; terms:Term[]; sources:(keyof typeof ASSET_SOURCES)[]; exercises:AssetExercise[] };
-export const ASSET_LESSONS: AssetLesson[] = [
+export type AssetExercise = [ja:string,vi:string,choices:[string,string,string],correct:0|1|2,explanation:string];
+export type DetailedLesson = {id:string; ja:string; title:string; intro:string; points:string[]; formula?:string; example:string; trap:string; terms:Term[]; sources:(keyof typeof ASSET_SOURCES)[]; exercises:AssetExercise[] };
+export const ASSET_LESSONS: DetailedLesson[] = [
  {
  id:"economy",ja:"経済と金融政策",title:"Kinh tế vĩ mô và chính sách tiền tệ",
  intro:"Hãy hình dung nền kinh tế như một hệ thống gồm hộ gia đình, doanh nghiệp, chính phủ và ngân hàng trung ương. Dòng tiền, chi tiêu và tín dụng tác động qua lại; chính sách không xác định chắc chắn giá tài sản.",
@@ -315,9 +353,13 @@ export const ASSET_LESSONS: AssetLesson[] = [
  ["試験の税制を確認する際、最も重要なのは？","Khi kiểm tra thuế theo kỳ thi?",["過去の広告 · Quảng cáo cũ","法令基準日と公式情報 · Ngày luật và nguồn chính thức","商品名の長さ · Độ dài tên"],1,"Dùng nguồn chính thức và ngày hiệu lực áp dụng cho kỳ thi."]]},
 ];
 
-export const QUESTIONS: Question[] = [...BASE_QUESTIONS,...ASSET_LESSONS.flatMap(l=>l.exercises.map((e,i):Question=>({id:`assets-${l.id}-q${i+1}`,domain:"assets",lesson:l.id,ja:e[0],vi:e[1],choices:e[2],correct:e[3],explanation:e[4]})))];
+export const CHAPTERS: Record<Domain, DetailedLesson[]> = {...PHASE3_LESSONS, assets:ASSET_LESSONS};
+export const DETAILED_LESSONS = MODULES.flatMap(m=>CHAPTERS[m.id].map(l=>({...l,domain:m.id})));
+export const chapterNumber=(domain:Domain)=>MODULES.findIndex(m=>m.id===domain)+1;
+export const QUESTIONS: Question[] = [...BASE_QUESTIONS,...DETAILED_LESSONS.flatMap(l=>l.exercises.map((e,i):Question=>({id:`${l.domain}-${l.id}-q${i+1}`,domain:l.domain,lesson:l.id,ja:e[0],vi:e[1],choices:e[2],correct:e[3],explanation:e[4]})))];
 export const FLASHCARDS = [
  ...MODULES.flatMap(m => m.terms.map((t,i)=>({...t,id:`${m.id}-term-${i+1}`,domain:m.id,lesson:undefined as string|undefined}))),
- ...ASSET_LESSONS.flatMap(l=>l.terms.map((t,i)=>({...t,id:`assets-${l.id}-term-${i+1}`,domain:"assets" as const,lesson:l.id}))),
+ ...DETAILED_LESSONS.flatMap(l=>l.terms.map((t,i)=>({...t,id:`${l.domain}-${l.id}-term-${i+1}`,domain:l.domain,lesson:l.id}))),
 ];
-export const assetReadId=(lesson:string)=>`assets-lesson-${lesson}`;
+export const lessonReadId=(domain:Domain,lesson:string)=>`${domain}-lesson-${lesson}`;
+export const assetReadId=(lesson:string)=>lessonReadId("assets",lesson);

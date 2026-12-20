@@ -1,12 +1,12 @@
 "use client";
 import { useMemo, useSyncExternalStore } from "react";
-import { MODULES, QUESTIONS, FLASHCARDS, ASSET_LESSONS, assetReadId } from "@/content/fp3/curriculum";
+import { MODULES, QUESTIONS, FLASHCARDS, DETAILED_LESSONS, lessonReadId } from "../../content/fp3/curriculum.ts";
 export type Progress = { read:string[]; known:string[]; answers:Record<string,boolean> };
 const KEY="dan-tran-fp3-progress-v1";
 const EVENT="dan-tran-fp3-progress-change";
 const EMPTY='{"read":[],"known":[],"answers":{}}';
 let memory:string|null=null;
-const ids = {read:new Set<string>([...MODULES.map(m=>m.id),...ASSET_LESSONS.map(l=>assetReadId(l.id))]),known:new Set(FLASHCARDS.map(f=>f.id)),answers:new Set(QUESTIONS.map(q=>q.id))};
+const ids = {read:new Set<string>([...MODULES.map(m=>m.id),...DETAILED_LESSONS.map(l=>lessonReadId(l.domain,l.id))]),known:new Set(FLASHCARDS.map(f=>f.id)),answers:new Set(QUESTIONS.map(q=>q.id))};
 export function parseProgress(raw:string):Progress {
  try {
   const p=JSON.parse(raw);
