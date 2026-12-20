@@ -10,6 +10,7 @@ import {
   CourseCard,
   Status,
 } from "@/components/ui";
+import FP3Entry from "@/components/fp3/FP3Entry";
 import type { CourseWithStats } from "@/types/academy";
 
 const CATEGORIES = [
@@ -98,6 +99,8 @@ export default function AcademyCatalogClient({ courses }: { courses: CourseWithS
       <p className="font-display text-lg text-brand font-semibold mb-4">{academy.slogan}</p>
       <p className="max-w-2xl text-base text-foreground/70 mb-3">{academy.intro}</p>
       <p className="max-w-2xl text-sm text-foreground/60 mb-12">{academy.introDetail}</p>
+
+      <FP3Entry />
 
       {featured.length > 0 && (
         <div className="mb-14">

@@ -8,7 +8,10 @@ const t = translations[defaultLocale];
 export const metadata: Metadata = {
   title: t.blog.heading,
   description: t.blog.subtitle,
-  alternates: { canonical: "/blog" },
+  alternates: {
+    canonical: "/blog",
+    languages: { en: "/blog", vi: "/vi/blog" },
+  },
   openGraph: {
     type: "website",
     siteName: "Dan Tran",
@@ -36,5 +39,5 @@ export const metadata: Metadata = {
 };
 
 export default function BlogPage() {
-  return <BlogListClient posts={blogPosts} />;
+  return <BlogListClient posts={blogPosts} localeOverride={{ locale: "en", t }} alternateLanguageHref="/vi/blog" />;
 }

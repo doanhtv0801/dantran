@@ -10,6 +10,7 @@ const ja: Content = {
     home: "ホーム",
     academy: "アカデミー",
     masterclasses: "マスタークラス",
+    lab: "ラボ",
     insights: "インサイト",
     about: "自己紹介",
     competencies: "コアコンピテンシー",
@@ -188,8 +189,9 @@ const ja: Content = {
       },
       {
         title: "Financial AI ソリューションラボ",
-        description: "Financial AI製品アイデアを検証する試作プロジェクト。",
-        status: "roadmap",
+        description: "家計シミュレーターと独自のFinancial AIプロトタイプ。",
+        status: "available",
+        href: "/lab",
       },
       {
         title: "Financial AI リサーチ",

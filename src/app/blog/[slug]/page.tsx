@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { defaultLocale } from "@/lib/i18n";
+import { defaultLocale, translations } from "@/lib/i18n";
 import BlogPostClient from "@/components/blog/BlogPostClient";
 import CompanyDirectoryTable from "@/components/blog/CompanyDirectoryTable";
 import SegmentBreakdownList from "@/components/blog/SegmentBreakdownList";
@@ -29,7 +29,13 @@ export async function generateMetadata({
   return {
     title: tr.title,
     description: tr.excerpt,
-    alternates: { canonical: `/blog/${slug}` },
+    alternates: {
+      canonical: `/blog/${slug}`,
+      // Reciprocal hreflang only when a real Vietnamese translation
+      // exists for this slug — an untranslated article has no indexable
+      // VI counterpart to point to yet.
+      ...(post.translations.vi ? { languages: { en: `/blog/${slug}`, vi: `/vi/blog/${slug}` } } : {}),
+    },
     openGraph: {
       type: "article",
       siteName: "Dan Tran",
@@ -63,6 +69,7 @@ function articleJsonLd(post: NonNullable<ReturnType<typeof getPostBySlug>>, titl
     author: { "@type": "Person", name: "Dan Tran" },
     image: post.coverImage ?? DEFAULT_OG_IMAGE,
     mainEntityOfPage: url,
+    inLanguage: "en",
   };
 }
 
@@ -103,9 +110,11 @@ export default async function BlogPostPage({
       />
       <BlogPostClient
         post={post}
+        localeOverride={{ locale: "en", t: translations.en }}
         relatedPosts={relatedPosts}
         companyDirectorySlot={usesCompanyDirectory ? <CompanyDirectoryTable /> : undefined}
         segmentBreakdownSlot={usesSegmentBreakdown ? <SegmentBreakdownList /> : undefined}
+        alternateLanguageHref={post.translations.vi ? `/vi/blog/${slug}` : undefined}
       />
     </>
   );

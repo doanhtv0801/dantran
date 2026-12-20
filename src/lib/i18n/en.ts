@@ -10,6 +10,7 @@ const en: Content = {
     home: "Home",
     academy: "Academy",
     masterclasses: "Masterclasses",
+    lab: "Lab",
     insights: "Insights",
     about: "About",
     competencies: "Competencies",
@@ -211,8 +212,9 @@ const en: Content = {
       },
       {
         title: "Financial AI Solutions Lab",
-        description: "Working prototypes exploring Financial AI product ideas.",
-        status: "roadmap",
+        description: "Interactive financial planning simulator and independent Financial AI prototypes.",
+        status: "available",
+        href: "/lab",
       },
       {
         title: "Financial AI Research",
@@ -879,6 +881,10 @@ const en: Content = {
     relatedArticlesLabel: "Related articles",
     relatedAcademyLabel: "Related Academy content",
     updatedLabel: "Updated {date}",
+    viewInEnglishLabel: "English",
+    viewInVietnameseLabel: "Tiếng Việt",
+    notYetTranslatedLabel: "Not yet translated",
+    notYetTranslatedBody: "A Vietnamese translation of this article isn't available yet. You can read the English version instead.",
     categories: {
       "japan-fintech-ecosystem": "Japan FinTech Ecosystem",
       "company-deep-dive": "Company Deep Dive",

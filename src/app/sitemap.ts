@@ -23,9 +23,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/case-studies",
     "/ventures",
     "/academy",
+    "/academy/financial-planning/fp3",
     "/masterclasses",
     "/contact",
     "/blog",
+    "/lab",
+    "/lab/ai-life-planner",
   ].map((route) => ({
     url: `${BASE_URL}${route}`,
     lastModified: new Date(),
@@ -48,5 +51,22 @@ export default function sitemap(): MetadataRoute.Sitemap {
     lastModified: post.updatedDate ?? post.date,
   }));
 
-  return [...staticRoutes, ...courseRoutes, ...lessonRoutes, ...blogRoutes];
+  // Vietnamese blog routes — only for posts that are both published
+  // (blogPosts is already published-only) and have a real Vietnamese
+  // translation, so an untranslated article's /vi/blog/[slug] "not yet
+  // translated" notice is never submitted to search engines as if it
+  // were real, unique indexable content.
+  const viBlogPostsWithTranslation = blogPosts.filter((post) => Boolean(post.translations.vi));
+  const viBlogRoutes =
+    viBlogPostsWithTranslation.length > 0
+      ? [
+          { url: `${BASE_URL}/vi/blog`, lastModified: new Date() },
+          ...viBlogPostsWithTranslation.map((post) => ({
+            url: `${BASE_URL}/vi/blog/${post.slug}`,
+            lastModified: post.updatedDate ?? post.date,
+          })),
+        ]
+      : [];
+
+  return [...staticRoutes, ...courseRoutes, ...lessonRoutes, ...blogRoutes, ...viBlogRoutes];
 }

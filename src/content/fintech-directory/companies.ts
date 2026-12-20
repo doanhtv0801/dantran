@@ -37,6 +37,21 @@ export const COMPANY_SEGMENT_LABELS: Record<CompanySegment, string> = {
   "digital-banking": "Digital Banking",
 };
 
+/** Vietnamese labels for each segment, used by the /vi/blog company directory
+ * and segment-breakdown views. Kept as a parallel map (not a replacement)
+ * so the English directory at /blog is completely unaffected. */
+export const COMPANY_SEGMENT_LABELS_VI: Record<CompanySegment, string> = {
+  "financial-ai-automation": "AI Tài chính & Tự động hóa",
+  "open-banking-embedded-finance": "Ngân hàng mở & Tài chính nhúng",
+  payments: "Thanh toán",
+  "financial-management-accounting": "Quản lý tài chính & Kế toán",
+  wealthtech: "WealthTech (Công nghệ quản lý tài sản)",
+  "lending-financing": "Cho vay & Tài trợ vốn",
+  insurtech: "InsurTech (Công nghệ bảo hiểm)",
+  "regtech-digital-identity": "RegTech & Định danh số",
+  "digital-banking": "Ngân hàng số",
+};
+
 /**
  * One-line description per segment, shown next to its live company count
  * in the pillar article's "Industry Segmentation" section (rendered by
@@ -53,6 +68,20 @@ export const COMPANY_SEGMENT_DESCRIPTIONS: Record<CompanySegment, string> = {
   insurtech: "SaaS and AI tooling for insurance agencies and insurers.",
   "regtech-digital-identity": "eKYC, identity verification, and compliance infrastructure.",
   "digital-banking": "Internet-only licensed banks.",
+};
+
+/** Vietnamese one-line segment descriptions, parallel to
+ * COMPANY_SEGMENT_DESCRIPTIONS above. */
+export const COMPANY_SEGMENT_DESCRIPTIONS_VI: Record<CompanySegment, string> = {
+  "financial-ai-automation": "Nền tảng AI thế hệ mới và tự động hóa vận hành hậu kỳ, bán cho các tổ chức tài chính và doanh nghiệp.",
+  "open-banking-embedded-finance": "API tổng hợp dữ liệu và hạ tầng ngân hàng/tín dụng có thể nhúng cho doanh nghiệp khác.",
+  payments: "Xử lý thanh toán cho người tiêu dùng và điểm bán hàng, thanh toán QR/di động, và mua trước trả sau.",
+  "financial-management-accounting": "Phần mềm kế toán đám mây, vận hành hậu kỳ, và quản lý tài chính cá nhân.",
+  wealthtech: "Tư vấn đầu tư tự động (robo-advisory) và quản lý đầu tư tự động hóa.",
+  "lending-financing": "Chiết khấu hóa đơn (factoring) và công nghệ xử lý quy trình vay thế chấp cho doanh nghiệp vừa và nhỏ, người mua nhà.",
+  insurtech: "SaaS và công cụ AI cho đại lý bảo hiểm và công ty bảo hiểm.",
+  "regtech-digital-identity": "eKYC, xác minh danh tính, và hạ tầng tuân thủ quy định.",
+  "digital-banking": "Ngân hàng được cấp phép, hoạt động hoàn toàn trên internet.",
 };
 
 /**
@@ -85,7 +114,18 @@ export type CompanyRecord = {
   hqCity: string | null;
   foundedYear: number | null;
   description: string;
+  /** Vietnamese translation of `description`, for the /vi/blog company
+   * directory. Optional: falls back to the English `description` when
+   * absent. Preserves the same factual content as the English field. */
+  descriptionVi?: string;
+  /** Vietnamese translation of `companyType`. Optional, same fallback
+   * behavior as descriptionVi. Numbers, dates, tickers, and percentages
+   * are preserved exactly from the English original. */
+  companyTypeVi?: string;
   targetCustomers: string | null;
+  /** Vietnamese translation of `targetCustomers`. Optional, same fallback
+   * behavior as descriptionVi. */
+  targetCustomersVi?: string | null;
   keyProducts: string[];
   financialDomain: string | null;
   aiApplications: string | null;
@@ -121,6 +161,12 @@ export const FINTECH_COMPANIES: CompanyRecord[] = [
       "An AI/fintech company building AI-driven financial data platforms and advisory tools; offerings span generative-AI financial tools, personal financial-planning apps, and financial-engineering/risk tools sold to financial institutions. Public announcements show a long-running, named partnership with Bank of Yokohama specifically (life-plan simulation since 2023, a bank-branded portfolio-proposal tool since late 2025, and the first customer deployment of its AI-agent governance platform in December 2026).",
     targetCustomers:
       "Financial institutions (banks, insurers, securities firms), business corporations, individual consumers",
+    companyTypeVi:
+      "Công ty tư nhân độc lập (chưa niêm yết đại chúng; thông báo liên minh tháng 1/2026 cho biết công ty vẫn hướng tới mục tiêu IPO trong tương lai). Trở thành công ty liên kết theo phương pháp vốn chủ sở hữu (equity-method affiliate) của Yokohama Financial Group sau một liên minh vốn và kinh doanh được công bố ngày 30/1/2026, trong đó RIVAMP Co., Ltd. cũng tham gia thông qua phát hành cổ phần cho bên thứ ba; mỗi bên Yokohama FG và RIVAMP hiện cử một thành viên hội đồng quản trị độc lập. Đã mua lại toàn bộ quyền sở hữu công ty con Mirai Bank Co., Ltd. (dịch vụ đại lý ngân hàng) vào tháng 9/2026.",
+    descriptionVi:
+      "Một công ty AI/fintech xây dựng các nền tảng dữ liệu tài chính và công cụ tư vấn dựa trên AI; các sản phẩm trải dài từ công cụ tài chính AI tạo sinh (generative AI), ứng dụng lập kế hoạch tài chính cá nhân, đến công cụ kỹ thuật tài chính/quản trị rủi ro bán cho các tổ chức tài chính. Các thông báo công khai cho thấy mối quan hệ đối tác lâu dài, được nêu đích danh với Ngân hàng Yokohama (mô phỏng kế hoạch tài chính trọn đời từ năm 2023, công cụ đề xuất danh mục đầu tư mang thương hiệu ngân hàng từ cuối năm 2025, và lần triển khai khách hàng đầu tiên của nền tảng quản trị AI-agent vào tháng 12/2026).",
+    targetCustomersVi:
+      "Tổ chức tài chính (ngân hàng, công ty bảo hiểm, công ty chứng khoán), doanh nghiệp, và người tiêu dùng cá nhân",
     keyProducts: [
       "Milize.ai (AI-agent governance platform; phase 1 commercially launched December 2026, first customer Bank of Yokohama — see aiApplications below for an important caveat about an earlier, differently-described April 2026 beta of the same product name)",
       "Goal Design Lab (portfolio-proposal system MILIZE built for Bank of Yokohama's face-to-face consulting branches, launched December 2025)",
@@ -193,6 +239,12 @@ export const FINTECH_COMPANIES: CompanyRecord[] = [
     description:
       "A holding company whose group builds and operates fintech infrastructure — embedded securities, insurance, and credit platforms, plus big-data/market analytics — for partner businesses and financial institutions.",
     targetCustomers: "Financial institutions and other businesses embedding securities/insurance/credit/data services (B2B2C)",
+    companyTypeVi:
+      "Công ty holding niêm yết đại chúng — Thị trường Tăng trưởng (Growth Market) của Sở Giao dịch Chứng khoán Tokyo, mã cổ phiếu 4419. Hoạt động thông qua các công ty con Finatext Ltd., Nowcast, Smartplus, Smartplus Short-Term Insurance, Smartplus Credit, Teqnological.",
+    descriptionVi:
+      "Một công ty holding mà tập đoàn xây dựng và vận hành hạ tầng fintech — nền tảng chứng khoán, bảo hiểm và tín dụng nhúng, cùng phân tích dữ liệu lớn/thị trường — cho các doanh nghiệp đối tác và tổ chức tài chính.",
+    targetCustomersVi:
+      "Tổ chức tài chính và các doanh nghiệp khác nhúng dịch vụ chứng khoán/bảo hiểm/tín dụng/dữ liệu (mô hình B2B2C)",
     keyProducts: [
       "Smartplus ONE / Digital Wealth Manager (securities BaaS)",
       "Smartplus Short-Term Insurance (embedded insurance)",
@@ -225,6 +277,12 @@ export const FINTECH_COMPANIES: CompanyRecord[] = [
     description:
       "Builds AI-powered SaaS and AI-agent products. Its flagship is the Bakuraku back-office automation suite (expense, invoicing, payroll, attendance); it also runs a fintech business focused on digital-securities/asset-management DX and an enterprise AI-agent platform.",
     targetCustomers: "Back-office, finance, and accounting teams at Japanese enterprises; asset-management/real-estate finance institutions via the Mitsui JV",
+    companyTypeVi:
+      "Công ty tư nhân độc lập (được đầu tư mạo hiểm). Vận hành công ty con liên doanh Mitsui & Co. Digital Asset Management cùng với tập đoàn thương mại Mitsui & Co.",
+    descriptionVi:
+      "Xây dựng các sản phẩm SaaS và AI-agent dựa trên AI. Sản phẩm chủ lực là bộ công cụ tự động hóa vận hành hậu kỳ Bakuraku (chi phí, hóa đơn, bảng lương, chấm công); công ty cũng vận hành mảng fintech tập trung vào chuyển đổi số chứng khoán số/quản lý tài sản và một nền tảng AI-agent cho doanh nghiệp.",
+    targetCustomersVi:
+      "Bộ phận vận hành hậu kỳ, tài chính và kế toán tại các doanh nghiệp Nhật Bản; tổ chức tài chính quản lý tài sản/bất động sản thông qua liên doanh với Mitsui",
     keyProducts: [
       "Bakuraku (expense/invoice/payroll/HR automation)",
       "Ai Workforce / Shaping Agent (enterprise AI-agent platform)",
@@ -255,6 +313,12 @@ export const FINTECH_COMPANIES: CompanyRecord[] = [
     description:
       "Provides platforms and consulting support in finance, payments, and related fields — described by its own IR materials as a \"Payment Enabler.\"",
     targetCustomers: "Companies seeking to integrate payment and financial services into their core business (B2B/B2B2C)",
+    companyTypeVi:
+      "Niêm yết đại chúng — Thị trường Tăng trưởng của Sở Giao dịch Chứng khoán Tokyo, mã cổ phiếu 438A, niêm yết ngày 24/10/2025. Cơ cấu tập đoàn: công ty mẹ + 3 công ty con.",
+    descriptionVi:
+      "Cung cấp nền tảng và hỗ trợ tư vấn trong lĩnh vực tài chính, thanh toán và các lĩnh vực liên quan — được tài liệu IR của chính công ty mô tả là một \"Payment Enabler\" (đơn vị hỗ trợ thanh toán).",
+    targetCustomersVi:
+      "Các doanh nghiệp muốn tích hợp dịch vụ thanh toán và tài chính vào hoạt động kinh doanh cốt lõi (B2B/B2B2C)",
     keyProducts: [
       "Wallet Station (embedded wallet/payments)",
       "Xard (card-issuing platform)",
@@ -287,6 +351,11 @@ export const FINTECH_COMPANIES: CompanyRecord[] = [
     description:
       "Aggregates bank, credit card, e-money, points/miles, and securities data for consumers and businesses, and provides financial data infrastructure to other institutions.",
     targetCustomers: "Individual consumers; freelancers/businesspeople; enterprises and financial institutions (via LINK/API products)",
+    companyTypeVi: "Công ty tư nhân (chưa tìm thấy bằng chứng niêm yết đại chúng).",
+    descriptionVi:
+      "Tổng hợp dữ liệu ngân hàng, thẻ tín dụng, tiền điện tử, điểm thưởng/dặm bay, và chứng khoán cho người tiêu dùng và doanh nghiệp, đồng thời cung cấp hạ tầng dữ liệu tài chính cho các tổ chức khác.",
+    targetCustomersVi:
+      "Người tiêu dùng cá nhân; người làm tự do/doanh nhân; doanh nghiệp và tổ chức tài chính (thông qua các sản phẩm LINK/API)",
     keyProducts: [
       "Moneytree (personal finance app)",
       "Moneytree LINK / LINK API (open banking data aggregation)",
@@ -316,6 +385,11 @@ export const FINTECH_COMPANIES: CompanyRecord[] = [
     description:
       "A fintech startup building \"open financial systems\" — products supporting cash management, corporate payments, credit assessment, and Banking-as-a-Service for financial institutions and business companies.",
     targetCustomers: "Small and medium-sized enterprises, sole proprietors, financial institutions (regional banks), business companies",
+    companyTypeVi: "Công ty tư nhân (startup; được quỹ đầu tư mạo hiểm rót vốn — chưa niêm yết đại chúng).",
+    descriptionVi:
+      "Một startup fintech xây dựng \"hệ thống tài chính mở\" — các sản phẩm hỗ trợ quản lý dòng tiền, thanh toán doanh nghiệp, đánh giá tín dụng, và Banking-as-a-Service cho tổ chức tài chính và doanh nghiệp.",
+    targetCustomersVi:
+      "Doanh nghiệp vừa và nhỏ, hộ kinh doanh cá thể, tổ chức tài chính (ngân hàng khu vực), và doanh nghiệp",
     keyProducts: [
       "EMERADA Payment (inter-company payments with instant AI credit evaluation)",
       "EMERADA Analytics (AI credit-assessment engine)",
@@ -347,6 +421,11 @@ export const FINTECH_COMPANIES: CompanyRecord[] = [
     description:
       "Operates Japan's largest QR-code mobile payment service, with an expanding ecosystem spanning payments, banking (PayPay Bank), and other financial services.",
     targetCustomers: "Retail consumers and merchants across Japan",
+    companyTypeVi:
+      "Được SoftBank hậu thuẫn với tỷ lệ sở hữu đa số. Đã hoàn tất IPO trên sàn Nasdaq (mã cổ phiếu PAYP): định giá 16 USD/ADS và bắt đầu giao dịch trên Nasdaq Global Select Market vào ngày 12/3/2026 (theo thông báo định giá chính thức của PayPay); quyền chọn mua thêm cổ phần (over-allotment) của các ngân hàng bảo lãnh sau đó được thực hiện đầy đủ và đợt phát hành chính thức khép lại vào ngày 30/3/2026 (theo thông báo khép lại chính thức của PayPay), với tổng cộng 63.235.295 ADS bao gồm cả cổ phần công ty phát hành mới và cổ phần của cổ đông bán ra. Thông cáo của chính PayPay cho biết số tiền thu ròng về cho PayPay là khoảng 603 triệu USD (94,6 tỷ JPY) sau khi trừ chiết khấu bảo lãnh và chi phí phát hành ước tính — một con số thấp hơn đáng kể, và chính xác hơn, so với con số \"quy mô giao dịch gộp\" khoảng 880 triệu USD được các nguồn thứ cấp đưa tin, vốn dường như phản ánh toàn bộ số cổ phần của đợt phát hành cơ sở ở mức 16 USD mà không trừ chi phí hay tách riêng phần tiền thu về của PayPay so với phần của cổ đông bán ra. Mức tăng khoảng 20% trong ngày giao dịch đầu tiên chỉ được ghi nhận từ nguồn tin thứ cấp (American Banker), không phải từ thông cáo chính thức của PayPay. Các tỷ lệ sở hữu dưới đây (B Holdings Corporation 49,99%, SVF II Piranha (DE) LLC 34,00%, SoftBank Corp. 8,01%, LY Corporation 8,01%) lấy từ hồ sơ F-1 của PayPay trước IPO và phản ánh cơ cấu sở hữu trước đợt phát hành — cơ cấu sở hữu thực tế sau IPO chưa được xác minh độc lập lại trong đợt nghiên cứu này, do một đợt IPO phát hành cổ phần mới làm pha loãng cơ cấu sở hữu trước đó.",
+    descriptionVi:
+      "Vận hành dịch vụ thanh toán di động bằng mã QR lớn nhất Nhật Bản, với hệ sinh thái đang mở rộng bao gồm thanh toán, ngân hàng (PayPay Bank), và các dịch vụ tài chính khác.",
+    targetCustomersVi: "Người tiêu dùng bán lẻ và cửa hàng trên khắp Nhật Bản",
     keyProducts: ["PayPay app (QR/barcode payments)", "PayPay Card", "PayPay Securities", "PayPay Bank (affiliated)"],
     financialDomain: "Mobile/QR payments",
     aiApplications: "PayPay Card operates a delinquency-management chatbot (per public reporting).",
@@ -398,6 +477,10 @@ export const FINTECH_COMPANIES: CompanyRecord[] = [
     foundedYear: null,
     description: "A payment-processing/gateway company providing online and in-store payment infrastructure for merchants in Japan.",
     targetCustomers: "Online and offline merchants",
+    companyTypeVi: "Công ty con của GMO Internet Group. Khác biệt với công ty con riêng của mình là GMO Financial Gate.",
+    descriptionVi:
+      "Một công ty xử lý/cổng thanh toán cung cấp hạ tầng thanh toán trực tuyến và tại cửa hàng cho các nhà bán lẻ tại Nhật Bản.",
+    targetCustomersVi: "Nhà bán lẻ trực tuyến và ngoại tuyến",
     keyProducts: ["Payment gateway/processing platform"],
     financialDomain: "Payment processing",
     aiApplications: "Fraud-detection integration with Forter (per public reporting).",
@@ -419,6 +502,10 @@ export const FINTECH_COMPANIES: CompanyRecord[] = [
     foundedYear: 2017,
     description: "Provides mobile payment and embedded-credit services integrated with the Mercari marketplace app.",
     targetCustomers: "Mercari marketplace users and consumers generally",
+    companyTypeVi: "Công ty con của Mercari, Inc.",
+    descriptionVi:
+      "Cung cấp dịch vụ thanh toán di động và tín dụng nhúng tích hợp với ứng dụng chợ trực tuyến Mercari.",
+    targetCustomersVi: "Người dùng chợ trực tuyến Mercari và người tiêu dùng nói chung",
     keyProducts: ["Merpay (mobile payments)", "Mercari-integrated credit/BNPL features"],
     financialDomain: "Mobile payments, embedded consumer credit",
     aiApplications: "Machine-learning fraud-detection models (per public reporting).",
@@ -440,6 +527,10 @@ export const FINTECH_COMPANIES: CompanyRecord[] = [
     foundedYear: null,
     description: "Operates payment-acceptance infrastructure (StarPay and related products) for merchants in Japan.",
     targetCustomers: "Merchants accepting QR/mobile payments",
+    companyTypeVi: "Công ty tư nhân.",
+    descriptionVi:
+      "Vận hành hạ tầng chấp nhận thanh toán (StarPay và các sản phẩm liên quan) cho nhà bán lẻ tại Nhật Bản.",
+    targetCustomersVi: "Nhà bán lẻ chấp nhận thanh toán QR/di động",
     keyProducts: ["StarPay (payment acceptance platform)"],
     financialDomain: "Payment acceptance infrastructure",
     aiApplications: "None publicly documented.",
@@ -460,6 +551,11 @@ export const FINTECH_COMPANIES: CompanyRecord[] = [
     foundedYear: 2001,
     description: "An internet-only retail bank offering deposits, mortgage loans, and foreign-currency services, part of the Sony group.",
     targetCustomers: "Retail banking customers",
+    companyTypeVi:
+      "Ngân hàng được cấp phép (giấy phép ngân hàng của Thủ tướng Nhật Bản, tháng 4/2001); thuộc cơ cấu Sony Financial Group/Tập đoàn Sony.",
+    descriptionVi:
+      "Một ngân hàng bán lẻ chỉ hoạt động trên internet, cung cấp dịch vụ tiền gửi, vay thế chấp, và ngoại hối, thuộc tập đoàn Sony.",
+    targetCustomersVi: "Khách hàng ngân hàng bán lẻ",
     keyProducts: ["Deposit accounts", "Mortgage loans (Sony Bank mortgage)", "Foreign-currency deposits"],
     financialDomain: "Retail/digital banking",
     aiApplications: "Mortgage-screening AI and a generative-AI partnership with Fujitsu (per public reporting).",
@@ -484,6 +580,11 @@ export const FINTECH_COMPANIES: CompanyRecord[] = [
     description:
       "A Japanese fintech group providing cloud-based financial and back-office software for businesses and individuals, and personal finance management tools for consumers.",
     targetCustomers: "Businesses (incl. sole proprietors), individual consumers, financial institutions",
+    companyTypeVi:
+      "Niêm yết đại chúng — Thị trường Prime của Sở Giao dịch Chứng khoán Tokyo, mã cổ phiếu 3994.",
+    descriptionVi:
+      "Một tập đoàn fintech Nhật Bản cung cấp phần mềm tài chính và vận hành hậu kỳ trên nền tảng đám mây cho doanh nghiệp và cá nhân, cùng công cụ quản lý tài chính cá nhân cho người tiêu dùng.",
+    targetCustomersVi: "Doanh nghiệp (bao gồm hộ kinh doanh cá thể), người tiêu dùng cá nhân, tổ chức tài chính",
     keyProducts: [
       "Money Forward Cloud (back-office/accounting SaaS suite)",
       "Money Forward ME (personal finance/household budgeting app)",
@@ -510,6 +611,11 @@ export const FINTECH_COMPANIES: CompanyRecord[] = [
     description:
       "Provides cloud-based business software for small and medium-sized businesses, positioned around the tagline \"Empower Small Businesses to Take Center Stage.\"",
     targetCustomers: "Small and medium-sized businesses (SMBs)",
+    companyTypeVi:
+      "Niêm yết đại chúng — Thị trường Tăng trưởng của Sở Giao dịch Chứng khoán Tokyo, mã cổ phiếu 4478.",
+    descriptionVi:
+      "Cung cấp phần mềm quản trị doanh nghiệp trên nền tảng đám mây cho doanh nghiệp vừa và nhỏ, định vị thương hiệu xoay quanh thông điệp \"Empower Small Businesses to Take Center Stage\" (Trao quyền cho doanh nghiệp nhỏ tỏa sáng).",
+    targetCustomersVi: "Doanh nghiệp vừa và nhỏ (SMB)",
     keyProducts: ["freee Accounting (cloud accounting software)", "freee HR (cloud payroll/HR software)"],
     financialDomain: "SME cloud accounting and HR/payroll SaaS",
     aiApplications: "None publicly documented.",
@@ -534,6 +640,11 @@ export const FINTECH_COMPANIES: CompanyRecord[] = [
     description:
       "Operates Japan's robo-advisor investment service, providing automated, algorithm-driven global ETF portfolio management for retail investors. Registered Financial Instruments Business Operator and Funds Transfer Service Provider (Kanto Local Finance Bureau).",
     targetCustomers: "Retail/individual investors",
+    companyTypeVi:
+      "Công ty con của MUFG Bank. Đã xác nhận bị hủy niêm yết khỏi Thị trường Tăng trưởng của Sở Giao dịch Chứng khoán Tokyo vào ngày 4/3/2025 (theo kho lưu trữ IR của chính WealthNavi) — không còn là công ty niêm yết đại chúng độc lập (trước đó có mã cổ phiếu 7342). Đợt chào mua công khai (tender offer) của MUFG Bank, hoàn tất ngày 20/1/2025, đã nâng tỷ lệ sở hữu của MUFG lên 92,45% quyền biểu quyết; tỷ lệ sở hữu hiện tại của công ty sau khi hủy niêm yết (sau bất kỳ đợt mua ép cổ phần thiểu số nào tiếp theo) chưa được xác minh độc lập trong đợt nghiên cứu này — xem phần trích dẫn (claims) bên dưới.",
+    descriptionVi:
+      "Vận hành dịch vụ đầu tư tư vấn tự động (robo-advisor) của Nhật Bản, cung cấp quản lý danh mục ETF toàn cầu tự động, dựa trên thuật toán cho nhà đầu tư cá nhân. Là Nhà điều hành Kinh doanh Công cụ Tài chính đã đăng ký và Nhà cung cấp Dịch vụ Chuyển tiền (đăng ký tại Cục Tài chính Khu vực Kanto).",
+    targetCustomersVi: "Nhà đầu tư bán lẻ/cá nhân",
     keyProducts: ["WealthNavi robo-advisor (automated global ETF portfolio investing/rebalancing)", "NISA-compatible accounts"],
     financialDomain: "Wealth management / robo-advisory",
     aiApplications: "None publicly documented with specific technical detail — WealthNavi describes its service as \"algorithm-driven,\" not explicitly AI-branded. This describes what was found in the sources reviewed, not a confirmed absence of any AI capability.",
@@ -570,6 +681,12 @@ export const FINTECH_COMPANIES: CompanyRecord[] = [
     description:
       "A wealth-management fintech offering direct-to-consumer robo-advisor investing (ROBOPRO, OMAKASE INVEST) and licensing its 4RAP discretionary-investment (wrap-account) platform to securities firms. Registered Financial Instruments Business Operator (Kanto Local Finance Bureau).",
     targetCustomers: "Retail investors (direct consumer app); securities firms and financial institutions (4RAP B2B platform)",
+    companyTypeVi:
+      "FOLIO Holdings Co., Ltd. (công ty mẹ/holding — khác với công ty con vận hành FOLIO Co., Ltd., đơn vị trực tiếp vận hành các sản phẩm dành cho người tiêu dùng/B2B) được dự kiến, theo thông báo tiền niêm yết của JPX ngày 16/12/2026, sẽ niêm yết trên Thị trường Tăng trưởng của Sở Giao dịch Chứng khoán Tokyo vào ngày 17/12/2026 với mã cổ phiếu 677A, giá chào bán ấn định ở mức 780 JPY. Nghiên cứu này không thể xác minh độc lập rằng phiên giao dịch đầu tiên thực sự đã hoàn tất đúng lịch trình — xem phần trích dẫn (claims) bên dưới; không nên hiểu bản ghi này là khẳng định IPO đã hoàn tất. Có liên kết với SBI Group theo hồ sơ IPO, tuy hồ sơ không nêu rõ mối quan hệ công ty mẹ/công ty con đang diễn ra với SBI.",
+    descriptionVi:
+      "Một công ty fintech quản lý tài sản cung cấp dịch vụ đầu tư tư vấn tự động trực tiếp đến người tiêu dùng (ROBOPRO, OMAKASE INVEST) và cấp phép nền tảng đầu tư ủy thác (wrap-account) 4RAP cho các công ty chứng khoán. Là Nhà điều hành Kinh doanh Công cụ Tài chính đã đăng ký (Cục Tài chính Khu vực Kanto).",
+    targetCustomersVi:
+      "Nhà đầu tư cá nhân (ứng dụng trực tiếp đến người tiêu dùng); công ty chứng khoán và tổ chức tài chính (nền tảng B2B 4RAP)",
     keyProducts: ["ROBOPRO (automated robo-advisor)", "OMAKASE INVEST (simplified onboarding, model portfolios)", "4RAP (B2B wrap-account platform)"],
     financialDomain: "Robo-advisory wealth management",
     aiApplications: "ROBOPRO is described by FOLIO as a fully automated, AI-driven robo-advisor that forecasts markets and adjusts asset allocation monthly.",
@@ -612,6 +729,12 @@ export const FINTECH_COMPANIES: CompanyRecord[] = [
     description:
       "A WealthTech company offering Japan's first full-suite robo-advisor, building diversified global portfolios for retail investors, plus iDeCo product-selection support.",
     targetCustomers: "Individual retail investors, including first-time investors and iDeCo savers, reached directly and through partner institutions",
+    companyTypeVi:
+      "Nhà điều hành Kinh doanh Công cụ Tài chính độc lập, được FSA đăng ký (Cục Tài chính Khu vực Kanto, Số đăng ký 2796). Năm 2021, công ty đã chuyển nhượng mảng môi giới/lưu ký Loại I cho SMBC Nikko Securities thông qua hình thức tách công ty theo kiểu sáp nhập hấp thụ, trong khi vẫn giữ lại mảng quản lý/tư vấn đầu tư và quản trị quỹ hưu trí DC. Độc lập và hiện đang hoạt động — không sáp nhập với WealthNavi, một công ty riêng biệt, không liên quan.",
+    descriptionVi:
+      "Một công ty WealthTech cung cấp dịch vụ robo-advisor trọn gói đầu tiên tại Nhật Bản, xây dựng danh mục đầu tư toàn cầu đa dạng hóa cho nhà đầu tư cá nhân, cùng hỗ trợ lựa chọn sản phẩm iDeCo.",
+    targetCustomersVi:
+      "Nhà đầu tư cá nhân bán lẻ, bao gồm nhà đầu tư lần đầu và người tiết kiệm iDeCo, tiếp cận trực tiếp và thông qua các tổ chức đối tác",
     keyProducts: ["THEO (robo-advisor)", "THEO+ (co-branded variants, e.g. THEO+ docomo, THEO+ SBI Shinsei Bank)", "MYDC (iDeCo investment-trust selection)"],
     financialDomain: "WealthTech / robo-advisory / discretionary asset management",
     aiApplications:
@@ -637,6 +760,11 @@ export const FINTECH_COMPANIES: CompanyRecord[] = [
     foundedYear: 2008,
     description: "Operates Paidy, a buy-now-pay-later (BNPL) deferred-payment service usable at a large network of Japanese online merchants, including Amazon.co.jp.",
     targetCustomers: "Japanese online consumers/shoppers",
+    companyTypeVi:
+      "Công ty con của PayPal Holdings, Inc. (PayPal thông báo hoàn tất việc mua lại toàn bộ cổ phần vào ngày 13/10/2021). Cụm từ \"công ty con sở hữu toàn phần\" là suy luận hợp lý từ việc \"mua lại toàn bộ cổ phần\", không phải trích dẫn trực tiếp.",
+    descriptionVi:
+      "Vận hành Paidy, một dịch vụ thanh toán trả chậm mua trước trả sau (BNPL) có thể sử dụng tại mạng lưới lớn các nhà bán lẻ trực tuyến Nhật Bản, bao gồm cả Amazon.co.jp.",
+    targetCustomersVi: "Người tiêu dùng/người mua sắm trực tuyến tại Nhật Bản",
     keyProducts: ["Paidy (monthly lump-sum deferred payment)", "Paidy Plus", "Paidy Anywhere (Visa-accepting merchants)"],
     financialDomain: "Consumer buy-now-pay-later (BNPL) / deferred payment",
     aiApplications: "None publicly documented.",
@@ -664,6 +792,11 @@ export const FINTECH_COMPANIES: CompanyRecord[] = [
     description:
       "Operates OLTA, a fully online invoice-factoring (cloud factoring) service letting small and mid-sized Japanese businesses convert invoices/receivables into cash without a bank loan or equity investment.",
     targetCustomers: "Small and medium-sized enterprises",
+    companyTypeVi:
+      "Công ty tư nhân (chưa có bằng chứng niêm yết đại chúng); được chọn tham gia chương trình MUFG Digital Accelerator theo tin tức từ bên thứ ba.",
+    descriptionVi:
+      "Vận hành OLTA, một dịch vụ chiết khấu hóa đơn (factoring) hoàn toàn trực tuyến, cho phép doanh nghiệp vừa và nhỏ tại Nhật Bản chuyển đổi hóa đơn/khoản phải thu thành tiền mặt mà không cần vay ngân hàng hay huy động vốn cổ phần.",
+    targetCustomersVi: "Doanh nghiệp vừa và nhỏ",
     keyProducts: ["OLTA (cloud invoice-factoring service)", "INVOY (accounts receivable/payable management platform)", "INVOYカード (no-fee corporate card)"],
     financialDomain: "Invoice factoring / SME receivables financing",
     aiApplications: "None publicly documented.",
@@ -687,6 +820,10 @@ export const FINTECH_COMPANIES: CompanyRecord[] = [
     description:
       "A mortgage-tech company providing technology to streamline Japan's home-loan process for housing/real-estate companies, financial institutions, and homebuyers.",
     targetCustomers: "Housing and real estate companies, financial institutions, individual homebuyers",
+    companyTypeVi: "Công ty tư nhân (chưa có bằng chứng niêm yết đại chúng).",
+    descriptionVi:
+      "Một công ty công nghệ vay thế chấp cung cấp công nghệ giúp đơn giản hóa quy trình vay mua nhà tại Nhật Bản cho các công ty bất động sản/nhà ở, tổ chức tài chính, và người mua nhà.",
+    targetCustomersVi: "Công ty nhà ở và bất động sản, tổ chức tài chính, người mua nhà cá nhân",
     keyProducts: ["いえーる ダンドリ (mortgage operations/workflow system)", "モーゲージコア (mortgage support tools for financial institutions)", "住宅ローンの窓口 (consumer mortgage information site)"],
     financialDomain: "Mortgage/home-loan intermediation and workflow technology",
     aiApplications: "None publicly documented.",
@@ -713,6 +850,12 @@ export const FINTECH_COMPANIES: CompanyRecord[] = [
     description:
       "InsurTech company providing cloud SaaS insurance operations systems to large insurers, short-term insurers, and corporate agencies, plus AI-driven sales-support and back-office tools.",
     targetCustomers: "Large P&C/life insurers, small-amount short-term insurers, corporate insurance agencies",
+    companyTypeVi:
+      "Công ty vận hành độc lập, được thành lập năm 2019 bởi justInCase Inc. (công ty bảo hiểm P2P). Bản thân justInCase Inc. sau đó trở thành công ty con sở hữu toàn phần của Sony Financial Group và được đổi tên thành Sony Small Amount and Short Term Insurance Co., Ltd. (có hiệu lực từ tháng 10/2025) — liệu cơ cấu sở hữu của justInCase Technologies có thay đổi theo đó hay không vẫn chưa được xác nhận.",
+    descriptionVi:
+      "Công ty InsurTech cung cấp hệ thống vận hành bảo hiểm SaaS trên nền tảng đám mây cho các công ty bảo hiểm lớn, công ty bảo hiểm ngắn hạn, và đại lý doanh nghiệp, cùng công cụ hỗ trợ bán hàng và vận hành hậu kỳ dựa trên AI.",
+    targetCustomersVi:
+      "Công ty bảo hiểm phi nhân thọ/nhân thọ lớn, công ty bảo hiểm ngắn hạn số tiền nhỏ, đại lý bảo hiểm doanh nghiệp",
     keyProducts: ["joinsure (SaaS: solicitation, policy/contract, claims management)", "joinsure AI insurance-sales-support series", "AI agent + BPO service for corporate agencies"],
     financialDomain: "InsurTech / insurance SaaS & AI",
     aiApplications:
@@ -736,6 +879,12 @@ export const FINTECH_COMPANIES: CompanyRecord[] = [
     description:
       "Develops and operates \"hokan,\" a customer/contract-management SaaS for insurance agencies and insurers; the group frames its mission as building a cloud/AI-based insurance distribution platform.",
     targetCustomers: "Insurance agencies (agency CRM); large non-life/life insurers (enterprise)",
+    companyTypeVi:
+      "Cơ cấu tập đoàn/holding gồm hokan Inc. (SaaS cho đại lý), CIEN (tư vấn bảo hiểm), và Frich (bảo hiểm P2P).",
+    descriptionVi:
+      "Phát triển và vận hành \"hokan\", một SaaS quản lý khách hàng/hợp đồng cho đại lý bảo hiểm và công ty bảo hiểm; tập đoàn xác định sứ mệnh của mình là xây dựng nền tảng phân phối bảo hiểm dựa trên đám mây/AI.",
+    targetCustomersVi:
+      "Đại lý bảo hiểm (CRM cho đại lý); công ty bảo hiểm phi nhân thọ/nhân thọ lớn (doanh nghiệp)",
     keyProducts: ["hokan (agency CRM/contract management)", "MCP Server (trial, connects CRM API to AI agents)", "AI dialogue-support tool for agency self-inspection"],
     financialDomain: "InsurTech",
     aiApplications:
@@ -765,6 +914,11 @@ export const FINTECH_COMPANIES: CompanyRecord[] = [
     description:
       "eKYC/digital-identity company bridging identity verification and daily authentication via biometrics and image/big-data analysis.",
     targetCustomers: "Finance, fintech, telecom, and sharing-economy companies",
+    companyTypeVi:
+      "Công ty con sở hữu toàn phần của ELEMENTS, Inc. (niêm yết trên Thị trường Tăng trưởng của Sở Giao dịch Chứng khoán Tokyo).",
+    descriptionVi:
+      "Công ty eKYC/định danh số kết nối xác minh danh tính và xác thực hàng ngày thông qua sinh trắc học và phân tích hình ảnh/dữ liệu lớn.",
+    targetCustomersVi: "Công ty tài chính, fintech, viễn thông, và kinh tế chia sẻ",
     keyProducts: ["LIQUID eKYC (online identity verification)", "LIQUID Auth (passkey/face authentication)", "FacePorts (biometric access control)", "PASS (personal-ID management app)"],
     financialDomain: "RegTech / eKYC / digital identity",
     aiApplications: "AI-powered facial recognition within LIQUID eKYC; an AI verification function/dashboard automating identity-verification operations.",
@@ -787,6 +941,12 @@ export const FINTECH_COMPANIES: CompanyRecord[] = [
     description:
       "Digital identity verification (eKYC) specialist providing online identity-verification APIs for businesses, with a focus on AML/CDD compliance for financial institutions.",
     targetCustomers: "Financial institutions, car sharing, insurance, ride sharing, telecom, secondhand-goods platforms, real-estate crowdfunding",
+    companyTypeVi:
+      "Công ty độc lập; khởi nguồn là một dự án bên trong Gaiax Corporation, tách ra thành công ty riêng vào giai đoạn 2017–2018.",
+    descriptionVi:
+      "Chuyên gia xác minh danh tính số (eKYC) cung cấp API xác minh danh tính trực tuyến cho doanh nghiệp, tập trung vào tuân thủ AML/CDD cho các tổ chức tài chính.",
+    targetCustomersVi:
+      "Tổ chức tài chính, chia sẻ xe hơi, bảo hiểm, gọi xe, viễn thông, nền tảng hàng đã qua sử dụng, gọi vốn cộng đồng bất động sản",
     keyProducts: ["eKYC identity-verification API", "Corporate eKYC", "Anti-social-forces (反社) risk screening", "Digital ID wallet"],
     financialDomain: "RegTech / eKYC / digital identity",
     aiApplications: "None publicly documented.",
@@ -811,6 +971,12 @@ export const FINTECH_COMPANIES: CompanyRecord[] = [
     description:
       "A digital-first (internet-only) retail bank offering deposit accounts, loans, and smartphone-based banking services, tightly integrated with the PayPay payments ecosystem. Founded as Japan Net Bank, Inc.; renamed PayPay Bank in April 2021.",
     targetCustomers: "Individual retail banking customers, especially PayPay app users; business/SME accounts",
+    companyTypeVi:
+      "Ngân hàng được cấp phép, công ty con của PayPay Corporation (từ tháng 4/2025); trước đó là công ty con hợp nhất của Yahoo Japan/LY Corporation từ năm 2018. Giấy phép ngân hàng được xác nhận qua danh sách ngân hàng được cấp phép chính thức của FSA Nhật Bản.",
+    descriptionVi:
+      "Một ngân hàng bán lẻ ưu tiên kỹ thuật số (chỉ hoạt động trên internet) cung cấp tài khoản tiền gửi, cho vay, và dịch vụ ngân hàng qua smartphone, tích hợp chặt chẽ với hệ sinh thái thanh toán PayPay. Được thành lập với tên Japan Net Bank, Inc.; đổi tên thành PayPay Bank vào tháng 4/2021.",
+    targetCustomersVi:
+      "Khách hàng ngân hàng bán lẻ cá nhân, đặc biệt là người dùng ứng dụng PayPay; tài khoản doanh nghiệp/SME",
     keyProducts: ["Ordinary deposit accounts", "PayPay-linked banking", "Loans (incl. Japan Finance Corporation account-transfer partnership)"],
     financialDomain: "Retail/digital banking, deposit-taking, payments-linked banking",
     aiApplications: "None publicly documented.",
@@ -834,6 +1000,11 @@ export const FINTECH_COMPANIES: CompanyRecord[] = [
     description:
       "An internet-only bank in the Rakuten Group ecosystem, offering deposit, lending, and settlement services integrated with Rakuten's e-commerce and points ecosystem.",
     targetCustomers: "Retail/individual banking customers, particularly Rakuten ecosystem users",
+    companyTypeVi:
+      "Ngân hàng được cấp phép, niêm yết đại chúng trên Thị trường Prime của Sở Giao dịch Chứng khoán Tokyo (mã cổ phiếu 5838; niêm yết tháng 4/2023), và là công ty con hợp nhất của Rakuten Group, Inc. (tỷ lệ sở hữu của Rakuten Group: 49,26% tính đến ngày 31/12/2024, theo công bố của chính Rakuten Bank). Giấy phép ngân hàng được xác nhận qua danh sách ngân hàng được cấp phép chính thức của FSA Nhật Bản.",
+    descriptionVi:
+      "Một ngân hàng chỉ hoạt động trên internet trong hệ sinh thái Rakuten Group, cung cấp dịch vụ tiền gửi, cho vay, và thanh toán tích hợp với hệ sinh thái thương mại điện tử và điểm thưởng của Rakuten.",
+    targetCustomersVi: "Khách hàng ngân hàng bán lẻ/cá nhân, đặc biệt là người dùng trong hệ sinh thái Rakuten",
     keyProducts: ["Ordinary/time deposits", "Personal loans", "Mortgage loans", "Debit/settlement services integrated with Rakuten Points/Card"],
     financialDomain: "Retail/digital banking, deposit-taking, consumer lending",
     aiApplications: "None publicly documented.",

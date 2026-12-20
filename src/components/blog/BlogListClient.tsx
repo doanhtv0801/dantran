@@ -2,9 +2,12 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { normalizeBlogSearch } from "@/lib/blog/route-locale";
 import { useLanguage } from "@/context/LanguageContext";
 import { estimateReadingMinutes } from "@/lib/blog/utils";
 import { BLOG_CATEGORIES, BlogPostEntry } from "@/types/blog";
+import { Locale } from "@/lib/i18n";
+import { Content } from "@/types/content";
 import { Container, Eyebrow, SectionHeading, Tag, StatusLabel } from "../ui";
 
 const INTL_LOCALE: Record<string, string> = {
@@ -19,8 +22,30 @@ const INTL_LOCALE: Record<string, string> = {
 // import @/lib/blog itself, which would pull every draft's full text
 // into the public client JS bundle. See the SERVER-ONLY note at the top
 // of src/lib/blog/index.ts.
-export default function BlogListClient({ posts }: { posts: BlogPostEntry[] }) {
-  const { t, locale } = useLanguage();
+//
+// `localeOverride` lets a Server Component (src/app/vi/blog/page.tsx)
+// force deterministic Vietnamese SSR — chrome strings and content
+// selection — independent of the visitor's client-side stored locale
+// preference from useLanguage(). Both public EN/VI routes provide an
+// explicit override so the content always agrees with its canonical URL.
+// `basePath` (default "/blog")
+// lets article links point at "/vi/blog" instead when overridden.
+export default function BlogListClient({
+  posts,
+  localeOverride,
+  basePath = "/blog",
+  alternateLanguageHref,
+}: {
+  posts: BlogPostEntry[];
+  localeOverride?: { locale: Locale; t: Content };
+  basePath?: string;
+  // When present, renders a small, visible EN/VI switcher link to the
+  // other language's blog listing (e.g. "/blog" <-> "/vi/blog").
+  alternateLanguageHref?: string;
+}) {
+  const clientLanguage = useLanguage();
+  const locale = localeOverride?.locale ?? clientLanguage.locale;
+  const t = localeOverride?.t ?? clientLanguage.t;
   const { blog } = t;
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -46,12 +71,12 @@ export default function BlogListClient({ posts }: { posts: BlogPostEntry[] }) {
   );
 
   const filteredPosts = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = normalizeBlogSearch(query);
     return regularPosts.filter((post) => {
       if (activeCategory && post.category !== activeCategory) return false;
       if (!q) return true;
       const tr = post.translations[locale] ?? post.translations.en;
-      const haystack = [tr.title, tr.excerpt, ...tr.tags].join(" ").toLowerCase();
+      const haystack = normalizeBlogSearch([tr.title, tr.excerpt, ...tr.tags].join(" "));
       return haystack.includes(q);
     });
   }, [regularPosts, activeCategory, query, locale]);
@@ -67,8 +92,20 @@ export default function BlogListClient({ posts }: { posts: BlogPostEntry[] }) {
   return (
     <section className="pt-36 pb-20 sm:pt-44 sm:pb-28">
       <Container>
-        <Eyebrow label={blog.label} text={blog.heading} />
-        <SectionHeading className="mb-4">{blog.heading}</SectionHeading>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <Eyebrow label={blog.label} text={blog.heading} />
+            <SectionHeading className="mb-4">{blog.heading}</SectionHeading>
+          </div>
+          {alternateLanguageHref && (
+            <Link
+              href={alternateLanguageHref}
+              className="mt-1 inline-flex items-center gap-1.5 rounded-full border border-border bg-white px-3.5 py-1.5 text-sm font-semibold text-foreground/70 hover:border-brand hover:text-brand transition-colors"
+            >
+              {locale === "vi" ? blog.viewInEnglishLabel ?? "English" : blog.viewInVietnameseLabel ?? "Tiếng Việt"}
+            </Link>
+          )}
+        </div>
         <p className="text-base sm:text-lg text-foreground/70 mb-10 max-w-2xl">{blog.subtitle}</p>
 
         {/* The pinned featured card is shown only in the default,
@@ -81,7 +118,7 @@ export default function BlogListClient({ posts }: { posts: BlogPostEntry[] }) {
             once. */}
         {featuredPost && !activeCategory && !query.trim() && (
           <Link
-            href={`/blog/${featuredPost.slug}`}
+            href={`${basePath}/${featuredPost.slug}`}
             className="group block rounded-2xl border border-brand/30 bg-brand-soft/40 p-6 sm:p-8 mb-12 hover:border-brand transition-colors"
           >
             <StatusLabel status="available">{blog.featuredLabel}</StatusLabel>
@@ -158,7 +195,7 @@ export default function BlogListClient({ posts }: { posts: BlogPostEntry[] }) {
               return (
                 <Link
                   key={post.slug}
-                  href={`/blog/${post.slug}`}
+                  href={`${basePath}/${post.slug}`}
                   className="group flex flex-col rounded-2xl border border-border bg-white p-6 sm:p-8 hover:border-brand transition-colors"
                 >
                   <div className="flex items-center gap-2 text-xs text-muted">

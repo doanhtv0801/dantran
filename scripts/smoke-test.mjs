@@ -15,7 +15,7 @@
 import { spawn } from "node:child_process";
 
 const PORT = 3977;
-const BASE = `http://localhost:${PORT}`;
+const BASE = `http://127.0.0.1:${PORT}`;
 
 // Phase 2.2 §10/§11: internal editorial/status notes must never reach a
 // published lesson's rendered body — they live in CONTENT_EDITORIAL_NOTES.md
@@ -36,6 +36,7 @@ const ROUTES = [
   { path: "/case-studies", expect: "Featured Case Studies" },
   { path: "/ventures", expect: "Previous Ventures" },
   { path: "/academy", expect: "Financial AI Academy" },
+  { path: "/academy/financial-planning/fp3", expect: "FP3級 Study Center" },
   { path: "/academy/financial-ai-fundamentals", expect: "Financial AI Fundamentals" },
   { path: "/academy/does-not-exist-xyz", expect: "Track not found", expectStatus: 404 },
   // Phase 2.2: the first three AI Solution Architecture lessons are now
@@ -60,6 +61,10 @@ const ROUTES = [
   },
   { path: "/masterclasses", expect: "Financial AI Masterclass Library" },
   { path: "/contact", expect: "Contact" },
+  { path: "/vi/blog", expect: "Góc nhìn Financial AI" },
+  { path: "/vi/blog/japan-fintech-landscape", expect: "Toàn cảnh FinTech Nhật Bản 2026" },
+  { path: "/lab", expect: "Financial AI Solutions Lab" },
+  { path: "/lab/ai-life-planner", expect: "AI Life Planner" },
   { path: "/blog", expect: "FinTech Insights" },
   { path: "/blog/japan-fintech-landscape", expect: "Japan FinTech Landscape" },
   { path: "/robots.txt", expect: "Sitemap" },
@@ -96,7 +101,7 @@ function waitForServer(timeoutMs, serverProcess, getLog) {
     const tick = async () => {
       if (settled) return;
       try {
-        const res = await fetch(BASE);
+        const res = await fetch(BASE, { signal: AbortSignal.timeout(2000) });
         if (res.status) {
           settled = true;
           serverProcess.removeListener("exit", onExit);
@@ -118,14 +123,10 @@ function waitForServer(timeoutMs, serverProcess, getLog) {
 
 async function main() {
   console.log(`Starting production server on port ${PORT}...`);
-  // `detached: true` makes this child the leader of its own process
-  // group, so it (and the real `next-server` process npx itself spawns
-  // under it) can be torn down as a whole group in `finally` below —
-  // sending SIGTERM to just the immediate `npx` child does not reliably
-  // reach the actual Next.js server process, which was observed in this
-  // sandbox to leave an orphaned `next-server` listening on PORT after
-  // this script exited, silently serving stale content to a later run.
-  const server = spawn("npx", ["next", "start", "-p", String(PORT)], {
+  // Start the installed Next binary directly, on IPv4 loopback. Avoid
+  // npx resolution/network and bound readiness/fetch times. Keep the
+  // process group cleanup to prevent stale servers on this port.
+  const server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "-p", String(PORT)], {
     stdio: ["ignore", "pipe", "pipe"],
     detached: true,
   });
@@ -139,7 +140,7 @@ async function main() {
     await waitForServer(30000, server, () => serverLog.split("\n").slice(-40).join("\n"));
 
     for (const route of ROUTES) {
-      const res = await fetch(`${BASE}${route.path}`);
+      const res = await fetch(`${BASE}${route.path}`, { signal: AbortSignal.timeout(10000) });
       const body = await res.text();
       const expectedStatus = route.expectStatus ?? 200;
       if (res.status !== expectedStatus) {
@@ -162,7 +163,7 @@ async function main() {
 
     // A draft lesson must never leak onto a public route.
     const draftRes = await fetch(
-      `${BASE}/academy/financial-ai-fundamentals/what-makes-financial-ai-different`
+      `${BASE}/academy/financial-ai-fundamentals/what-makes-financial-ai-different`, { signal: AbortSignal.timeout(10000) }
     );
     if (draftRes.status !== 404) {
       failures.push(
