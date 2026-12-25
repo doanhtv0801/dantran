@@ -5,13 +5,13 @@ const OG_IMAGE = "https://dantran.vercel.app/opengraph-image";
 
 export const metadata: Metadata = {
   title: "Financial AI Solutions Lab",
-  description: "Independent financial technology prototypes, starting with an interactive JPY financial planning simulator.",
+  description: "Independent prototypes: an interactive JPY financial planning simulator, and a rule-based AI Design Quality Platform for requirements, design, and defect analysis.",
   alternates: { canonical: "/lab" },
   openGraph: {
     type: "website",
     siteName: "Dan Tran",
     title: "Financial AI Solutions Lab | Dan Tran",
-    description: "Explore independent and interactive financial technology prototypes.",
+    description: "Explore independent and interactive financial technology and design-quality-engineering prototypes.",
     url: "https://dantran.vercel.app/lab",
     // Fixes the site-wide gap tracked in the project's open-followups doc:
     // an openGraph object without an explicit images field loses Next.js's
