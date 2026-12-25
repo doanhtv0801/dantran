@@ -33,6 +33,7 @@ export default function Header() {
     { key: "masterclasses" as const, href: "/masterclasses" },
     { key: "insights" as const, href: locale === "vi" ? "/vi/blog" : "/blog" },
     { key: "lab" as const, href: "/lab" },
+    { key: "qualityHub" as const, href: "/design-quality-engineering" },
   ];
 
   const aboutGroup = [
@@ -41,6 +42,7 @@ export default function Header() {
     { key: "experience" as const, href: "/experience" },
     { key: "caseStudies" as const, href: "/case-studies" },
     { key: "ventures" as const, href: "/ventures" },
+    { key: "architectureLibrary" as const, href: "/architecture-library" },
   ];
 
   return (

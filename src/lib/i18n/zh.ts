@@ -25,6 +25,8 @@ const zh: Content = {
     latestVideo: "最新视频",
     blog: "博客",
     contact: "联系方式",
+    qualityHub: "设计质量中心",
+    architectureLibrary: "架构库",
   },
   hero: {
     name: "Dan Tran",
@@ -181,8 +183,16 @@ const zh: Content = {
       },
       {
         title: "Financial AI 架构库",
-        description: "可复用的Financial AI系统参考架构。",
-        status: "roadmap",
+        description: "可复用的Financial AI系统参考架构——8项中已发布5项。",
+        status: "available",
+        href: "/architecture-library",
+      },
+      {
+        title: "AI设计质量工程",
+        description:
+          "2027年战略重点:需求质量、设计一致性、可追溯性与缺陷/根本原因分析——配有可运行的基于规则的平台原型。",
+        status: "available",
+        href: "/design-quality-engineering",
       },
       {
         title: "Financial AI 解决方案实验室",
@@ -639,9 +649,10 @@ const zh: Content = {
         status: "planned",
       },
       {
-        title: "AI Design Document Consistency Checker",
-        description: "一个检查系统设计文档内部一致性的工具。",
-        status: "planned",
+        title: "AI设计质量平台",
+        description:
+          "一个基于规则的原型,含4个可用模块——需求质量、设计一致性、可追溯性、缺陷与根本原因分析。尚未接入LLM;详见Lab与架构库。",
+        status: "prototype",
       },
       {
         title: "Financial AI Governance Platform",
@@ -665,6 +676,7 @@ const zh: Content = {
       "System Architecture": "系统架构",
       "Artificial Intelligence": "人工智能",
       "Governance & Consulting": "治理与咨询",
+      "Quality Engineering": "质量工程",
     },
     prioritizedLabel: "优先开展",
     featuredLabel: "精选",
@@ -676,6 +688,7 @@ const zh: Content = {
     noLessonsYet: "即将推出",
     comingSoonBody: "该路径下暂无已发布的课程。以下是规划中的内容:",
     curriculumPreviewLabel: "规划中的课程大纲",
+    comingNextLabel: "本课程接下来的内容",
     learningObjectivesLabel: "你将学到什么",
     viewCourseLabel: "查看路径",
     backToAcademyLabel: "← 返回学院",

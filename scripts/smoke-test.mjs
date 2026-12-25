@@ -59,6 +59,40 @@ const ROUTES = [
     expect: "LLM Application Architecture",
     rejectIfIncludes: EDITORIAL_LEAK_MARKERS,
   },
+  // 2027 Strategic Development round — Academy track, Architecture
+  // Library, Hub, and Lab MVP real-content regression coverage.
+  { path: "/academy/design-quality-engineering", expect: "AI Design Quality Engineering" },
+  {
+    path: "/academy/design-quality-engineering/introduction-to-design-quality-engineering",
+    expect: "Introduction to Design Quality Engineering",
+    rejectIfIncludes: EDITORIAL_LEAK_MARKERS,
+  },
+  {
+    path: "/academy/design-quality-engineering/requirements-traceability",
+    expect: "Requirements Traceability",
+    rejectIfIncludes: EDITORIAL_LEAK_MARKERS,
+  },
+  {
+    path: "/academy/design-quality-engineering/defect-analysis-and-root-cause-analysis",
+    expect: "Defect Analysis and Root Cause Analysis",
+    rejectIfIncludes: EDITORIAL_LEAK_MARKERS,
+  },
+  { path: "/design-quality-engineering", expect: "AI Design Quality Engineering" },
+  { path: "/architecture-library", expect: "Architecture Library" },
+  {
+    path: "/architecture-library/ai-design-quality-platform-architecture",
+    expect: "AI Design Quality Platform Architecture",
+  },
+  {
+    path: "/architecture-library/ai-design-document-review-architecture",
+    expect: "AI Design Document Review Architecture",
+  },
+  {
+    path: "/architecture-library/does-not-exist-xyz",
+    expect: "Document not found",
+    expectStatus: 404,
+  },
+  { path: "/lab/design-quality-platform", expect: "AI Design Quality Platform" },
   { path: "/masterclasses", expect: "Financial AI Masterclass Library" },
   { path: "/contact", expect: "Contact" },
   { path: "/vi/blog", expect: "Góc nhìn Financial AI" },

@@ -25,6 +25,8 @@ const vi: Content = {
     latestVideo: "Video Mới Nhất",
     blog: "Blog",
     contact: "Liên hệ",
+    qualityHub: "Chất lượng Thiết kế",
+    architectureLibrary: "Thư viện Kiến trúc",
   },
   hero: {
     name: "Dan Tran",
@@ -207,8 +209,16 @@ const vi: Content = {
       },
       {
         title: "Thư Viện Kiến Trúc Financial AI",
-        description: "Các kiến trúc tham chiếu có thể tái sử dụng cho hệ thống Financial AI.",
-        status: "roadmap",
+        description: "Các kiến trúc tham chiếu có thể tái sử dụng cho hệ thống Financial AI — đã công bố 5/8.",
+        status: "available",
+        href: "/architecture-library",
+      },
+      {
+        title: "Kỹ thuật Chất lượng Thiết kế AI",
+        description:
+          "Trọng tâm chiến lược 2027: chất lượng yêu cầu, tính nhất quán thiết kế, truy xuất nguồn gốc và phân tích nguyên nhân gốc rễ lỗi — cùng một nền tảng mẫu dựa trên quy tắc đang hoạt động.",
+        status: "available",
+        href: "/design-quality-engineering",
       },
       {
         title: "Phòng Thí Nghiệm Giải Pháp Financial AI",
@@ -702,9 +712,10 @@ const vi: Content = {
         status: "planned",
       },
       {
-        title: "Công Cụ Kiểm Tra Tính Nhất Quán Tài Liệu Thiết Kế AI",
-        description: "Một công cụ kiểm tra tính nhất quán nội bộ của tài liệu thiết kế hệ thống.",
-        status: "planned",
+        title: "Nền Tảng Chất Lượng Thiết Kế AI",
+        description:
+          "Bản thử nghiệm dựa trên quy tắc với 4 mô-đun hoạt động — Chất lượng Yêu cầu, Tính nhất quán Thiết kế, Truy xuất nguồn gốc và Phân tích Nguyên nhân gốc rễ. Chưa tích hợp LLM; xem thêm tại Lab và Thư viện Kiến trúc.",
+        status: "prototype",
       },
       {
         title: "Nền Tảng Quản Trị Financial AI",
@@ -729,6 +740,7 @@ const vi: Content = {
       "System Architecture": "Kiến trúc Hệ thống",
       "Artificial Intelligence": "Trí tuệ Nhân tạo",
       "Governance & Consulting": "Quản trị & Tư vấn",
+      "Quality Engineering": "Kỹ thuật Chất lượng",
     },
     prioritizedLabel: "Ưu tiên triển khai trước",
     featuredLabel: "Nổi bật",
@@ -740,6 +752,7 @@ const vi: Content = {
     noLessonsYet: "Sắp ra mắt",
     comingSoonBody: "Lộ trình này chưa có bài học nào được phát hành. Dưới đây là nội dung dự kiến:",
     curriculumPreviewLabel: "Chương trình học dự kiến",
+    comingNextLabel: "Sắp tới trong lộ trình này",
     learningObjectivesLabel: "Bạn sẽ học được gì",
     viewCourseLabel: "Xem lộ trình",
     backToAcademyLabel: "← Quay lại Học viện",
