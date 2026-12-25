@@ -23,7 +23,12 @@ export type CourseMeta = {
   slug: string;
   /** Sort position within its category. */
   order: number;
-  category: "Finance Foundations" | "System Architecture" | "Artificial Intelligence" | "Governance & Consulting";
+  category:
+    | "Finance Foundations"
+    | "System Architecture"
+    | "Artificial Intelligence"
+    | "Governance & Consulting"
+    | "Quality Engineering";
   title: string;
   description: string;
   /** One of the three tracks explicitly prioritized to start first. */

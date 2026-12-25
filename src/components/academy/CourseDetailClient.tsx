@@ -24,6 +24,7 @@ const CATEGORY_COMPETENCIES: Record<CourseWithStats["category"], string[]> = {
   "System Architecture": ["System & Solution Architecture"],
   "Artificial Intelligence": ["Artificial Intelligence"],
   "Governance & Consulting": ["Financial AI Governance", "Business Consulting"],
+  "Quality Engineering": ["System & Solution Architecture"],
 };
 
 function learnerStatus(status: CourseWithStats["status"]): Status {
@@ -142,6 +143,26 @@ export default function CourseDetailClient({ course }: { course: CourseWithStats
           <ul className="space-y-2">
             {course.plannedTopics.map((topic) => (
               <li key={topic} className="flex gap-2 text-sm text-foreground/75">
+                <span className="text-muted mt-[3px]">—</span>
+                <span>{topic}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {/* A course can have published lessons AND more curriculum still to
+          come (e.g. a 5-level track where only level 1 is written yet) —
+          shown as a lighter secondary block so it reads as "what's next",
+          never confused with the lessons already available above. */}
+      {course.lessons.length > 0 && course.plannedTopics.length > 0 && (
+        <div className="mt-6 rounded-2xl border border-dashed border-border bg-surface p-6">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted mb-3">
+            {academy.comingNextLabel}
+          </p>
+          <ul className="space-y-2">
+            {course.plannedTopics.map((topic) => (
+              <li key={topic} className="flex gap-2 text-sm text-foreground/70">
                 <span className="text-muted mt-[3px]">—</span>
                 <span>{topic}</span>
               </li>
