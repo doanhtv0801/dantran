@@ -78,10 +78,10 @@ export default function Hero() {
                 {t.hero.secondaryCta}
               </Link>
               <Link
-                href="/masterclasses"
+                href="/case-studies"
                 className="inline-flex items-center gap-1.5 text-sm font-semibold text-white/80 hover:text-white transition-colors"
               >
-                {t.masterclasses.ctaLabel}
+                {t.hero.tertiaryCta}
                 <span aria-hidden>→</span>
               </Link>
             </div>

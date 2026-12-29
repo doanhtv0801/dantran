@@ -1,22 +1,40 @@
-# Reference Architecture Library — draft content (Phase 2, brief §13)
+# Reference Architecture Library
 
-**Status: draft, not wired to any public route.** These three documents are
-the initial Reference Architecture Library content packages, kept
-deliberately lightweight (prose outlines, not implementation guides) and
-sitting in the repository purely as reviewable source material. Per the
-brief: *"Draft-only; do not activate public routes/nav until
-reviewed/approved. Keep lightweight; prioritize Academy and Masterclass
-Library first."* Nothing in `src/app/`, `src/components/`, or the sitemap
-references this directory — there is currently no `/architecture` route,
-and none should be added until Dan has reviewed and approved this content.
+**Status: published.** As of the 2027 Strategic Development round, this
+directory's content is live at `/architecture-library`, cataloged in
+`src/content/architecture/catalog.ts` under the `ARCH-00N` numbering used
+by that public catalog (not the `ARC-00N` numbering these files were
+originally authored under — see "Publication history" below). Two new
+documents (ARCH-001, ARCH-003) were written fresh for the 2027 brief; the
+three documents originally drafted here in Phase 2 are published
+unchanged except for each file's leading status line.
 
 ## Files
 
-| ID | File | Topic |
+| Catalog ID | File | Topic |
 |---|---|---|
-| ARC-001 | `arc-001-financial-ai-solution-architecture.md` | Financial AI Solution Architecture (the general reference shape) |
-| ARC-002 | `arc-002-banking-rag-reference-architecture.md` | Banking RAG Reference Architecture (a concrete RAG application of ARC-001) |
-| ARC-003 | `arc-003-llm-application-architecture.md` | LLM Application Architecture (guardrails, orchestration, evaluation — the application layer around any LLM call) |
+| ARCH-001 | `arch-001-ai-design-quality-platform-architecture.md` | AI Design Quality Platform Architecture (new, 2027) |
+| ARCH-002 | `arc-002-banking-rag-reference-architecture.md` | Banking RAG Reference Architecture (originally ARC-002, Phase 2) |
+| ARCH-003 | `arch-003-ai-design-document-review-architecture.md` | AI Design Document Review Architecture (new, 2027) |
+| ARCH-004 | `arc-001-financial-ai-solution-architecture.md` | Financial AI Solution Architecture (originally ARC-001, Phase 2) |
+| ARCH-005 | `arc-003-llm-application-architecture.md` | LLM Application Architecture (originally ARC-003, Phase 2) |
+
+ARCH-006, ARCH-007, and ARCH-008 are catalog entries only (status
+"planned" in `catalog.ts`) — no content file exists for them yet, and
+none should be fabricated; the public catalog page shows them as planned,
+with no detail route.
+
+## Publication history
+
+Phase 2 originally produced ARC-001/002/003 as deliberately lightweight
+draft content, explicitly gated: *"Draft-only; do not activate public
+routes/nav until reviewed/approved."* The 2027 Strategic Development
+brief is that approval — it explicitly asked for an Architecture Library
+at a public route, cataloging 8 entries. Publishing these three documents
+unchanged (content-wise) under the new catalog's ARCH-002/004/005 numbers
+avoided redoing work that was already complete and reviewable, while the
+brief's two specifically-named new entries (ARCH-001, ARCH-003) were
+written fresh for this round.
 
 Each document shares the same 14-section structure below (a standard
 reference-architecture-document shape, not a literal transcription of any

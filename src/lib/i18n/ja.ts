@@ -25,6 +25,8 @@ const ja: Content = {
     latestVideo: "最新動画",
     blog: "ブログ",
     contact: "お問い合わせ",
+    qualityHub: "設計品質ハブ",
+    architectureLibrary: "アーキテクチャライブラリ",
   },
   hero: {
     name: "Dan Tran",
@@ -41,6 +43,7 @@ const ja: Content = {
     specializationNote: "現在構築中の専門領域であり、既に達成した職位ではありません。",
     primaryCta: "アカデミーを見る",
     secondaryCta: "私の専門性を見る",
+    tertiaryCta: "事例紹介を見る",
   },
   about: {
     label: "01",
@@ -184,8 +187,16 @@ const ja: Content = {
       },
       {
         title: "Financial AI アーキテクチャライブラリ",
-        description: "Financial AIシステム向けの再利用可能なリファレンスアーキテクチャ。",
-        status: "roadmap",
+        description: "Financial AIシステム向けの再利用可能なリファレンスアーキテクチャ——8件中5件公開済み。",
+        status: "available",
+        href: "/architecture-library",
+      },
+      {
+        title: "AI設計品質エンジニアリング",
+        description:
+          "2027年の戦略的注力分野:要件品質、設計の一貫性、トレーサビリティ、不具合・根本原因分析——ルールベースのプラットフォーム試作版が稼働中。",
+        status: "available",
+        href: "/design-quality-engineering",
       },
       {
         title: "Financial AI ソリューションラボ",
@@ -654,9 +665,10 @@ const ja: Content = {
         status: "planned",
       },
       {
-        title: "AI Design Document Consistency Checker",
-        description: "システム設計文書の内部一貫性をチェックするツール。",
-        status: "planned",
+        title: "AI設計品質プラットフォーム",
+        description:
+          "4つの稼働モジュールを持つルールベースの試作版——要件品質、設計の一貫性、トレーサビリティ、不具合・根本原因分析。LLMはまだ統合していない。Labとアーキテクチャライブラリを参照。",
+        status: "prototype",
       },
       {
         title: "Financial AI Governance Platform",
@@ -680,6 +692,7 @@ const ja: Content = {
       "System Architecture": "システムアーキテクチャ",
       "Artificial Intelligence": "人工知能",
       "Governance & Consulting": "ガバナンス & コンサルティング",
+      "Quality Engineering": "品質工学",
     },
     prioritizedLabel: "最初に着手",
     featuredLabel: "注目",
@@ -691,6 +704,7 @@ const ja: Content = {
     noLessonsYet: "近日公開",
     comingSoonBody: "このトラックにはまだ公開されたレッスンがありません。以下は予定している内容です。",
     curriculumPreviewLabel: "計画中のカリキュラム",
+    comingNextLabel: "このトラックで次に公開予定の内容",
     learningObjectivesLabel: "学べること",
     viewCourseLabel: "トラックを見る",
     backToAcademyLabel: "← アカデミーに戻る",

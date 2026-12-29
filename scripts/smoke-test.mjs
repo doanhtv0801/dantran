@@ -28,17 +28,25 @@ const EDITORIAL_LEAK_MARKERS = [
   "not yet verified in the Masterclass registry",
 ];
 
+// 2027 Vietnamese-first round: defaultLocale flipped from "en" to "vi"
+// (src/lib/i18n/index.ts), so this fetch-only (no browser JS, no
+// localStorage) smoke test now sees the real, static Vietnamese SSR
+// output for every chrome-level heading below — these are the correct,
+// updated expectations, not a workaround. Course/lesson titles and other
+// hardcoded-English content-pipeline strings elsewhere in this list are
+// unaffected (that content is English-only by design, independent of
+// site locale — see docs/I18N_ARCHITECTURE.md).
 const ROUTES = [
-  { path: "/", expect: "Building Financial Intelligence" },
-  { path: "/about", expect: "About Me" },
-  { path: "/competencies", expect: "Five Core Competencies" },
-  { path: "/experience", expect: "Professional Experience" },
-  { path: "/case-studies", expect: "Featured Case Studies" },
-  { path: "/ventures", expect: "Previous Ventures" },
-  { path: "/academy", expect: "Financial AI Academy" },
+  { path: "/", expect: "Kiến tạo tương lai tài chính thông minh" },
+  { path: "/about", expect: "Giới Thiệu" },
+  { path: "/competencies", expect: "Năm Năng Lực Cốt Lõi" },
+  { path: "/experience", expect: "Kinh Nghiệm Làm Việc" },
+  { path: "/case-studies", expect: "Dự Án Tiêu Biểu" },
+  { path: "/ventures", expect: "Dự Án Trước Đây" },
+  { path: "/academy", expect: "Học Viện Financial AI" },
   { path: "/academy/financial-planning/fp3", expect: "FP3級 Study Center" },
   { path: "/academy/financial-ai-fundamentals", expect: "Financial AI Fundamentals" },
-  { path: "/academy/does-not-exist-xyz", expect: "Track not found", expectStatus: 404 },
+  { path: "/academy/does-not-exist-xyz", expect: "Không tìm thấy lộ trình", expectStatus: 404 },
   // Phase 2.2: the first three AI Solution Architecture lessons are now
   // published — real-content regression coverage, not the synthetic
   // fixtures the Playwright suite uses for its draft/published/archived
@@ -59,8 +67,42 @@ const ROUTES = [
     expect: "LLM Application Architecture",
     rejectIfIncludes: EDITORIAL_LEAK_MARKERS,
   },
-  { path: "/masterclasses", expect: "Financial AI Masterclass Library" },
-  { path: "/contact", expect: "Contact" },
+  // 2027 Strategic Development round — Academy track, Architecture
+  // Library, Hub, and Lab MVP real-content regression coverage.
+  { path: "/academy/design-quality-engineering", expect: "AI Design Quality Engineering" },
+  {
+    path: "/academy/design-quality-engineering/introduction-to-design-quality-engineering",
+    expect: "Introduction to Design Quality Engineering",
+    rejectIfIncludes: EDITORIAL_LEAK_MARKERS,
+  },
+  {
+    path: "/academy/design-quality-engineering/requirements-traceability",
+    expect: "Requirements Traceability",
+    rejectIfIncludes: EDITORIAL_LEAK_MARKERS,
+  },
+  {
+    path: "/academy/design-quality-engineering/defect-analysis-and-root-cause-analysis",
+    expect: "Defect Analysis and Root Cause Analysis",
+    rejectIfIncludes: EDITORIAL_LEAK_MARKERS,
+  },
+  { path: "/design-quality-engineering", expect: "AI Design Quality Engineering" },
+  { path: "/architecture-library", expect: "Architecture Library" },
+  {
+    path: "/architecture-library/ai-design-quality-platform-architecture",
+    expect: "AI Design Quality Platform Architecture",
+  },
+  {
+    path: "/architecture-library/ai-design-document-review-architecture",
+    expect: "AI Design Document Review Architecture",
+  },
+  {
+    path: "/architecture-library/does-not-exist-xyz",
+    expect: "Document not found",
+    expectStatus: 404,
+  },
+  { path: "/lab/design-quality-platform", expect: "AI Design Quality Platform" },
+  { path: "/masterclasses", expect: "Thư viện Financial AI Masterclass" },
+  { path: "/contact", expect: "Liên Hệ" },
   { path: "/vi/blog", expect: "Góc nhìn Financial AI" },
   { path: "/vi/blog/japan-fintech-landscape", expect: "Toàn cảnh FinTech Nhật Bản 2026" },
   { path: "/lab", expect: "Financial AI Solutions Lab" },

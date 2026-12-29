@@ -1,11 +1,15 @@
 # ARC-001 — Financial AI Solution Architecture
 
-**Status: draft, unreviewed, not public.** See `README.md` in this directory
-for what this document is and isn't. Fictional/illustrative examples only
-("Meridian Bank" is not a real institution). Any numeric target in this
-document is explicitly labeled **illustrative** — a value chosen to make a
-trade-off concrete, not a measured result or a claim that this
-architecture has been built or deployed anywhere.
+**Status: Available — published to the Architecture Library as ARCH-004**
+(2027 Strategic Development round; see
+`src/content/architecture/README.md` for the full publication history).
+Originally authored as ARC-001 in an earlier phase as draft, unreviewed
+content; the content below is unchanged except this status line.
+Fictional/illustrative examples only ("Meridian Bank" is not a real
+institution). Any numeric target in this document is explicitly labeled
+**illustrative** — a value chosen to make a trade-off concrete, not a
+measured result or a claim that this architecture has been built or
+deployed anywhere.
 
 *Revised in Phase 2.1 following a structured content-quality review. See
 the "Implementation status" section for what changed.*

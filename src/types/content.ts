@@ -97,6 +97,8 @@ export type Content = {
     latestVideo: string;
     blog: string;
     contact: string;
+    qualityHub: string;
+    architectureLibrary: string;
   };
   hero: {
     name: string;
@@ -112,6 +114,7 @@ export type Content = {
     specializationNote: string;
     primaryCta: string;
     secondaryCta: string;
+    tertiaryCta: string;
   };
   about: {
     label: string;
@@ -257,6 +260,7 @@ export type Content = {
       "System Architecture": string;
       "Artificial Intelligence": string;
       "Governance & Consulting": string;
+      "Quality Engineering": string;
     };
     prioritizedLabel: string;
     featuredLabel: string;
@@ -272,6 +276,7 @@ export type Content = {
     noLessonsYet: string;
     comingSoonBody: string;
     curriculumPreviewLabel: string;
+    comingNextLabel: string;
     learningObjectivesLabel: string;
     viewCourseLabel: string;
     backToAcademyLabel: string;

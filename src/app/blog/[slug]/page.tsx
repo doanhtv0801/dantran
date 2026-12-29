@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { defaultLocale, translations } from "@/lib/i18n";
+import { translations } from "@/lib/i18n";
 import BlogPostClient from "@/components/blog/BlogPostClient";
 import CompanyDirectoryTable from "@/components/blog/CompanyDirectoryTable";
 import SegmentBreakdownList from "@/components/blog/SegmentBreakdownList";
@@ -22,7 +22,11 @@ export async function generateMetadata({
   const post = getPostBySlug(slug);
   if (!post) return {};
 
-  const tr = post.translations[defaultLocale] ?? post.translations.en;
+  // This route is the fixed-English canonical article page (its
+  // Vietnamese counterpart is /vi/blog/[slug]), so it must always read
+  // the English translation regardless of the site-wide default locale
+  // — see the matching fix/comment in ../page.tsx.
+  const tr = post.translations.en;
   const url = `https://dantran.vercel.app/blog/${slug}`;
   const ogImage = post.coverImage ?? DEFAULT_OG_IMAGE;
 
@@ -85,7 +89,7 @@ export default async function BlogPostPage({
     notFound();
   }
 
-  const tr = post.translations[defaultLocale] ?? post.translations.en;
+  const tr = post.translations.en;
   const url = `https://dantran.vercel.app/blog/${slug}`;
   const jsonLd = articleJsonLd(post, tr.title, tr.excerpt, url);
 

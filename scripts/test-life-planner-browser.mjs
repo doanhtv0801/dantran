@@ -19,6 +19,20 @@ try {
     await new Promise(r=>setTimeout(r,250));
   }
   browser=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,args:["--no-sandbox"]}:{});
+  // 2027 Vietnamese-first round: defaultLocale flipped from "en" to "vi"
+  // (src/lib/i18n/index.ts). Every check in this file was written
+  // assuming English nav text by default (e.g. the "Lab" nav link,
+  // exact-matched) and explicitly switches locale later only where that
+  // is the actual point of the check (lines below using
+  // localStorage.setItem(...,"en"/"vi") directly). Seeding "en" on every
+  // context here preserves that original intent unchanged rather than
+  // rewriting assertions throughout the file.
+  const _newContext=browser.newContext.bind(browser);
+  browser.newContext=async(opts)=>{
+    const ctx=await _newContext(opts);
+    await ctx.addInitScript(()=>{try{if(!window.localStorage.getItem("dan-tran-portfolio-locale"))window.localStorage.setItem("dan-tran-portfolio-locale","en");}catch{}});
+    return ctx;
+  };
   const context=await browser.newContext({viewport:{width:1440,height:1000},acceptDownloads:true});
   const page=await context.newPage();
   const errors=[];

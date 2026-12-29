@@ -157,6 +157,22 @@ export const COURSES: CourseMeta[] = [
     ],
   },
   {
+    slug: "design-quality-engineering",
+    order: 13,
+    category: "Quality Engineering",
+    title: "AI Design Quality Engineering",
+    description:
+      "Requirements quality, design consistency, traceability, and defect/root-cause analysis — a 2027 strategic focus, with AI used as a rule-based assistant, not a replacement for engineering judgment.",
+    prioritized: true,
+    prerequisites: ["requirements-engineering", "system-design"],
+    plannedTopics: [
+      "Practitioner: writing testable acceptance criteria and design review checklists",
+      "Advanced: change impact analysis across a service boundary",
+      "AI Engineering: where rule-based checks end and an LLM-assisted reviewer begins (with required human review)",
+      "Expert: building and governing a quality-engineering platform for a team",
+    ],
+  },
+  {
     slug: "financial-ai-consulting",
     order: 12,
     category: "Governance & Consulting",

@@ -25,6 +25,8 @@ const en: Content = {
     latestVideo: "Latest Video",
     blog: "Blog",
     contact: "Contact",
+    qualityHub: "Design Quality Hub",
+    architectureLibrary: "Architecture Library",
   },
   hero: {
     name: "Dan Tran",
@@ -41,6 +43,7 @@ const en: Content = {
     specializationNote: "A specialization in development — not yet an achieved professional title.",
     primaryCta: "Explore the Academy",
     secondaryCta: "View My Expertise",
+    tertiaryCta: "See Case Studies",
   },
   about: {
     label: "01",
@@ -207,8 +210,16 @@ const en: Content = {
       },
       {
         title: "Financial AI Architecture Library",
-        description: "Reusable reference architectures for Financial AI systems.",
-        status: "roadmap",
+        description: "Reusable reference architectures for Financial AI systems — 5 of 8 published.",
+        status: "available",
+        href: "/architecture-library",
+      },
+      {
+        title: "AI Design Quality Engineering",
+        description:
+          "A 2027 strategic focus: requirements quality, design consistency, traceability, and defect/root-cause analysis — with a working rule-based platform prototype.",
+        status: "available",
+        href: "/design-quality-engineering",
       },
       {
         title: "Financial AI Solutions Lab",
@@ -763,9 +774,10 @@ const en: Content = {
         status: "planned",
       },
       {
-        title: "AI Design Document Consistency Checker",
-        description: "A tool that checks system design documents for internal consistency.",
-        status: "planned",
+        title: "AI Design Quality Platform",
+        description:
+          "A rule-based prototype with 4 working modules — Requirements Quality, Design Consistency, Traceability, and Defect/Root Cause Analysis. No LLM integrated yet; see the Lab and the Architecture Library.",
+        status: "prototype",
       },
       {
         title: "Financial AI Governance Platform",
@@ -790,6 +802,7 @@ const en: Content = {
       "System Architecture": "System Architecture",
       "Artificial Intelligence": "Artificial Intelligence",
       "Governance & Consulting": "Governance & Consulting",
+      "Quality Engineering": "Quality Engineering",
     },
     prioritizedLabel: "Starting first",
     featuredLabel: "Featured",
@@ -802,6 +815,7 @@ const en: Content = {
     comingSoonBody:
       "No lessons are published for this track yet. Here's what it's planned to cover:",
     curriculumPreviewLabel: "Planned curriculum",
+    comingNextLabel: "Coming next in this track",
     learningObjectivesLabel: "What you'll learn",
     viewCourseLabel: "View track",
     backToAcademyLabel: "← Back to Academy",

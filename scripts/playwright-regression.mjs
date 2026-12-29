@@ -411,6 +411,17 @@ async function testEmptyMasterclassRegistry() {
 
     const browser = await chromium.launch();
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    // This check asserts specific English empty-state copy — seed an "en"
+    // stored locale preference before navigating so it keeps testing what
+    // it always has, independent of the site-wide default locale (flipped
+    // to "vi" in the 2027 Vietnamese-first round — see src/lib/i18n/index.ts).
+    await page.addInitScript(() => {
+      try {
+        window.localStorage.setItem("dan-tran-portfolio-locale", "en");
+      } catch {
+        // ignore storage access issues
+      }
+    });
     await page.goto(`${EMPTY_REGISTRY_BASE}/masterclasses`, { waitUntil: "load" });
 
     await check("Empty Masterclass registry: honest empty-state copy renders, no fabricated cards", async () => {
@@ -566,6 +577,45 @@ async function main() {
       await waitForServer(30000, server, () => serverLog.split("\n").slice(-40).join("\n"));
 
       const browser = await chromium.launch();
+
+      // 2027 Vietnamese-first round: defaultLocale flipped from "en" to
+      // "vi" (src/lib/i18n/index.ts). Every check in sections 1-23 below
+      // was written when English was the default and asserts specific
+      // English strings or exact-match nav selectors (e.g. section 2's
+      // `hasText: /^Academy$/`) — these checks are testing functionality
+      // (nav works, search filters, counts are right), not translation
+      // correctness, so rewriting all of them to Vietnamese would be a
+      // large, error-prone diff for zero added coverage. Instead, every
+      // context created via browser.newContext() from here on is seeded
+      // with an explicit "en" stored locale preference before first
+      // paint, matching exactly how a returning English-preferring
+      // visitor would see the site — so sections 1-23 keep testing
+      // precisely what they always have, unchanged. `pristineContext` is
+      // kept as an escape hatch to the real, unwrapped newContext for
+      // section 24, which specifically needs a genuine first-time
+      // visitor (no stored preference) to verify the new Vietnamese
+      // default itself.
+      const pristineContext = browser.newContext.bind(browser);
+      browser.newContext = async (opts) => {
+        const context = await pristineContext(opts);
+        await context.addInitScript(() => {
+          try {
+            // Seed ONLY if nothing is stored yet — this init script reruns
+            // on every navigation in this context, including a `reload()`,
+            // so a plain unconditional setItem would permanently clobber a
+            // check's own later, explicit switch (e.g. section 5 clicking
+            // VI then reloading to verify persistence). Checking first
+            // means it still seeds a fresh context's first load, but never
+            // overwrites a locale a check set on purpose.
+            if (!window.localStorage.getItem("dan-tran-portfolio-locale")) {
+              window.localStorage.setItem("dan-tran-portfolio-locale", "en");
+            }
+          } catch {
+            // ignore storage access issues, matches the app's own try/catch
+          }
+        });
+        return context;
+      };
 
       // --- 1. Homepage Hero / portrait -----------------------------------
       {
@@ -799,6 +849,15 @@ async function main() {
         await page.goto(`${BASE}/academy`, { waitUntil: "load" });
 
         await check("Course card shows the accurate published-lesson count (3, from 3 fixtures)", async () => {
+          // 2027 Vietnamese-first round: this text comes from
+          // academy.lessonsPublishedLabel (src/lib/i18n), so with "vi" now
+          // the default locale the static SSR output this forced-"en"
+          // context received first paints in Vietnamese and only shows
+          // this exact English count once client hydration corrects it —
+          // wait for it rather than reading body text synchronously right
+          // after "load" (see the matching comment on the homepage video
+          // check above for the full timing explanation).
+          await page.locator("body", { hasText: "3 lessons published" }).first().waitFor({ timeout: 5000 });
           const text = await page.innerText("body");
           assert(
             text.includes("3 lessons published"),
@@ -1091,8 +1150,25 @@ async function main() {
 
         await check("Homepage video section shows either a real video or an honest fallback (never blank)", async () => {
           const section = page.locator("#latest-video");
-          const hasFallback = await section.locator("text=/unavailable|Unavailable/i").count();
-          const hasRealVideo = await section.locator('a[href*="youtube.com/watch"]').count();
+          // 2027 Vietnamese-first round: with "vi" now the default locale,
+          // the server-rendered HTML this context's forced "en" preference
+          // seeded first paints in Vietnamese (no stored preference exists
+          // yet when the static HTML was generated at build time) and only
+          // shows "unavailable" once client hydration reads localStorage
+          // and re-renders — a real, brief window that didn't exist when
+          // English was the default (the SSR output matched the forced
+          // preference immediately, with nothing to wait for). Wait for
+          // either outcome instead of checking synchronously right after
+          // "load", matching how the rest of this suite already handles
+          // anything state-dependent.
+          const fallback = section.locator("text=/unavailable|Unavailable/i");
+          const realVideo = section.locator('a[href*="youtube.com/watch"]');
+          await Promise.race([
+            fallback.first().waitFor({ state: "visible", timeout: 5000 }),
+            realVideo.first().waitFor({ state: "visible", timeout: 5000 }),
+          ]).catch(() => {});
+          const hasFallback = await fallback.count();
+          const hasRealVideo = await realVideo.count();
           assert(
             hasFallback > 0 || hasRealVideo > 0,
             "neither the fallback message nor a real video link was found — section may be rendering blank"
@@ -1956,6 +2032,75 @@ async function main() {
 
         await screenshotBoth(context, "/vi/blog", "bilingual-vi-blog-listing");
         await screenshotBoth(context, `/vi/blog/${PREVIEW_SLUGS[0]}`, "bilingual-vi-pillar-article");
+
+        await context.close();
+      }
+
+      // --- 24. 2027 Vietnamese-first: default locale on first visit ---------
+      // Unlike sections 1-23, these use pristineContext (the real,
+      // unwrapped newContext — no "en" stored preference pre-seeded) to
+      // verify the new default itself: a genuine first-time visitor with
+      // no stored preference and no special browser configuration.
+      {
+        const context = await pristineContext({ viewport: { width: 1440, height: 900 } });
+        const page = await context.newPage();
+        const consoleMessages = [];
+        page.on("console", (msg) => consoleMessages.push(msg.text()));
+        await page.goto(`${BASE}/`, { waitUntil: "load" });
+
+        await check("First-time visitor (no stored preference) sees Vietnamese by default", async () => {
+          const htmlLang = await page.locator("html").getAttribute("lang");
+          assert(htmlLang === "vi", `expected <html lang="vi">, got "${htmlLang}"`);
+          const heading = page.locator("p", { hasText: "Kiến tạo tương lai tài chính thông minh" });
+          await heading.waitFor({ state: "visible", timeout: 5000 });
+        });
+
+        await check("Vietnamese nav labels render for a first-time visitor", async () => {
+          await page.locator("nav a", { hasText: /^Học viện$/ }).first().waitFor({ state: "visible", timeout: 5000 });
+          await page.locator("nav a", { hasText: /^Liên hệ$/ }).first().waitFor({ state: "visible", timeout: 5000 });
+          await page.locator("nav a", { hasText: /^Phòng thí nghiệm AI$/ }).first().waitFor({ state: "visible", timeout: 5000 });
+        });
+
+        await check("No hydration mismatch warnings on first paint in the new default locale", async () => {
+          const hydrationWarnings = consoleMessages.filter((m) => /hydrat/i.test(m));
+          assert(
+            hydrationWarnings.length === 0,
+            `found ${hydrationWarnings.length} hydration-related console message(s): ${hydrationWarnings.join(" | ")}`
+          );
+        });
+
+        await context.close();
+      }
+
+      {
+        // Browser language set to English — the site must never read
+        // Accept-Language/navigator.language to pick a locale, per the
+        // brief's explicit "browser settings must not override the
+        // Vietnamese default" requirement.
+        const context = await pristineContext({ viewport: { width: 1440, height: 900 }, locale: "en-US" });
+        const page = await context.newPage();
+        await page.goto(`${BASE}/`, { waitUntil: "load" });
+
+        await check("A browser configured for English still gets the Vietnamese default (no Accept-Language override)", async () => {
+          await page.locator("nav a", { hasText: /^Học viện$/ }).first().waitFor({ state: "visible", timeout: 5000 });
+          const academyLinkCount = await page.locator("nav a", { hasText: /^Academy$/ }).count();
+          assert(academyLinkCount === 0, "expected no English nav link for a browser-language-only visitor");
+        });
+
+        await context.close();
+      }
+
+      {
+        const context = await pristineContext({ viewport: { width: 1440, height: 900 } });
+        const page = await context.newPage();
+        await page.goto(`${BASE}/academy`, { waitUntil: "load" });
+
+        await check("Switching away from the Vietnamese default preserves the current page", async () => {
+          await page.locator('button[aria-pressed]', { hasText: "EN" }).first().click();
+          await page.waitForTimeout(300);
+          assert(page.url() === `${BASE}/academy`, `expected to stay on /academy, got ${page.url()}`);
+          await page.locator("nav a", { hasText: /^Academy$/ }).first().waitFor({ state: "visible", timeout: 5000 });
+        });
 
         await context.close();
       }

@@ -18,6 +18,7 @@ const CATEGORIES = [
   "System Architecture",
   "Artificial Intelligence",
   "Governance & Consulting",
+  "Quality Engineering",
 ] as const;
 
 // Learner-facing status only: published -> "available", everything else
