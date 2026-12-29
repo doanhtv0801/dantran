@@ -69,7 +69,7 @@ Toàn bộ các route nội dung chuyên sâu (Academy, FP3 Study Center, Financ
 
 ## 6. Danh sách file đã thay đổi
 
-Đợt này (2 commit `da659be`/rebase thành `010acc5` và `4cfeda0`/rebase thành `bac5526`) thay đổi 18 file, +349/-35 dòng:
+Đợt này (3 commit sau rebase: `010acc5`, `bac5526`, `e97c590`) thay đổi 19 file, +507/-35 dòng (bao gồm cả báo cáo phát hành tiếng Việt này):
 
 - `src/types/content.ts` — thêm field `tertiaryCta`.
 - `src/lib/i18n/index.ts` — đổi `defaultLocale` từ `"en"` sang `"vi"`.
@@ -84,7 +84,7 @@ Toàn bộ các route nội dung chuyên sâu (Academy, FP3 Study Center, Financ
 - `scripts/test-fp3-browser.mjs`, `scripts/test-life-planner-browser.mjs` — cập nhật theo locale mặc định mới.
 - `docs/PORTFOLIO_2027_IMPLEMENTATION_PLAN.md`, `docs/I18N_ARCHITECTURE.md`, `docs/PORTFOLIO_2027_TEST_REPORT.md` — tài liệu đợt này.
 
-Tính cả đợt "2027 Strategic Development — AI Design Quality Engineering" đã hoàn thành trước đó trên cùng nhánh (6 commit đầu), tổng cộng nhánh này khác `origin/main` ở 55 file, +4022/-91 dòng.
+Tính cả đợt "2027 Strategic Development — AI Design Quality Engineering" đã hoàn thành trước đó trên cùng nhánh (6 commit đầu), tổng cộng nhánh này khác `origin/main` ở 56 file, +4180/-91 dòng.
 
 ## 7. Kết quả kiểm thử thực tế
 
@@ -115,9 +115,9 @@ Build sạch, **49 route**, toàn bộ đều tĩnh (`○ Static` hoặc `● SS
 ## 9. Git branch và commit hash
 
 - **Nhánh:** `feature/portfolio-2027-vi-default`
-- **Commit cuối (tip):** `bac5526ef335255105cc8b2d4d7be9d3815d5f28`
+- **Commit cuối (tip):** `e97c590289d92a3a9ce64895b02a461cceecb7a3`
 - **Base:** rebase sạch trực tiếp lên `origin/main` tại `8351a8b6f333f6b5c7b788302cd4e75f66c5f815` (merge commit của PR #10 — "FP3 Phase 3", đã xác nhận merge vào `main`)
-- **8 commit trên nhánh** (gồm cả đợt "2027 Strategic Development" đã hoàn thành trước đó, chưa từng được push):
+- **9 commit trên nhánh** (gồm cả đợt "2027 Strategic Development" đã hoàn thành trước đó, chưa từng được push):
   1. `de29f25` — Architecture Library
   2. `ad386f1` — AI Design Quality Engineering Academy track
   3. `d2c5f2f` — Design Quality Engineering Hub page
@@ -125,7 +125,8 @@ Build sạch, **49 route**, toàn bộ đều tĩnh (`○ Static` hoặc `● SS
   5. `2825814` — Surface AI Design Quality Engineering (nav/homepage/sitemap)
   6. `b515706` — 2027 strategy docs
   7. `010acc5` — Vietnamese mặc định + rebrand hero/nav (đợt này)
-  8. `bac5526` — Tài liệu đợt Vietnamese-first (đợt này, commit cuối)
+  8. `bac5526` — Tài liệu kiến trúc/kiểm thử đợt Vietnamese-first (đợt này)
+  9. `e97c590` — Báo cáo phát hành tiếng Việt này (đợt này, commit cuối)
 
 Nhánh đã được rebase sạch (zero conflict) trong sandbox để parent trực tiếp vào `origin/main` hiện tại, thay vì commit tổ tiên cũ `cfb6b85` — đã xác minh bằng `git merge-base --is-ancestor origin/main HEAD`.
 
