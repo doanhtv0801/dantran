@@ -1,0 +1,36 @@
+# I18N Architecture — 2027 Vietnamese-First Round
+
+## Summary
+
+Vietnamese (`vi`) is now the site's default locale. English (`en`) and Japanese (`ja`) remain fully supported, selectable from the language switcher in the header (desktop and mobile); Chinese (`zh`), which already existed from an earlier round, is kept as a bonus fourth option rather than removed — the brief asks that `en`/`ja` remain available, not that `zh` be dropped.
+
+## The one-line fix, and why it's not more than that
+
+The existing architecture (`src/context/LanguageContext.tsx`) already used a shared `defaultLocale` constant (`src/lib/i18n/index.ts`) as the fallback both for server-side rendering (`getServerSnapshot()`) and for client hydration when no `localStorage` preference is stored (`getSnapshot()`). Flipping that one constant from `"en"` to `"vi"` means:
+
+- A first-time visitor's statically-generated HTML is in Vietnamese (satisfies "Vietnamese must be displayed when users first visit the root URL").
+- The client's first hydration pass uses the exact same fallback value, so there is no mismatch and no flash for this, the overwhelmingly common, case.
+- Nothing anywhere in the codebase reads `Accept-Language` or any other browser signal, so there is nothing to "override" — browser language settings were never consulted (satisfies "browser settings must not override the Vietnamese default").
+- All existing URLs are completely unchanged. No redirects, no new route segments, no redirect loops.
+
+## The trade-off we deliberately did not engineer around
+
+This site is fully statically generated (`○ Static` / `generateStaticParams` for every route — confirmed in `npm run build`'s own route table). A **cookie- or header-based per-request locale** (reading a cookie in the root layout via `next/headers`'s `cookies()`, or Next.js middleware) was considered and rejected: `cookies()` in the root layout forces the entire site into dynamic (per-request) rendering, since Next.js cannot statically pre-render something that reads request-specific data. That would be a significant, sitewide performance and hosting-cost regression — directly contradicting the brief's own Phase 9 instruction not to sacrifice performance for this work, and contradicting the already-static architecture this site has used successfully through 20+ prior rounds.
+
+The practical consequence of staying static: **a returning visitor who has explicitly switched away from Vietnamese** (stored in `localStorage`) still receives Vietnamese in the initial server-rendered HTML — React's hydration then immediately re-renders in their actual stored language, client-side, as soon as the page mounts (this is exactly what `useSyncExternalStore`'s two-snapshot design is for). This is not a new regression: the exact same trade-off already existed before this round, just pointed the other way (every visitor who'd switched to `vi`/`ja`/`zh` already saw a brief flash of English first). Flipping the default only changes who experiences the already-existing, pre-existing trade-off — it does not introduce a new one. This is disclosed, not hidden: the equivalent comment already existed in `src/app/vi/layout.tsx` from an earlier round (which made the identical static-vs-dynamic call for the bilingual blog), and the same reasoning is now repeated at the root layout.
+
+A few secondary, purely-presentational elements on a small number of routes (page `<title>`/meta description, and a couple of server-rendered breadcrumb labels on routes like `/contact`, `/experience`, `/ventures`) are similarly static-per-build rather than per-visitor — they show Vietnamese for every visitor regardless of their chosen language, the same way they always showed English for every visitor before this round. This is an existing, pre-existing simplification in how those specific routes were built (their interactive page bodies are fully reactive to the chosen language; only their outer metadata/breadcrumb shell is not), not something newly introduced here. Making every one of these per-request-aware would require the same dynamic-rendering trade-off described above, multiplied across ~12 routes, for a cosmetic correctness gain on a page's `<title>` tag — judged disproportionate to this round's scope. Documented here as a known limitation, not silently accepted.
+
+## What was added
+
+- **`document.documentElement.lang` sync** (`LanguageContext.tsx`): previously the root `<html lang>` attribute was a hardcoded, never-updated `"en"` regardless of the visitor's actual chosen language — a genuine, if minor, pre-existing accessibility gap (confirmed: no code anywhere updated it). Now a `useEffect` keeps it in sync with the resolved client locale on every change, correcting the static build-time default moments after hydration.
+- Two latent "locale conflation" bugs fixed in the English-canonical Blog routes (see `PORTFOLIO_2027_IMPLEMENTATION_PLAN.md`).
+- A third hero CTA (`hero.tertiaryCta`, all 4 locales) linking to `/case-studies`, replacing a smaller teaser link that pointed to `/masterclasses` — matches the brief's explicit 3-CTA hero spec without adding a 4th, cluttering element.
+
+## Nav label mapping
+
+The brief's 10-item Vietnamese nav list maps directly onto 9 of the site's existing nav keys: Trang chủ→`home`, Giới thiệu→`about`, Chuyên môn→`competencies`, Học viện→`academy`, Phòng thí nghiệm AI→`lab`, Dự án thực tế→`caseStudies`, Video→`masterclasses`, Bài viết→`insights`, Liên hệ→`contact`. "Nghiên cứu" (Research) has no single dedicated nav slot to rename — the site's actual research-oriented content is split across two already-distinct, already-named nav items built in the previous round (`qualityHub` → "Chất lượng Thiết kế", `architectureLibrary` → "Thư viện Kiến trúc"). Consolidating those under one new "Nghiên cứu" umbrella would mean restructuring the nav's dropdown grouping for a 10th label with no new content behind it — judged out of proportion to this round's "infrastructure and branding" scope, so the two existing, more specific labels were kept rather than invented a less-specific one.
+
+## SEO: why no new `hreflang` was added for the global locale switch
+
+`hreflang` tells a search engine that two distinct URLs are language-variants of the same page — it requires two different URLs to point between. The global locale switch described above deliberately does not create per-locale URLs (every locale renders at the same URL, selected by a client-stored preference a crawler cannot see or set). Adding `hreflang` annotations here would assert something false — that `https://dantran.vercel.app/` has a separate Vietnamese URL — when it does not; Google's own guidance is explicit that `hreflang` is for distinct URLs, not a single URL whose content varies by cookie. The one place on this site where `hreflang` is genuinely correct — the bilingual Insights blog, which really does have two distinct URLs (`/blog/...` and `/vi/blog/...`) — already had it from an earlier round, and is untouched here. Where the homepage's own metadata needed updating, it was limited to what's actually true: the static title/description now read in Vietnamese by default (matching the new default locale), with a single self-referencing canonical, same as before.
