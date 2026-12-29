@@ -63,8 +63,39 @@ function listLessonFiles(): string[] {
   if (!fs.existsSync(LESSONS_DIR)) return [];
   return fs
     .readdirSync(LESSONS_DIR)
-    .filter((f) => f.endsWith(".md"))
+    // `*.vi.md` files are optional companion translations (see
+    // loadLessonTranslation below), not standalone lessons — excluded
+    // here so they're never double-counted as their own lesson.
+    .filter((f) => f.endsWith(".md") && !f.endsWith(".vi.md"))
     .sort();
+}
+
+/**
+ * 2027 production-localization round: an optional `<lesson-file>.vi.md`
+ * sitting next to the English source provides a complete Vietnamese
+ * translation. Only title/summary/learningObjectives can be overridden in
+ * its frontmatter (everything else — id, slug, status, relations — stays
+ * the English file's single source of truth); the body is the whole
+ * translated lesson. Missing frontmatter fields fall back to the English
+ * original so a translator only has to restate what actually changed.
+ * Returns undefined when no companion file exists — never a fabricated
+ * placeholder translation.
+ */
+function loadLessonTranslation(
+  englishFilePath: string,
+  fm: Partial<LessonFrontmatter>
+): Lesson["vi"] {
+  const viPath = englishFilePath.replace(/\.md$/, ".vi.md");
+  if (!fs.existsSync(viPath)) return undefined;
+  const raw = fs.readFileSync(viPath, "utf-8");
+  const { data, content } = matter(raw);
+  const html = sanitizeLessonHtml(marked.parse(content, { async: false }) as string);
+  return {
+    title: (data.title as string | undefined) ?? (fm.title as string),
+    summary: (data.summary as string | undefined) ?? (fm.summary as string),
+    learningObjectives: (data.learningObjectives as string[] | undefined) ?? (fm.learningObjectives ?? []),
+    html,
+  };
 }
 
 /**
@@ -147,6 +178,11 @@ export function loadAllLessons(): { lessons: Lesson[]; issues: ContentValidation
     }
 
     const html = sanitizeLessonHtml(marked.parse(content, { async: false }) as string);
+    const vi = loadLessonTranslation(full, fm);
+    const declaredTranslations = fm.translationsAvailable ?? [fm.locale as Lesson["locale"]];
+    const translationsAvailable = vi
+      ? Array.from(new Set([...declaredTranslations, "vi" as const]))
+      : declaredTranslations;
 
     lessons.push({
       id: fm.id as string,
@@ -163,12 +199,13 @@ export function loadAllLessons(): { lessons: Lesson[]; issues: ContentValidation
       relatedLessonIds: fm.relatedLessonIds ?? [],
       status: fm.status as ContentStatus,
       locale: fm.locale as Lesson["locale"],
-      translationsAvailable: fm.translationsAvailable ?? [fm.locale as Lesson["locale"]],
+      translationsAvailable,
       publishedDate: fm.publishedDate,
       updatedDate: fm.updatedDate,
       relatedCompetencies: fm.relatedCompetencies ?? [],
       relatedProjects: fm.relatedProjects ?? [],
       html,
+      vi,
     });
   }
 

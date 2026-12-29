@@ -367,6 +367,122 @@ export type Content = {
       "market-trends": string;
     };
   };
+  /**
+   * 2027 production-localization round: the Architecture Library index
+   * and detail pages were previously hardcoded English-only JSX strings
+   * in ArchitectureLibraryClient.tsx/ArchitectureDetailClient.tsx (the
+   * catalog entries' own title/summary/originNote are translated
+   * separately via ArchitectureEntry.vi, resolved through
+   * resolveArchitectureEntryText() in src/lib/architecture-i18n.ts — this
+   * section covers only the surrounding page chrome).
+   */
+  architectureLibrary: {
+    breadcrumbLabel: string;
+    eyebrowLabel: string;
+    heading: string;
+    intro: string;
+    fictionalNote: string;
+    categoryLabels: {
+      "AI Design Quality Engineering": string;
+      "Financial AI Architecture": string;
+      Governance: string;
+    };
+    availableLabel: string;
+    plannedLabel: string;
+    provenanceLabel: string;
+    backToLibraryLabel: string;
+    qualityHubLinkLabel: string;
+    platformLinkLabel: string;
+    fallbackLanguageNotice: string;
+  };
+  /**
+   * 2027 production-localization round: same gap and same fix as
+   * architectureLibrary above — DesignQualityHubClient.tsx was entirely
+   * hardcoded English JSX. KNOWLEDGE_AREAS' own title/summary are
+   * translated separately via KnowledgeArea.vi (see
+   * src/content/design-quality/knowledge-areas.ts); this section covers
+   * only the surrounding page chrome.
+   */
+  designQualityHub: {
+    breadcrumbLabel: string;
+    eyebrowLabel: string;
+    heading: string;
+    intro: string;
+    note: string;
+    academyTrackCard: { status: string; title: string; body: string };
+    platformCard: { status: string; title: string; body: string };
+    libraryCard: { status: string; title: string; body: string };
+    knowledgeAreasHeading: string;
+    availableLabel: string;
+    inDevelopmentLabel: string;
+    aiNoteLabel: string;
+    aiNoteBody: string;
+  };
+  /**
+   * 2027 production-localization round: same gap and same fix as
+   * architectureLibrary/designQualityHub above — the interactive AI
+   * Design Quality Platform tool at /lab/design-quality-platform
+   * (DesignQualityPlatform.tsx) and its summary card on /lab
+   * (LabCatalog.tsx, second card) were entirely hardcoded English JSX.
+   * The tool's own sample requirements/design/RTM/defect TEXT CONTENT
+   * (what a visitor can edit) is deliberately left in English — it is
+   * illustrative sample data a rule engine pattern-matches against, not
+   * UI chrome, and translating it would silently change what the
+   * English-pattern rules actually match. This section covers only the
+   * surrounding page chrome, labels, and descriptions.
+   */
+  labDesignQualityPlatform: {
+    eyebrowLabel: string;
+    statusLabel: string;
+    pageTitle: string;
+    intro1: string;
+    intro2Before: string;
+    intro2LinkLabel: string;
+    intro2After: string;
+    requirementsQuality: {
+      title: string;
+      description: string;
+      textareaAriaLabel: string;
+      emptyLabel: string;
+    };
+    designConsistency: {
+      title: string;
+      description: string;
+      textareaAriaLabel: string;
+      emptyLabel: string;
+    };
+    traceability: {
+      title: string;
+      description: string;
+      matrixRowsLabel: string;
+      matrixAriaLabel: string;
+      knownElementsLabel: string;
+      knownElementsAriaLabel: string;
+      emptyLabel: string;
+    };
+    defectRca: {
+      title: string;
+      description: string;
+      defectsAriaLabel: string;
+      paretoHeading: string;
+      noDefectsLabel: string;
+    };
+    severityLabels: { blocker: string; major: string; minor: string; info: string };
+    footer: { hubLabel: string; academyTrackLabel: string; allLabProjectsLabel: string };
+    catalogCard: {
+      statusLabel: string;
+      title: string;
+      subtitle: string;
+      intro: string;
+      openPlatformLabel: string;
+      modulesHeading: string;
+      modules: [string, string, string, string];
+      findingNote: string;
+      hubNoteBefore: string;
+      hubLinkLabel: string;
+      hubNoteAfter: string;
+    };
+  };
   contact: {
     label: string;
     heading: string;

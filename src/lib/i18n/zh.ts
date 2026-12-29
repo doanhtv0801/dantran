@@ -1,4 +1,4 @@
-import { Content } from "@/types/content";
+import type { Content } from "@/types/content";
 
 const zh: Content = {
   meta: {
@@ -772,6 +772,122 @@ const zh: Content = {
       "banking-technology": "银行科技",
       "solution-architecture": "解决方案架构",
       "market-trends": "市场趋势",
+    },
+  },
+  architectureLibrary: {
+    breadcrumbLabel: "架构库",
+    eyebrowLabel: "架构库",
+    heading: "架构库",
+    intro:
+      "参考架构文档——可复用的参考范式，而非实施指南,也不代表这些架构已在真实机构中构建和部署。以下每个条目都如实标注：「已上线」表示完整文档已存在并已链接；「计划中」表示目前仅有该目录条目。",
+    fictionalNote: "这些文档中提及的所有机构和系统——包括「Meridian Bank」——均为虚构,仅用于说明目的。",
+    categoryLabels: {
+      "AI Design Quality Engineering": "AI设计质量工程",
+      "Financial AI Architecture": "金融AI架构",
+      Governance: "治理",
+    },
+    availableLabel: "已上线",
+    plannedLabel: "计划中",
+    provenanceLabel: "来源说明",
+    backToLibraryLabel: "返回架构库",
+    qualityHubLinkLabel: "AI设计质量工程中心",
+    platformLinkLabel: "AI设计质量平台（MVP）",
+    fallbackLanguageNotice: "此文档的越南语翻译尚未提供——正在显示英文原文。",
+  },
+  designQualityHub: {
+    breadcrumbLabel: "AI设计质量工程",
+    eyebrowLabel: "AI设计质量工程",
+    heading: "AI设计质量工程",
+    intro:
+      "需求质量、设计一致性、可追溯性,以及缺陷/根本原因分析——目前通过基于规则的工具实现,并为未来的AI辅助审查设立了一条诚实、独立把关的路径。",
+    note: "这是2027年的战略重点领域,而非已完成的产品线。下方链接的Academy课程、基于规则的平台原型,以及架构文档均真实存在且正常运行;这里没有任何描述尚不存在能力的占位页面。",
+    academyTrackCard: {
+      status: "已上线",
+      title: "Academy课程",
+      body: "5个级别课程体系中已完成3节课——基础级别已发布,其余诚实地标注为计划中。",
+    },
+    platformCard: {
+      status: "基于规则的原型",
+      title: "AI设计质量平台",
+      body: "4个可运行模块:需求质量、设计一致性、可追溯性,以及缺陷/根本原因分析——全部基于规则,目前零LLM调用。",
+    },
+    libraryCard: {
+      status: "已上线",
+      title: "架构库",
+      body: "ARCH-001和ARCH-003完整涵盖了该平台自身的参考架构,此外还有3份已发布的金融AI架构文档。",
+    },
+    knowledgeAreasHeading: "8大知识领域",
+    availableLabel: "已上线",
+    inDevelopmentLabel: "开发中",
+    aiNoteLabel: "关于本中心AI应用的说明",
+    aiNoteBody:
+      "目前本页面链接的每一个工具都是基于规则的:即人类可以通过阅读规则来验证的确定性逻辑,而非大语言模型。本中心提及AI辅助审查作为未来方向之处,明确是指未来、独立把关的扩展功能——并非声称其已经存在。具体边界划定在何处,请参见各架构文档最后一节「状态、待解决问题与未来改进」。",
+  },
+  labDesignQualityPlatform: {
+    eyebrowLabel: "Lab",
+    statusLabel: "基于规则的原型",
+    pageTitle: "AI设计质量平台",
+    intro1:
+      "4个可运行模块——需求质量、设计一致性、需求可追溯性,以及缺陷与根本原因分析——全部为基于规则的确定性逻辑。下方每条发现都标注了产生它的确切规则。",
+    intro2Before:
+      "本轮未集成任何LLM。没有任何内容发送到服务器或被存储——下方所有计算都直接在你的浏览器中,针对示例(合成、虚构的「Meridian Bank」)文本运行,你可以自由编辑这些文本。完整参考架构请参见",
+    intro2LinkLabel: "ARCH-001",
+    intro2After: ",了解该原型背后的完整参考架构。",
+    requirementsQuality: {
+      title: "需求质量检查器",
+      description:
+        "标记附近没有阈值的不可测量限定词(如「快速」「合理」「适当」)、没有情态动词的需求(非可测试义务),以及重复的需求ID。每行一条需求;加上「REQ-014: 」前缀可保持ID稳定,否则将自动分配一个。",
+      textareaAriaLabel: "需求文本",
+      emptyLabel: "无发现——每条需求都有可测量的阈值(或没有模糊限定词)、一个情态动词,以及一个唯一ID。",
+    },
+    designConsistency: {
+      title: "设计一致性检查器",
+      description:
+        "将「## Components」项目符号列表解析为已声明的组件集合,然后标记从未被再次提及的已声明组件(孤立声明),以及在其他地方使用但不在已声明列表中的内联代码`Token`片段(未声明引用)。",
+      textareaAriaLabel: "设计文档文本",
+      emptyLabel: "无发现——每个已声明的组件都被引用,且没有未声明的组件被引用。",
+    },
+    traceability: {
+      title: "需求可追溯性矩阵",
+      description:
+        "仅检查结构完整性(依据Academy第2课):孤立需求(无设计元素)、缺失的测试覆盖、重复的需求ID,以及孤立设计元素(存在但没有任何需求追溯到它)。行格式:「REQ-ID | design,elements | test,cases」——任一列均可留空。",
+      matrixRowsLabel: "可追溯性矩阵行",
+      matrixAriaLabel: "需求可追溯性矩阵行",
+      knownElementsLabel: "已知设计元素(每行一个)",
+      knownElementsAriaLabel: "已知设计元素",
+      emptyLabel: "无发现——每条需求都有设计和测试覆盖,且每个已知设计元素都追溯到了一条需求。",
+    },
+    defectRca: {
+      title: "缺陷与根本原因分析仪表板",
+      description:
+        "通过关键词匹配将每条缺陷描述按生命周期来源(需求/设计/实现/环境)分类——这是一种示例性启发式方法,而非最先进的NLP(参见ARCH-001 §7)——并按帕累托图对根本原因类别进行排名。每行一条缺陷描述。",
+      defectsAriaLabel: "缺陷描述",
+      paretoHeading: "按根本原因类别的帕累托排名",
+      noDefectsLabel: "尚未输入任何缺陷。",
+    },
+    severityLabels: { blocker: "阻断", major: "严重", minor: "轻微", info: "信息" },
+    footer: {
+      hubLabel: "AI设计质量工程中心",
+      academyTrackLabel: "Academy课程",
+      allLabProjectsLabel: "所有Lab项目",
+    },
+    catalogCard: {
+      statusLabel: "基于规则的原型",
+      title: "AI设计质量平台",
+      subtitle: "需求质量、设计一致性、可追溯性,以及缺陷/根本原因分析——4个可运行模块。",
+      intro: "可供你阅读和验证的确定性、基于规则的检查——本轮未集成LLM,你输入的任何内容都不会发送到服务器或被存储。",
+      openPlatformLabel: "打开平台 →",
+      modulesHeading: "4个模块,0次LLM调用",
+      modules: [
+        "需求质量检查器",
+        "设计一致性检查器",
+        "需求可追溯性矩阵",
+        "缺陷与根本原因分析仪表板",
+      ],
+      findingNote: "每条发现都标注了产生它的确切规则。",
+      hubNoteBefore: "属于2027年AI设计质量工程战略重点的一部分——详见",
+      hubLinkLabel: "中心",
+      hubNoteAfter: "。",
     },
   },
   contact: {

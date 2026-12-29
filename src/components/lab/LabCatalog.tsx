@@ -9,6 +9,7 @@ import { DEFAULT_PLAN, project } from "@/lib/life-planner/engine";
 export default function LabCatalog() {
   const { locale, t } = useLanguage();
   const c = plannerCopy[locale];
+  const dqCard = t.labDesignQualityPlatform.catalogCard;
   const sample = [{name:c.base,hint:c.baseHint,amount:project(DEFAULT_PLAN,"base").finalBalance,color:"#14b8a6"},{name:c.stress,hint:c.stressHint,amount:project(DEFAULT_PLAN,"stress").finalBalance,color:"#fbbf24"},{name:c.upside,hint:c.upsideHint,amount:project(DEFAULT_PLAN,"upside").finalBalance,color:"#60a5fa"}];
   const maxBalance = Math.max(1, ...sample.map(item=>item.amount));
   return (
@@ -42,43 +43,34 @@ export default function LabCatalog() {
 
         <div className="mt-8 overflow-hidden rounded-2xl border border-border bg-white grid lg:grid-cols-2">
           <div className="p-6 sm:p-9 flex flex-col items-start">
-            <StatusLabel status="prototype">Rule-Based Prototype</StatusLabel>
+            <StatusLabel status="prototype">{dqCard.statusLabel}</StatusLabel>
             <h2 className="font-display text-2xl sm:text-3xl font-semibold mt-4">
-              AI Design Quality Platform
+              {dqCard.title}
             </h2>
-            <p className="mt-2 font-medium">
-              Requirements quality, design consistency, traceability, and defect/root-cause
-              analysis — four working modules.
-            </p>
-            <p className="mt-3 text-sm leading-relaxed text-muted">
-              Deterministic, rule-based checks you can read and verify — no LLM integrated in this
-              round, and nothing you type is sent to a server or stored.
-            </p>
+            <p className="mt-2 font-medium">{dqCard.subtitle}</p>
+            <p className="mt-3 text-sm leading-relaxed text-muted">{dqCard.intro}</p>
             <Link
               href="/lab/design-quality-platform"
               className="mt-6 rounded-lg bg-brand px-5 py-3 text-sm font-semibold text-white hover:opacity-90"
             >
-              Open platform →
+              {dqCard.openPlatformLabel}
             </Link>
             <p className="mt-4 text-xs text-muted">
-              Part of the 2027 AI Design Quality Engineering strategic focus — see the{" "}
+              {dqCard.hubNoteBefore}{" "}
               <Link href="/design-quality-engineering" className="underline hover:text-brand">
-                Hub
+                {dqCard.hubLinkLabel}
               </Link>
-              .
+              {dqCard.hubNoteAfter}
             </p>
           </div>
           <div className="bg-navy text-white p-6 sm:p-9 flex flex-col justify-center gap-3">
-            <p className="text-sm font-medium text-white/80">4 modules, 0 LLM calls</p>
+            <p className="text-sm font-medium text-white/80">{dqCard.modulesHeading}</p>
             <ul className="space-y-2 text-sm text-white/85">
-              <li>· Requirements Quality Checker</li>
-              <li>· Design Consistency Checker</li>
-              <li>· Requirements Traceability Matrix</li>
-              <li>· Defect &amp; Root Cause Analysis Dashboard</li>
+              {dqCard.modules.map((m) => (
+                <li key={m}>· {m}</li>
+              ))}
             </ul>
-            <p className="text-xs text-white/65 mt-2">
-              Every finding names the exact rule that produced it.
-            </p>
+            <p className="text-xs text-white/65 mt-2">{dqCard.findingNote}</p>
           </div>
         </div>
       </div>

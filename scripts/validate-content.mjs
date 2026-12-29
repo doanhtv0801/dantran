@@ -247,7 +247,17 @@ function main() {
   const masterclassEntries = getMasterclassEntries();
   const masterclassIds = new Set(masterclassEntries.map((e) => e.id).filter(Boolean));
 
-  const files = fs.readdirSync(LESSONS_DIR).filter((f) => f.endsWith(".md"));
+  // *.vi.md companion files carry only optional title/summary/
+  // learningObjectives overrides (see loadLessonTranslation() in
+  // src/lib/academy.ts) — they are deliberately not full lesson records,
+  // so they're excluded from the required-field loop below and checked
+  // separately instead, mirroring src/lib/academy.ts's listLessonFiles().
+  const files = fs
+    .readdirSync(LESSONS_DIR)
+    .filter((f) => f.endsWith(".md") && !f.endsWith(".vi.md"));
+  const translationFiles = fs
+    .readdirSync(LESSONS_DIR)
+    .filter((f) => f.endsWith(".vi.md"));
   const seenIds = new Set();
   const seenSlugsPerCourse = new Map();
   const seenNumbersPerCourse = new Map();
@@ -317,6 +327,36 @@ function main() {
       } else if (!seenIds.has(relatedId)) {
         issues.push(`${file}: unknown relatedLessonIds entry "${relatedId}" (no lesson with that id)`);
       }
+    }
+  }
+
+  // *.vi.md companion translation files — each must have a matching
+  // English source file (no orphan translation of a lesson that doesn't
+  // exist), and any optional frontmatter overrides it does declare must
+  // be well-formed (matches the shape loadLessonTranslation() in
+  // src/lib/academy.ts expects to merge over the English frontmatter).
+  for (const file of translationFiles) {
+    const englishFile = file.replace(/\.vi\.md$/, ".md");
+    if (!files.includes(englishFile)) {
+      issues.push(`${file}: no matching English lesson file "${englishFile}" found`);
+    }
+    const raw = fs.readFileSync(path.join(LESSONS_DIR, file), "utf-8");
+    const { data, content } = matter(raw);
+    if (data.title !== undefined && (typeof data.title !== "string" || data.title.trim() === "")) {
+      issues.push(`${file}: "title" override must be a non-empty string if present`);
+    }
+    if (data.summary !== undefined && (typeof data.summary !== "string" || data.summary.trim() === "")) {
+      issues.push(`${file}: "summary" override must be a non-empty string if present`);
+    }
+    if (
+      data.learningObjectives !== undefined &&
+      (!Array.isArray(data.learningObjectives) ||
+        data.learningObjectives.some((o) => typeof o !== "string" || o.trim() === ""))
+    ) {
+      issues.push(`${file}: "learningObjectives" override must be an array of non-empty strings if present`);
+    }
+    if (content.trim() === "") {
+      issues.push(`${file}: has no Markdown body content`);
     }
   }
 
@@ -461,7 +501,7 @@ function main() {
   }
 
   console.log(
-    `Content validation passed — ${files.length} lesson file(s), ${masterclassEntries.length} masterclass entr${masterclassEntries.length === 1 ? "y" : "ies"}, ${companies.length} company directory record(s), and ${blogPosts.length} blog post(s) checked, 0 issues.`
+    `Content validation passed — ${files.length} lesson file(s) (${translationFiles.length} with a .vi.md companion translation), ${masterclassEntries.length} masterclass entr${masterclassEntries.length === 1 ? "y" : "ies"}, ${companies.length} company directory record(s), and ${blogPosts.length} blog post(s) checked, 0 issues.`
   );
   return 0;
 }

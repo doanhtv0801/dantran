@@ -1,17 +1,19 @@
 import type { Metadata } from "next";
+import { translations, defaultLocale } from "@/lib/i18n";
 import LabCatalog from "@/components/lab/LabCatalog";
 
 const OG_IMAGE = "https://dantran.vercel.app/opengraph-image";
+const t = translations[defaultLocale];
 
 export const metadata: Metadata = {
-  title: "Financial AI Solutions Lab",
-  description: "Independent prototypes: an interactive JPY financial planning simulator, and a rule-based AI Design Quality Platform for requirements, design, and defect analysis.",
+  title: t.nav.lab,
+  description: t.labDesignQualityPlatform.catalogCard.subtitle,
   alternates: { canonical: "/lab" },
   openGraph: {
     type: "website",
     siteName: "Dan Tran",
-    title: "Financial AI Solutions Lab | Dan Tran",
-    description: "Explore independent and interactive financial technology and design-quality-engineering prototypes.",
+    title: `${t.nav.lab} | Dan Tran`,
+    description: t.labDesignQualityPlatform.catalogCard.subtitle,
     url: "https://dantran.vercel.app/lab",
     // Fixes the site-wide gap tracked in the project's open-followups doc:
     // an openGraph object without an explicit images field loses Next.js's
@@ -20,8 +22,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Financial AI Solutions Lab | Dan Tran",
-    description: "Explore independent and interactive financial technology prototypes.",
+    title: `${t.nav.lab} | Dan Tran`,
+    description: t.labDesignQualityPlatform.catalogCard.subtitle,
     images: [OG_IMAGE],
   },
 };

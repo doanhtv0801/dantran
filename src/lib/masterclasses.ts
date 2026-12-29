@@ -210,7 +210,7 @@ export type RoadmapTopicWithStatus = LearningRoadmapTopic & {
    * three-way distinction follows for the UI: a video (publishedEntry)
    * available, a written lesson (this field) available with no video yet,
    * or still planned — never collapsed into a single "available" bit. */
-  relatedLesson?: { courseSlug: string; slug: string; title: string };
+  relatedLesson?: { courseSlug: string; slug: string; title: string; vi?: string };
 };
 
 /** Each series' Learning Roadmap, with every topic cross-referenced
@@ -236,7 +236,7 @@ export function getLearningRoadmapWithStatus(seriesId: string): RoadmapTopicWith
       // src/types/masterclass.ts for a real case where the two diverge.
       publishedEntry: published.find((e) => e.roadmapTopicPosition === topic.position),
       relatedLesson: lesson
-        ? { courseSlug: lesson.courseSlug, slug: lesson.slug, title: lesson.title }
+        ? { courseSlug: lesson.courseSlug, slug: lesson.slug, title: lesson.title, vi: lesson.vi?.title }
         : undefined,
     };
   });

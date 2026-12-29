@@ -1,4 +1,4 @@
-import { Content } from "@/types/content";
+import type { Content } from "@/types/content";
 
 const en: Content = {
   meta: {
@@ -906,6 +906,128 @@ const en: Content = {
       "banking-technology": "Banking Technology",
       "solution-architecture": "Solution Architecture",
       "market-trends": "Market Trends",
+    },
+  },
+  architectureLibrary: {
+    breadcrumbLabel: "Architecture Library",
+    eyebrowLabel: "Architecture Library",
+    heading: "Architecture Library",
+    intro:
+      "Reference architecture documents — reusable reference shapes, not implementation guides and not a claim that any of these have been built and deployed at a real institution. Every entry below is labeled honestly: \u201cAvailable\u201d means the full document exists and is linked; \u201cPlanned\u201d means only this catalog entry exists today.",
+    fictionalNote:
+      "All institutions and systems referenced in these documents — including \u201cMeridian Bank\u201d — are fictional, used for illustration only.",
+    categoryLabels: {
+      "AI Design Quality Engineering": "AI Design Quality Engineering",
+      "Financial AI Architecture": "Financial AI Architecture",
+      Governance: "Governance",
+    },
+    availableLabel: "Available",
+    plannedLabel: "Planned",
+    provenanceLabel: "Provenance",
+    backToLibraryLabel: "Back to Architecture Library",
+    qualityHubLinkLabel: "AI Design Quality Engineering Hub",
+    platformLinkLabel: "AI Design Quality Platform (MVP)",
+    fallbackLanguageNotice:
+      "This document's Vietnamese translation is not available yet — showing the English original.",
+  },
+  designQualityHub: {
+    breadcrumbLabel: "AI Design Quality Engineering",
+    eyebrowLabel: "AI Design Quality Engineering",
+    heading: "AI Design Quality Engineering",
+    intro:
+      "Requirements quality, design consistency, traceability, and defect/root-cause analysis — applied with rule-based tooling today, and an honest, separately-gated path toward AI-assisted review tomorrow.",
+    note: "This is a 2027 strategic focus area, not a finished product line. The Academy track, the rule-based platform prototype, and the architecture documents linked below are real and working; nothing here is a placeholder page describing a capability that doesn\u2019t exist yet.",
+    academyTrackCard: {
+      status: "Available",
+      title: "Academy Track",
+      body: "3 complete lessons across a 5-level curriculum — Foundation level published, the rest planned honestly.",
+    },
+    platformCard: {
+      status: "Rule-Based Prototype",
+      title: "AI Design Quality Platform",
+      body: "4 working modules: Requirements Quality, Design Consistency, Traceability, and Defect/RCA — all rule-based, zero LLM calls today.",
+    },
+    libraryCard: {
+      status: "Available",
+      title: "Architecture Library",
+      body: "ARCH-001 and ARCH-003 cover this platform\u2019s own reference architecture in full, alongside 3 more published Financial AI architecture documents.",
+    },
+    knowledgeAreasHeading: "The 8 Knowledge Areas",
+    availableLabel: "Available",
+    inDevelopmentLabel: "In Development",
+    aiNoteLabel: "A note on AI in this Hub",
+    aiNoteBody:
+      "Every tool linked from this page today is rule-based: deterministic logic a human can verify by reading the rule, not a large language model. Where this Hub mentions AI-assisted review as a future direction, that is explicitly a future, separately-gated extension — not a claim that it exists yet. See each architecture document\u2019s final section (\u201cStatus, Open Questions, and Future Improvements\u201d) for exactly where that line is drawn today.",
+  },
+  labDesignQualityPlatform: {
+    eyebrowLabel: "Lab",
+    statusLabel: "Rule-Based Prototype",
+    pageTitle: "AI Design Quality Platform",
+    intro1:
+      "Four working modules \u2014 Requirements Quality, Design Consistency, Requirements Traceability, and Defect & Root Cause Analysis \u2014 all rule-based, deterministic logic. Every finding below names the exact rule that produced it.",
+    intro2Before:
+      "No LLM is integrated in this round. Nothing is sent to a server or stored \u2014 every calculation below runs directly in your browser against the sample (synthetic, fictional \u201cMeridian Bank\u201d) text, which you can edit freely. See",
+    intro2LinkLabel: "ARCH-001",
+    intro2After: "for the full reference architecture behind this prototype.",
+    requirementsQuality: {
+      title: "Requirements Quality Checker",
+      description:
+        "Flags an unmeasurable qualifier (\u201cfast,\u201d \u201creasonable,\u201d \u201cappropriate\u201d) with no nearby threshold, a requirement with no modal verb (not a testable obligation), and a duplicate requirement id. One requirement per line; prefix with \u201cREQ-014: \u201d to keep a stable id, otherwise one is assigned automatically.",
+      textareaAriaLabel: "Requirements text",
+      emptyLabel:
+        "No findings \u2014 every requirement has a measurable threshold (or no vague qualifier), a modal verb, and a unique id.",
+    },
+    designConsistency: {
+      title: "Design Consistency Checker",
+      description:
+        "Parses a \u201c## Components\u201d bullet list as the declared component set, then flags a declared component never mentioned again (orphan declaration) and an inline-code `Token` span used elsewhere that is not in the declared list (undeclared reference).",
+      textareaAriaLabel: "Design document text",
+      emptyLabel: "No findings \u2014 every declared component is referenced, and no undeclared component is referenced.",
+    },
+    traceability: {
+      title: "Requirements Traceability Matrix",
+      description:
+        "Checks structural completeness only (per Academy Lesson 2): an orphan requirement (no design element), missing test coverage, a duplicate requirement id, and an orphan design element (exists but no requirement traces to it). Row format: \u201cREQ-ID | design,elements | test,cases\u201d \u2014 either column may be left blank.",
+      matrixRowsLabel: "Traceability matrix rows",
+      matrixAriaLabel: "Requirements traceability matrix rows",
+      knownElementsLabel: "Known design elements (one per line)",
+      knownElementsAriaLabel: "Known design elements",
+      emptyLabel:
+        "No findings \u2014 every requirement has design and test coverage, and every known design element is traced to a requirement.",
+    },
+    defectRca: {
+      title: "Defect & Root Cause Analysis Dashboard",
+      description:
+        "Classifies each defect description by lifecycle origin (requirements / design / implementation / environment) via keyword matching \u2014 an illustrative heuristic, not state-of-the-art NLP (see ARCH-001 \u00a77) \u2014 and ranks root-cause categories by a Pareto chart. One defect description per line.",
+      defectsAriaLabel: "Defect descriptions",
+      paretoHeading: "Pareto ranking by root-cause category",
+      noDefectsLabel: "No defects entered yet.",
+    },
+    severityLabels: { blocker: "Blocker", major: "Major", minor: "Minor", info: "Info" },
+    footer: {
+      hubLabel: "AI Design Quality Engineering Hub",
+      academyTrackLabel: "Academy Track",
+      allLabProjectsLabel: "All Lab projects",
+    },
+    catalogCard: {
+      statusLabel: "Rule-Based Prototype",
+      title: "AI Design Quality Platform",
+      subtitle:
+        "Requirements quality, design consistency, traceability, and defect/root-cause analysis \u2014 four working modules.",
+      intro:
+        "Deterministic, rule-based checks you can read and verify \u2014 no LLM integrated in this round, and nothing you type is sent to a server or stored.",
+      openPlatformLabel: "Open platform \u2192",
+      modulesHeading: "4 modules, 0 LLM calls",
+      modules: [
+        "Requirements Quality Checker",
+        "Design Consistency Checker",
+        "Requirements Traceability Matrix",
+        "Defect & Root Cause Analysis Dashboard",
+      ],
+      findingNote: "Every finding names the exact rule that produced it.",
+      hubNoteBefore: "Part of the 2027 AI Design Quality Engineering strategic focus \u2014 see the",
+      hubLinkLabel: "Hub",
+      hubNoteAfter: "",
     },
   },
   contact: {

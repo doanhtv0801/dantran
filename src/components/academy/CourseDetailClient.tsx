@@ -13,6 +13,7 @@ import {
 } from "@/components/ui";
 import { getCourseBySlug } from "@/content/academy/courses";
 import FP3Entry from "@/components/fp3/FP3Entry";
+import { resolveCourseText, resolveLessonText } from "@/lib/academy-i18n";
 import type { CourseWithStats } from "@/types/academy";
 
 // Course categories map onto the 5 Core Competencies for the "Related
@@ -32,14 +33,15 @@ function learnerStatus(status: CourseWithStats["status"]): Status {
 }
 
 export default function CourseDetailClient({ course }: { course: CourseWithStats }) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const { academy } = t;
   const status = learnerStatus(course.status);
+  const text = resolveCourseText(course, locale);
 
   // Aggregate learning objectives from published lessons only — never
   // fabricated for a course that has no published content yet.
   const objectives = Array.from(
-    new Set(course.lessons.flatMap((l) => l.learningObjectives))
+    new Set(course.lessons.flatMap((l) => resolveLessonText(l, locale).learningObjectives))
   ).slice(0, 6);
 
   const prerequisiteCourses = (course.prerequisites ?? [])
@@ -54,7 +56,7 @@ export default function CourseDetailClient({ course }: { course: CourseWithStats
         items={[
           { label: t.nav.home, href: "/" },
           { label: t.nav.academy, href: "/academy" },
-          { label: course.title },
+          { label: text.title },
         ]}
       />
       <Eyebrow label={academy.label} text={academy.categoryLabels[course.category]} />
@@ -66,8 +68,8 @@ export default function CourseDetailClient({ course }: { course: CourseWithStats
           <StatusLabel status="available">{academy.prioritizedLabel}</StatusLabel>
         )}
       </div>
-      <SectionHeading className="mb-4">{course.title}</SectionHeading>
-      <p className="max-w-2xl text-base text-foreground/70 mb-10">{course.description}</p>
+      <SectionHeading className="mb-4">{text.title}</SectionHeading>
+      <p className="max-w-2xl text-base text-foreground/70 mb-10">{text.description}</p>
 
       {course.slug === "financial-planning" && <FP3Entry />}
 
@@ -83,7 +85,7 @@ export default function CourseDetailClient({ course }: { course: CourseWithStats
                 href={`/academy/${p.slug}`}
                 className="inline-flex items-center rounded-full border border-border px-3.5 py-1.5 text-xs font-semibold text-foreground/70 hover:border-brand hover:text-brand transition-colors"
               >
-                {p.title}
+                {resolveCourseText(p, locale).title}
               </Link>
             ))}
           </div>
@@ -126,7 +128,9 @@ export default function CourseDetailClient({ course }: { course: CourseWithStats
                 <span className="text-xs text-muted">
                   {t.nav.academy} {lesson.lessonNumber} · {lesson.difficulty} · {lesson.estimatedMinutes} min
                 </span>
-                <h3 className="font-display text-base font-semibold mt-0.5">{lesson.title}</h3>
+                <h3 className="font-display text-base font-semibold mt-0.5">
+                  {resolveLessonText(lesson, locale).title}
+                </h3>
               </div>
               <span className="text-sm font-semibold text-brand shrink-0">
                 {academy.viewCourseLabel}
@@ -141,7 +145,7 @@ export default function CourseDetailClient({ course }: { course: CourseWithStats
             {academy.curriculumPreviewLabel}
           </p>
           <ul className="space-y-2">
-            {course.plannedTopics.map((topic) => (
+            {text.plannedTopics.map((topic) => (
               <li key={topic} className="flex gap-2 text-sm text-foreground/75">
                 <span className="text-muted mt-[3px]">—</span>
                 <span>{topic}</span>
@@ -161,7 +165,7 @@ export default function CourseDetailClient({ course }: { course: CourseWithStats
             {academy.comingNextLabel}
           </p>
           <ul className="space-y-2">
-            {course.plannedTopics.map((topic) => (
+            {text.plannedTopics.map((topic) => (
               <li key={topic} className="flex gap-2 text-sm text-foreground/70">
                 <span className="text-muted mt-[3px]">—</span>
                 <span>{topic}</span>

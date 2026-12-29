@@ -23,13 +23,6 @@ import {
   SAMPLE_DEFECTS,
 } from "@/lib/design-quality/sample-data";
 
-const SEVERITY_LABEL: Record<Severity, string> = {
-  blocker: "Blocker",
-  major: "Major",
-  minor: "Minor",
-  info: "Info",
-};
-
 const SEVERITY_STATUS: Record<Severity, "experience" | "project" | "learning" | "goal"> = {
   blocker: "experience",
   major: "project",
@@ -37,7 +30,15 @@ const SEVERITY_STATUS: Record<Severity, "experience" | "project" | "learning" | 
   info: "goal",
 };
 
-function FindingsList({ findings, emptyLabel }: { findings: Finding[]; emptyLabel: string }) {
+function FindingsList({
+  findings,
+  emptyLabel,
+  severityLabel,
+}: {
+  findings: Finding[];
+  emptyLabel: string;
+  severityLabel: Record<Severity, string>;
+}) {
   if (findings.length === 0) {
     return (
       <p className="text-sm text-muted rounded-xl border border-dashed border-border bg-surface p-5">
@@ -50,7 +51,7 @@ function FindingsList({ findings, emptyLabel }: { findings: Finding[]; emptyLabe
       {findings.map((f, i) => (
         <li key={`${f.rule}-${f.subject}-${i}`} className="rounded-xl border border-border bg-white p-4">
           <div className="flex items-center gap-2 flex-wrap">
-            <StatusLabel status={SEVERITY_STATUS[f.severity]}>{SEVERITY_LABEL[f.severity]}</StatusLabel>
+            <StatusLabel status={SEVERITY_STATUS[f.severity]}>{severityLabel[f.severity]}</StatusLabel>
             <span className="text-xs font-mono text-muted">{f.rule}</span>
             <span className="text-xs font-semibold text-foreground/70">{f.subject}</span>
           </div>
@@ -65,18 +66,20 @@ function ModuleSection({
   id,
   title,
   description,
+  statusLabel,
   children,
 }: {
   id: string;
   title: string;
   description: string;
+  statusLabel: string;
   children: React.ReactNode;
 }) {
   return (
     <section id={id} className="scroll-mt-28 border-t border-border pt-10 mt-10 first:border-t-0 first:pt-0 first:mt-0">
       <div className="flex items-center gap-3 mb-2 flex-wrap">
         <h2 className="font-display text-xl font-semibold">{title}</h2>
-        <StatusLabel status="prototype">Rule-Based Prototype</StatusLabel>
+        <StatusLabel status="prototype">{statusLabel}</StatusLabel>
       </div>
       <p className="text-sm text-foreground/70 leading-relaxed mb-6 max-w-2xl">{description}</p>
       {children}
@@ -89,6 +92,7 @@ const textareaClass =
 
 export default function DesignQualityPlatform() {
   const { t } = useLanguage();
+  const dq = t.labDesignQualityPlatform;
 
   const [reqText, setReqText] = useState(SAMPLE_REQUIREMENTS);
   const [designText, setDesignText] = useState(SAMPLE_DESIGN_DOCUMENT);
@@ -114,109 +118,87 @@ export default function DesignQualityPlatform() {
         items={[
           { label: t.nav.home, href: "/" },
           { label: t.nav.lab, href: "/lab" },
-          { label: "AI Design Quality Platform" },
+          { label: dq.pageTitle },
         ]}
       />
-      <Eyebrow label="Lab" text="AI Design Quality Platform" />
+      <Eyebrow label={dq.eyebrowLabel} text={dq.pageTitle} />
       <div className="flex items-center gap-3 mb-4 flex-wrap">
-        <StatusLabel status="prototype">Rule-Based Prototype</StatusLabel>
+        <StatusLabel status="prototype">{dq.statusLabel}</StatusLabel>
       </div>
-      <SectionHeading className="mb-4">AI Design Quality Platform</SectionHeading>
-      <p className="max-w-2xl text-base text-foreground/70 mb-4">
-        Four working modules — Requirements Quality, Design Consistency, Requirements
-        Traceability, and Defect &amp; Root Cause Analysis — all rule-based, deterministic logic.
-        Every finding below names the exact rule that produced it.
-      </p>
+      <SectionHeading className="mb-4">{dq.pageTitle}</SectionHeading>
+      <p className="max-w-2xl text-base text-foreground/70 mb-4">{dq.intro1}</p>
       <p className="max-w-2xl text-sm text-muted mb-10">
-        No LLM is integrated in this round. Nothing is sent to a server or stored — every
-        calculation below runs directly in your browser against the sample (synthetic, fictional
-        &ldquo;Meridian Bank&rdquo;) text, which you can edit freely. See{" "}
+        {dq.intro2Before}{" "}
         <Link href="/architecture-library/ai-design-quality-platform-architecture" className="text-brand font-semibold hover:underline">
-          ARCH-001
+          {dq.intro2LinkLabel}
         </Link>{" "}
-        for the full reference architecture behind this prototype.
+        {dq.intro2After}
       </p>
 
-      <ModuleSection
-        id="requirements-quality"
-        title="Requirements Quality Checker"
-        description='Flags an unmeasurable qualifier ("fast," "reasonable," "appropriate") with no nearby threshold, a requirement with no modal verb (not a testable obligation), and a duplicate requirement id. One requirement per line; prefix with "REQ-014: " to keep a stable id, otherwise one is assigned automatically.'
-      >
+      <ModuleSection id="requirements-quality" title={dq.requirementsQuality.title} description={dq.requirementsQuality.description} statusLabel={dq.statusLabel}>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <textarea
             value={reqText}
             onChange={(e) => setReqText(e.target.value)}
             className={textareaClass}
             spellCheck={false}
-            aria-label="Requirements text"
+            aria-label={dq.requirementsQuality.textareaAriaLabel}
           />
-          <FindingsList findings={reqFindings} emptyLabel="No findings — every requirement has a measurable threshold (or no vague qualifier), a modal verb, and a unique id." />
+          <FindingsList findings={reqFindings} emptyLabel={dq.requirementsQuality.emptyLabel} severityLabel={dq.severityLabels} />
         </div>
       </ModuleSection>
 
-      <ModuleSection
-        id="design-consistency"
-        title="Design Consistency Checker"
-        description='Parses a "## Components" bullet list as the declared component set, then flags a declared component never mentioned again (orphan declaration) and an inline-code `Token` span used elsewhere that is not in the declared list (undeclared reference).'
-      >
+      <ModuleSection id="design-consistency" title={dq.designConsistency.title} description={dq.designConsistency.description} statusLabel={dq.statusLabel}>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <textarea
             value={designText}
             onChange={(e) => setDesignText(e.target.value)}
             className={`${textareaClass} min-h-[220px]`}
             spellCheck={false}
-            aria-label="Design document text"
+            aria-label={dq.designConsistency.textareaAriaLabel}
           />
-          <FindingsList findings={designFindings} emptyLabel="No findings — every declared component is referenced, and no undeclared component is referenced." />
+          <FindingsList findings={designFindings} emptyLabel={dq.designConsistency.emptyLabel} severityLabel={dq.severityLabels} />
         </div>
       </ModuleSection>
 
-      <ModuleSection
-        id="traceability"
-        title="Requirements Traceability Matrix"
-        description='Checks structural completeness only (per Academy Lesson 2): an orphan requirement (no design element), missing test coverage, a duplicate requirement id, and an orphan design element (exists but no requirement traces to it). Row format: "REQ-ID | design,elements | test,cases" — either column may be left blank.'
-      >
+      <ModuleSection id="traceability" title={dq.traceability.title} description={dq.traceability.description} statusLabel={dq.statusLabel}>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted mb-2">Traceability matrix rows</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted mb-2">{dq.traceability.matrixRowsLabel}</p>
             <textarea
               value={rtmText}
               onChange={(e) => setRtmText(e.target.value)}
               className={textareaClass}
               spellCheck={false}
-              aria-label="Requirements traceability matrix rows"
+              aria-label={dq.traceability.matrixAriaLabel}
             />
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted mb-2">Known design elements (one per line)</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted mb-2">{dq.traceability.knownElementsLabel}</p>
             <textarea
               value={knownElementsText}
               onChange={(e) => setKnownElementsText(e.target.value)}
               className={textareaClass}
               spellCheck={false}
-              aria-label="Known design elements"
+              aria-label={dq.traceability.knownElementsAriaLabel}
             />
           </div>
         </div>
-        <FindingsList findings={rtmFindings} emptyLabel="No findings — every requirement has design and test coverage, and every known design element is traced to a requirement." />
+        <FindingsList findings={rtmFindings} emptyLabel={dq.traceability.emptyLabel} severityLabel={dq.severityLabels} />
       </ModuleSection>
 
-      <ModuleSection
-        id="defect-rca"
-        title="Defect & Root Cause Analysis Dashboard"
-        description="Classifies each defect description by lifecycle origin (requirements / design / implementation / environment) via keyword matching — an illustrative heuristic, not state-of-the-art NLP (see ARCH-001 §7) — and ranks root-cause categories by a Pareto chart. One defect description per line."
-      >
+      <ModuleSection id="defect-rca" title={dq.defectRca.title} description={dq.defectRca.description} statusLabel={dq.statusLabel}>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <textarea
             value={defectsText}
             onChange={(e) => setDefectsText(e.target.value)}
             className={`${textareaClass} min-h-[180px]`}
             spellCheck={false}
-            aria-label="Defect descriptions"
+            aria-label={dq.defectRca.defectsAriaLabel}
           />
           <div className="rounded-xl border border-border bg-navy text-white p-5">
             <p className="text-xs font-semibold uppercase tracking-wide text-white/60 mb-4">
-              Pareto ranking by root-cause category
+              {dq.defectRca.paretoHeading}
             </p>
             <div className="space-y-3">
               {pareto.map((p) => (
@@ -237,7 +219,7 @@ export default function DesignQualityPlatform() {
                 </div>
               ))}
             </div>
-            {pareto.length === 0 && <p className="text-xs text-white/60">No defects entered yet.</p>}
+            {pareto.length === 0 && <p className="text-xs text-white/60">{dq.defectRca.noDefectsLabel}</p>}
           </div>
         </div>
       </ModuleSection>
@@ -247,21 +229,21 @@ export default function DesignQualityPlatform() {
           href="/design-quality-engineering"
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:gap-2.5 transition-all"
         >
-          AI Design Quality Engineering Hub
+          {dq.footer.hubLabel}
           <span aria-hidden>→</span>
         </Link>
         <Link
           href="/academy/design-quality-engineering"
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-foreground/70 hover:text-brand hover:gap-2.5 transition-all"
         >
-          Academy Track
+          {dq.footer.academyTrackLabel}
           <span aria-hidden>→</span>
         </Link>
         <Link
           href="/lab"
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-foreground/70 hover:text-brand hover:gap-2.5 transition-all"
         >
-          All Lab projects
+          {dq.footer.allLabProjectsLabel}
           <span aria-hidden>→</span>
         </Link>
       </div>
