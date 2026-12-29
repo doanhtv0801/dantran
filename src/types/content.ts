@@ -114,6 +114,7 @@ export type Content = {
     specializationNote: string;
     primaryCta: string;
     secondaryCta: string;
+    tertiaryCta: string;
   };
   about: {
     label: string;

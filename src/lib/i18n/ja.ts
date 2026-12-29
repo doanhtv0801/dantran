@@ -43,6 +43,7 @@ const ja: Content = {
     specializationNote: "現在構築中の専門領域であり、既に達成した職位ではありません。",
     primaryCta: "アカデミーを見る",
     secondaryCta: "私の専門性を見る",
+    tertiaryCta: "事例紹介を見る",
   },
   about: {
     label: "01",

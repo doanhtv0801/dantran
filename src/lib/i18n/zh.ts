@@ -42,6 +42,7 @@ const zh: Content = {
     specializationNote: "该专业方向仍在建立中——尚非已取得的职业头衔。",
     primaryCta: "探索学院",
     secondaryCta: "查看我的专长",
+    tertiaryCta: "查看案例研究",
   },
   about: {
     label: "01",

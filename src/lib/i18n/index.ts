@@ -17,4 +17,10 @@ export const localeLabels: Record<Locale, string> = {
 
 export const translations: Record<Locale, Content> = { en, vi, ja, zh };
 
-export const defaultLocale: Locale = "en";
+// 2027 Vietnamese-first round: Vietnamese is now the site's default
+// language for any visitor with no explicit stored preference, per the
+// "PORTFOLIO 2027" brief's explicit requirement. Browser Accept-Language
+// is deliberately never consulted anywhere in this codebase, so this
+// constant alone — not detected browser settings — decides the default.
+// See docs/I18N_ARCHITECTURE.md for the full design and its trade-offs.
+export const defaultLocale: Locale = "vi";

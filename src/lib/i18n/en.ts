@@ -43,6 +43,7 @@ const en: Content = {
     specializationNote: "A specialization in development — not yet an achieved professional title.",
     primaryCta: "Explore the Academy",
     secondaryCta: "View My Expertise",
+    tertiaryCta: "See Case Studies",
   },
   about: {
     label: "01",

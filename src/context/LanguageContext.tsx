@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useSyncExternalStore } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useSyncExternalStore } from "react";
 import { Locale, defaultLocale, translations } from "@/lib/i18n";
 import { Content } from "@/types/content";
 
@@ -44,6 +44,20 @@ const LanguageContext = createContext<LanguageContextValue | undefined>(undefine
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const locale = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+
+  // 2027 Vietnamese-first round: the root <html lang> attribute is a
+  // static build-time value (see src/app/layout.tsx) matching
+  // defaultLocale, since this site stays fully statically generated
+  // rather than becoming per-request/cookie-aware. This effect is the
+  // other half of that design — once the client has mounted and
+  // resolved the visitor's *actual* locale (their stored preference, or
+  // the same default if none), it corrects the attribute to match,
+  // every time locale changes. A first-time visitor's lang attribute is
+  // already correct from the server (no correction needed); a returning
+  // visitor with a different stored preference gets it corrected here.
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
 
   const setLocale = useCallback((next: Locale) => {
     try {

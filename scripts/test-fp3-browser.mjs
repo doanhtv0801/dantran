@@ -30,9 +30,9 @@ try{
   for(const q of QUESTIONS){assert.equal(q.choices.length,3);assert.ok(q.correct>=0&&q.correct<3);assert.ok(q.ja&&q.vi&&q.explanation);}
  });
  await check("Academy entry, existing course entry, reachable FP3",async()=>{
-  await page.goto(base+"/academy");await page.getByRole("link",{name:"Start studying FP3"}).click();await page.waitForURL(base+route);
+  await page.goto(base+"/academy");await page.getByRole("link",{name:"Bắt đầu ôn thi FP3"}).click();await page.waitForURL(base+route);
   await page.getByRole("heading",{name:"FP3級 Study Center",exact:true}).waitFor();
-  await page.goto(base+"/academy/financial-planning");await page.getByRole("link",{name:"Start studying FP3"}).click();await page.waitForURL(base+route);
+  await page.goto(base+"/academy/financial-planning");await page.getByRole("link",{name:"Bắt đầu ôn thi FP3"}).click();await page.waitForURL(base+route);
  });
  await check("Six modules, learning progress persists",async()=>{
   for(const m of MODULES){await page.getByTestId("module-"+m.id).click();await page.getByRole("heading",{name:m.title,exact:true}).waitFor();}

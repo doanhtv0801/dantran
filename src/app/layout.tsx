@@ -32,7 +32,16 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="h-full antialiased">
+    // "vi" matches the site's build-time default locale (see
+    // src/lib/i18n/index.ts) — this attribute reflects every visitor's
+    // actual first paint correctly, since Vietnamese is what they see
+    // with no stored preference. It is a static value, not re-evaluated
+    // per request (this site is statically generated, not
+    // cookie/request-aware — see docs/I18N_ARCHITECTURE.md), so a
+    // returning visitor who explicitly switched language sees this
+    // corrected client-side once LanguageProvider mounts and syncs
+    // document.documentElement.lang to their actual stored locale.
+    <html lang="vi" className="h-full antialiased">
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <a href="#main-content" className="skip-link">
           Skip to content

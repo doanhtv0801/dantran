@@ -1,9 +1,17 @@
 import type { Metadata } from "next";
-import { translations, defaultLocale } from "@/lib/i18n";
+import { translations } from "@/lib/i18n";
 import BlogListClient from "@/components/blog/BlogListClient";
 import { blogPosts } from "@/lib/blog";
 
-const t = translations[defaultLocale];
+// This route is the fixed-English canonical Insights listing (its
+// Vietnamese counterpart is the separate /vi/blog route — see
+// src/app/vi/blog/page.tsx), so it must always use the English UI
+// strings regardless of the site-wide default locale (see
+// src/lib/i18n/index.ts, flipped to "vi" in the 2027 Vietnamese-first
+// round). Using the site default here instead of a hardcoded "en" was a
+// latent bug waiting for exactly that kind of change — caught and fixed
+// in this round's audit.
+const t = translations.en;
 
 export const metadata: Metadata = {
   title: t.blog.heading,
