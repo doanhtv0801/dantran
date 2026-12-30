@@ -678,6 +678,7 @@ const zh: Content = {
       "Artificial Intelligence": "人工智能",
       "Governance & Consulting": "治理与咨询",
       "Quality Engineering": "质量工程",
+      "Sports & Life Skills": "体育与生活技能",
     },
     prioritizedLabel: "优先开展",
     featuredLabel: "精选",

@@ -13,6 +13,7 @@ import {
 } from "@/components/ui";
 import { getCourseBySlug } from "@/content/academy/courses";
 import FP3Entry from "@/components/fp3/FP3Entry";
+import GolfEntry from "@/components/golf/GolfEntry";
 import { resolveCourseText, resolveLessonText } from "@/lib/academy-i18n";
 import type { CourseWithStats } from "@/types/academy";
 
@@ -20,12 +21,21 @@ import type { CourseWithStats } from "@/types/academy";
 // Competencies" section. A simple category -> competency lookup (rather
 // than hand-curating a list per course) keeps this honest and avoids
 // drifting out of sync with the catalog as courses are added.
+//
+// "Sports & Life Skills" (Golf Techniques Academy) deliberately maps to an
+// empty list, not a real Core Competency: this track is an explicitly
+// scoped personal-interest/parallel track, independent of the site's
+// professional competency system (see CourseMeta["category"]'s doc
+// comment) — tagging it with e.g. "System & Solution Architecture" would
+// misleadingly imply it counts toward a professional competency it has
+// nothing to do with.
 const CATEGORY_COMPETENCIES: Record<CourseWithStats["category"], string[]> = {
   "Finance Foundations": ["Financial Domain Expertise"],
   "System Architecture": ["System & Solution Architecture"],
   "Artificial Intelligence": ["Artificial Intelligence"],
   "Governance & Consulting": ["Financial AI Governance", "Business Consulting"],
   "Quality Engineering": ["System & Solution Architecture"],
+  "Sports & Life Skills": [],
 };
 
 function learnerStatus(status: CourseWithStats["status"]): Status {
@@ -72,6 +82,7 @@ export default function CourseDetailClient({ course }: { course: CourseWithStats
       <p className="max-w-2xl text-base text-foreground/70 mb-10">{text.description}</p>
 
       {course.slug === "financial-planning" && <FP3Entry />}
+      {course.slug === "golf-techniques" && <GolfEntry />}
 
       {prerequisiteCourses.length > 0 && (
         <div className="mb-8">

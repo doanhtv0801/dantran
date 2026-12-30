@@ -1,0 +1,42 @@
+<svg width="800" height="400" viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Golf Techniques Academy — stylized illustration, not a photograph">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#07111f" />
+      <stop offset="1" stop-color="#101b2f" />
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14b8a6" />
+      <stop offset="1" stop-color="#0f766e" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="400" fill="url(#bg)" />
+  <g stroke="#1c2b3f" stroke-width="1" opacity="0.6">
+    <line x1="0" y1="100" x2="800" y2="100" />
+    <line x1="0" y1="200" x2="800" y2="200" />
+    <line x1="0" y1="300" x2="800" y2="300" />
+  </g>
+  <!-- ground line -->
+  <line x1="60" y1="330" x2="740" y2="330" stroke="url(#accent)" stroke-width="3" />
+  <!-- golfer silhouette mid-downswing, simple stick figure -->
+  <g stroke="#e2e8f0" stroke-width="6" stroke-linecap="round" fill="none">
+    <!-- legs -->
+    <path d="M300 330 L280 250 L320 200" />
+    <path d="M300 330 L330 260 L320 200" />
+    <!-- spine -->
+    <path d="M320 200 L300 120" />
+    <!-- arms + club -->
+    <path d="M300 130 L240 170 L205 250" />
+  </g>
+  <circle cx="300" cy="105" r="16" fill="#e2e8f0" />
+  <!-- club head -->
+  <circle cx="205" cy="255" r="6" fill="url(#accent)" />
+  <!-- ball + flight arc -->
+  <circle cx="170" cy="325" r="5" fill="#f8fafc" />
+  <path d="M170 325 Q 400 150 650 180" stroke="url(#accent)" stroke-width="2.5" fill="none" stroke-dasharray="6 6" />
+  <!-- flag -->
+  <line x1="650" y1="330" x2="650" y2="190" stroke="#94a3b8" stroke-width="3" />
+  <path d="M650 190 L686 200 L650 210 Z" fill="url(#accent)" />
+  <text x="400" y="375" text-anchor="middle" font-family="sans-serif" font-size="18" fill="#94a3b8">
+    Golf Techniques Academy — Kỹ thuật chơi Golf
+  </text>
+</svg>

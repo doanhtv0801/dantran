@@ -109,6 +109,19 @@ const ROUTES = [
   { path: "/lab/ai-life-planner", expect: "AI Life Planner" },
   { path: "/blog", expect: "FinTech Insights" },
   { path: "/blog/japan-fintech-landscape", expect: "Japan FinTech Landscape" },
+  // Golf Techniques Academy — explicitly scoped personal-interest parallel
+  // track (see DAN_TRAN_GOLF_ACADEMY_RELEASE_REPORT.md), 14/32 lessons
+  // published, Practice Tracker and Coaching Roadmap as dedicated
+  // sub-routes (same literal-folder-beside-[course] pattern already used
+  // by /academy/financial-planning/fp3).
+  { path: "/academy/golf-techniques", expect: "Kỹ thuật chơi Golf" },
+  {
+    path: "/academy/golf-techniques/grip",
+    expect: "Grip",
+    rejectIfIncludes: EDITORIAL_LEAK_MARKERS,
+  },
+  { path: "/academy/golf-techniques/practice-tracker", expect: "Practice Tracker" },
+  { path: "/academy/golf-techniques/coaching-roadmap", expect: "Coaching Roadmap" },
   { path: "/robots.txt", expect: "Sitemap" },
   { path: "/sitemap.xml", expect: "<urlset" },
 ];

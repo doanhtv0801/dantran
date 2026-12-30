@@ -803,6 +803,7 @@ const en: Content = {
       "Artificial Intelligence": "Artificial Intelligence",
       "Governance & Consulting": "Governance & Consulting",
       "Quality Engineering": "Quality Engineering",
+      "Sports & Life Skills": "Sports & Life Skills",
     },
     prioritizedLabel: "Starting first",
     featuredLabel: "Featured",

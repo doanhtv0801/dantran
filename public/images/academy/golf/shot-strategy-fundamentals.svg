@@ -1,0 +1,38 @@
+<svg width="800" height="450" viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schematic top-down diagram of a golf hole — aim for the center of the green vs risky pin-hunting line — not a photograph">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#07111f" />
+      <stop offset="1" stop-color="#101b2f" />
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14b8a6" />
+      <stop offset="1" stop-color="#0f766e" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)" />
+  <g stroke="#1c2b3f" stroke-width="1" opacity="0.5">
+    <line x1="0" y1="112" x2="800" y2="112" />
+    <line x1="0" y1="225" x2="800" y2="225" />
+    <line x1="0" y1="337" x2="800" y2="337" />
+  </g>
+  <text x="400" y="36" text-anchor="middle" font-family="sans-serif" font-size="20" font-weight="600" fill="#e2e8f0">Shot Strategy — Chiến lược đánh bóng</text>
+
+  <ellipse cx="150" cy="380" rx="60" ry="30" fill="#334155" />
+  <text x="150" y="420" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#94a3b8">Tee</text>
+  <path d="M150 360 L600 120" stroke="#1c2b3f" stroke-width="40" opacity="0.5" />
+  <!-- hazard -->
+  <ellipse cx="420" cy="230" rx="45" ry="25" fill="#0ea5e9" opacity="0.4" />
+  <text x="420" y="235" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#bae6fd">Hazard</text>
+  <!-- green + pin -->
+  <ellipse cx="620" cy="110" rx="80" ry="45" fill="#14532d" opacity="0.6" />
+  <line x1="620" y1="110" x2="620" y2="70" stroke="#e2e8f0" stroke-width="2" />
+  <path d="M620 70 L650 78 L620 86 Z" fill="#ef4444" />
+  <text x="610" y="150" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#86efac">Green</text>
+  <!-- safe line: center of green -->
+  <path d="M150 370 L605 115" stroke="url(#accent)" stroke-width="3" fill="none" />
+  <text x="300" y="300" font-family="sans-serif" font-size="13" fill="#5eead4">An toàn: center of green</text>
+  <!-- risky line: pin hunting over hazard -->
+  <path d="M150 370 L650 90" stroke="#ef4444" stroke-width="2" stroke-dasharray="5 5" fill="none" />
+  <text x="480" y="300" font-family="sans-serif" font-size="13" fill="#f87171">Rủi ro: pin-hunting qua hazard</text>
+
+</svg>

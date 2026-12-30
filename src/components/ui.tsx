@@ -357,6 +357,11 @@ export type CourseSummary = {
   prioritized?: boolean;
   publishedLessonCount: number;
   plannedLessonCount: number;
+  /** Optional course-card illustration (an SVG vector diagram, never a
+   * photo — see the Golf Techniques Academy integration report). Added
+   * for that integration; every other course omits it and renders
+   * exactly as before. */
+  imageSrc?: string;
 };
 
 export function CourseCard({
@@ -379,6 +384,16 @@ export function CourseCard({
       href={`/academy/${course.slug}`}
       className="group flex flex-col rounded-2xl border border-border bg-white p-6 sm:p-7 transition-colors hover:border-brand h-full"
     >
+      {course.imageSrc && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={course.imageSrc}
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          className="mb-4 h-28 w-full rounded-xl object-cover"
+        />
+      )}
       <div className="flex items-center justify-between gap-2">
         <StatusLabel status={course.status}>{statusLabel}</StatusLabel>
         {course.prioritized && prioritizedLabel && (

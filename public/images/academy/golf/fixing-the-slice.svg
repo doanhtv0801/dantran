@@ -1,0 +1,33 @@
+<svg width="800" height="450" viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schematic top-down diagram of slice ball flight — outside-in swing path and open clubface — not a photograph">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#07111f" />
+      <stop offset="1" stop-color="#101b2f" />
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14b8a6" />
+      <stop offset="1" stop-color="#0f766e" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)" />
+  <g stroke="#1c2b3f" stroke-width="1" opacity="0.5">
+    <line x1="0" y1="112" x2="800" y2="112" />
+    <line x1="0" y1="225" x2="800" y2="225" />
+    <line x1="0" y1="337" x2="800" y2="337" />
+  </g>
+  <text x="400" y="36" text-anchor="middle" font-family="sans-serif" font-size="20" font-weight="600" fill="#e2e8f0">Fixing the Slice — Sửa lỗi Slice</text>
+
+  <line x1="400" y1="400" x2="400" y2="60" stroke="#334155" stroke-width="2" stroke-dasharray="6 6" />
+  <text x="415" y="70" font-family="sans-serif" font-size="13" fill="#94a3b8">Target</text>
+  <circle cx="400" cy="380" r="8" fill="#f8fafc" />
+  <!-- outside-in swing path -->
+  <path d="M470 400 L330 320 L400 380" stroke="#ef4444" stroke-width="3" fill="none" />
+  <text x="460" y="415" font-family="sans-serif" font-size="13" fill="#f87171">Swing path: outside-in</text>
+  <!-- slice ball flight curve -->
+  <path d="M400 380 Q 330 250 480 130" stroke="url(#accent)" stroke-width="3" fill="none" stroke-dasharray="6 4" />
+  <text x="490" y="120" font-family="sans-serif" font-size="13" fill="#cbd5e1">Ball flight: bắt đầu trái → cong phải</text>
+  <!-- corrected inside-out path -->
+  <path d="M330 400 L420 330 L400 380" stroke="#14b8a6" stroke-width="2" fill="none" stroke-dasharray="3 3" opacity="0.7" />
+  <text x="240" y="400" font-family="sans-serif" font-size="13" fill="#5eead4">Sửa: inside-out + đóng clubface hơn</text>
+
+</svg>

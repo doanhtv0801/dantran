@@ -742,6 +742,7 @@ const vi: Content = {
       "Artificial Intelligence": "Trí tuệ Nhân tạo",
       "Governance & Consulting": "Quản trị & Tư vấn",
       "Quality Engineering": "Kỹ thuật Chất lượng",
+      "Sports & Life Skills": "Thể thao & Kỹ năng sống",
     },
     prioritizedLabel: "Ưu tiên triển khai trước",
     featuredLabel: "Nổi bật",
