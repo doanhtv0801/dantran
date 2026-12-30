@@ -109,7 +109,7 @@ export default function MasterclassLibraryClient({
   courseOptions: MasterclassCourseOption[];
   lessonLinks: Record<string, MasterclassLessonLink>;
 }) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const { masterclasses: mc } = t;
   const [query, setQuery] = useState("");
   const [seriesId, setSeriesId] = useState<string>("all");
@@ -418,9 +418,13 @@ export default function MasterclassLibraryClient({
                           : mc.roadmapPlannedLabel;
                     const rowClass = state === "planned" ? "text-foreground/60" : "text-foreground";
                     const badgeClass = state === "planned" ? "text-foreground/40" : "text-brand";
+                    const displayTitle =
+                      locale === "vi"
+                        ? (state === "lesson" ? topic.relatedLesson?.vi : undefined) ?? topic.vi ?? topic.title
+                        : topic.title;
                     const title = (
                       <span className={rowClass}>
-                        {topic.position}. {topic.title}
+                        {topic.position}. {displayTitle}
                       </span>
                     );
                     return (
@@ -431,7 +435,7 @@ export default function MasterclassLibraryClient({
                             target="_blank"
                             rel="noopener noreferrer"
                             className="hover:text-brand hover:underline"
-                            aria-label={`${mc.watchVideoLabel}: ${topic.title}`}
+                            aria-label={`${mc.watchVideoLabel}: ${displayTitle}`}
                           >
                             {title}
                           </a>

@@ -11,6 +11,7 @@ import {
   Status,
 } from "@/components/ui";
 import FP3Entry from "@/components/fp3/FP3Entry";
+import { resolveCourseText } from "@/lib/academy-i18n";
 import type { CourseWithStats } from "@/types/academy";
 
 const CATEGORIES = [
@@ -30,7 +31,7 @@ function learnerStatus(status: CourseWithStats["status"]): Status {
 }
 
 export default function AcademyCatalogClient({ courses }: { courses: CourseWithStats[] }) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const { academy } = t;
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>("all");
@@ -54,21 +55,23 @@ export default function AcademyCatalogClient({ courses }: { courses: CourseWithS
       // featured courses included, so nothing is actually hidden.
       if (isDefaultView && c.prioritized) return false;
       const matchesCategory = category === "all" || c.category === category;
+      const text = resolveCourseText(c, locale);
       const matchesQuery =
         query.trim() === "" ||
-        c.title.toLowerCase().includes(query.toLowerCase()) ||
-        c.description.toLowerCase().includes(query.toLowerCase());
+        text.title.toLowerCase().includes(query.toLowerCase()) ||
+        text.description.toLowerCase().includes(query.toLowerCase());
       return matchesCategory && matchesQuery;
     });
-  }, [courses, query, category, isDefaultView]);
+  }, [courses, query, category, isDefaultView, locale]);
 
   function cardProps(course: CourseWithStats) {
     const status = learnerStatus(course.status);
+    const text = resolveCourseText(course, locale);
     return {
       course: {
         slug: course.slug,
-        title: course.title,
-        description: course.description,
+        title: text.title,
+        description: text.description,
         status,
         prioritized: course.prioritized,
         publishedLessonCount: course.publishedLessonCount,

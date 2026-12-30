@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
+import { resolveArchitectureEntryText } from "@/lib/architecture-i18n";
 import { PageContainer, Breadcrumb, Eyebrow, SectionHeading, StatusLabel } from "@/components/ui";
 import type { ArchitectureEntry } from "@/types/architecture";
 
@@ -10,33 +11,47 @@ const LESSON_PROSE_CLASS =
 
 export default function ArchitectureDetailClient({
   entry,
-  html,
+  htmlEn,
+  htmlVi,
+  hasViTranslation,
 }: {
   entry: ArchitectureEntry;
-  html: string;
+  htmlEn: string;
+  htmlVi?: string;
+  hasViTranslation: boolean;
 }) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
+  const { architectureLibrary: lib } = t;
+  const showFallbackNotice = locale === "vi" && !hasViTranslation;
+  const html = locale === "vi" && htmlVi ? htmlVi : htmlEn;
+  const text = resolveArchitectureEntryText(entry, locale);
 
   return (
     <PageContainer>
       <Breadcrumb
         items={[
           { label: t.nav.home, href: "/" },
-          { label: "Architecture Library", href: "/architecture-library" },
+          { label: lib.breadcrumbLabel, href: "/architecture-library" },
           { label: entry.id },
         ]}
       />
       <Eyebrow label={entry.id} text={entry.category} />
       <div className="flex items-center gap-3 mb-4">
-        <StatusLabel status="available">Available</StatusLabel>
+        <StatusLabel status="available">{lib.availableLabel}</StatusLabel>
       </div>
-      <SectionHeading className="mb-4">{entry.title}</SectionHeading>
-      <p className="max-w-2xl text-base text-foreground/70 mb-10">{entry.summary}</p>
+      <SectionHeading className="mb-4">{text.title}</SectionHeading>
+      <p className="max-w-2xl text-base text-foreground/70 mb-10">{text.summary}</p>
 
-      {entry.originNote && (
+      {showFallbackNotice && (
+        <div className="mb-8 rounded-xl border border-dashed border-border bg-surface p-4 text-sm text-muted max-w-2xl">
+          {lib.fallbackLanguageNotice}
+        </div>
+      )}
+
+      {text.originNote && (
         <div className="max-w-2xl mb-10 rounded-xl border border-dashed border-border bg-surface p-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted mb-2">Provenance</p>
-          <p className="text-sm text-foreground/70 leading-relaxed">{entry.originNote}</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted mb-2">{lib.provenanceLabel}</p>
+          <p className="text-sm text-foreground/70 leading-relaxed">{text.originNote}</p>
         </div>
       )}
 
@@ -46,7 +61,7 @@ export default function ArchitectureDetailClient({
         href="/architecture-library"
         className="mt-10 inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:gap-2.5 transition-all"
       >
-        ← Back to Architecture Library
+        ← {lib.backToLibraryLabel}
       </Link>
     </PageContainer>
   );

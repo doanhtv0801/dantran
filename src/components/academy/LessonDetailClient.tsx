@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
 import { PageContainer, Breadcrumb, SectionHeading, Tag, StatusLabel } from "@/components/ui";
 import { useThumbnailFallback } from "@/components/video/useThumbnailFallback";
+import { resolveLessonText } from "@/lib/academy-i18n";
 import type { Lesson, CourseMeta } from "@/types/academy";
 import type { LessonVideo } from "@/lib/lessonVideo";
 
@@ -108,7 +109,7 @@ function YouTubeEmbed({
   );
 }
 
-type AdjacentLesson = { slug: string; title: string; courseSlug?: string };
+type AdjacentLesson = { slug: string; title: string; titleVi?: string; courseSlug?: string };
 
 export default function LessonDetailClient({
   lesson,
@@ -134,6 +135,10 @@ export default function LessonDetailClient({
   const { t, locale } = useLanguage();
   const { academy } = t;
   const showFallbackNotice = !lesson.translationsAvailable.includes(locale);
+  const content = resolveLessonText(lesson, locale);
+  const courseTitle = locale === "vi" && course.vi ? course.vi.title : course.title;
+  const adjacentTitle = (adjacent?: AdjacentLesson) =>
+    locale === "vi" && adjacent?.titleVi ? adjacent.titleVi : adjacent?.title;
 
   return (
     <PageContainer>
@@ -141,8 +146,8 @@ export default function LessonDetailClient({
         items={[
           { label: t.nav.home, href: "/" },
           { label: t.nav.academy, href: "/academy" },
-          { label: course.title, href: `/academy/${course.slug}` },
-          { label: lesson.title },
+          { label: courseTitle, href: `/academy/${course.slug}` },
+          { label: content.title },
         ]}
       />
 
@@ -158,16 +163,16 @@ export default function LessonDetailClient({
         </StatusLabel>
         <span className="text-xs text-muted">{lesson.estimatedMinutes} min</span>
       </div>
-      <SectionHeading className="mb-4">{lesson.title}</SectionHeading>
-      <p className="max-w-2xl text-base text-foreground/70 mb-10">{lesson.summary}</p>
+      <SectionHeading className="mb-4">{content.title}</SectionHeading>
+      <p className="max-w-2xl text-base text-foreground/70 mb-10">{content.summary}</p>
 
-      {lesson.learningObjectives.length > 0 && (
+      {content.learningObjectives.length > 0 && (
         <div className="mb-10 rounded-2xl border border-border bg-surface p-6">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted mb-3">
             {academy.learningObjectivesLabel}
           </p>
           <ul className="space-y-1.5">
-            {lesson.learningObjectives.map((obj) => (
+            {content.learningObjectives.map((obj) => (
               <li key={obj} className="flex gap-2 text-sm text-foreground/80">
                 <span className="text-muted mt-[3px]">—</span>
                 <span>{obj}</span>
@@ -192,7 +197,7 @@ export default function LessonDetailClient({
 
       <article
         className="prose-lesson max-w-2xl text-foreground/85 leading-relaxed [&_h2]:font-display [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:mt-10 [&_h2]:mb-3 [&_p]:mb-4 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-4 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-4 [&_table]:block [&_table]:w-full [&_table]:max-w-full [&_table]:overflow-x-auto [&_table]:border-collapse [&_table]:mb-4 [&_th]:border [&_th]:border-border [&_th]:p-2 [&_th]:text-left [&_th]:whitespace-nowrap [&_td]:border [&_td]:border-border [&_td]:p-2 [&_blockquote]:border-l-2 [&_blockquote]:border-brand [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-foreground/70 [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:border [&_pre]:border-border [&_pre]:bg-surface [&_pre]:p-4 [&_pre]:text-xs [&_pre]:leading-relaxed [&_code]:font-mono"
-        dangerouslySetInnerHTML={{ __html: lesson.html }}
+        dangerouslySetInnerHTML={{ __html: content.html }}
       />
 
       {(lesson.relatedCompetencies?.length ?? 0) > 0 && (
@@ -220,7 +225,7 @@ export default function LessonDetailClient({
                   href={`/academy/${rl.courseSlug}/${rl.slug}`}
                   className="text-sm font-semibold text-brand hover:text-foreground transition-colors"
                 >
-                  {rl.title} →
+                  {adjacentTitle(rl)} →
                 </Link>
               </li>
             ))}
@@ -242,7 +247,7 @@ export default function LessonDetailClient({
                 {academy.prevLessonLabel}
               </span>
               <span className="text-sm font-semibold text-foreground group-hover:text-brand">
-                ← {prevLesson.title}
+                ← {adjacentTitle(prevLesson)}
               </span>
             </Link>
           ) : (
@@ -258,7 +263,7 @@ export default function LessonDetailClient({
                 {academy.nextLessonLabel}
               </span>
               <span className="text-sm font-semibold text-foreground group-hover:text-brand">
-                {nextLesson.title} →
+                {adjacentTitle(nextLesson)} →
               </span>
             </Link>
           ) : (

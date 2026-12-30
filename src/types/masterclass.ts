@@ -125,11 +125,16 @@ export type MasterclassSeriesWithStats = MasterclassSeries & {
 export type LearningRoadmapTopic = {
   /** The topic's position in this series' planned curriculum (1-indexed) — independent of any MasterclassEntry.masterclassNumber, since a real published video's actual number doesn't always land on the same topic this roadmap position describes (see the integration report for where that happened). */
   position: number;
-  /** Topic title, exactly as written in the curriculum brief. English
-   * only — never a fabricated translation (the brief is explicit that
-   * English is the primary language of the educational content itself,
-   * distinct from this site's translated UI chrome). */
+  /** Topic title, exactly as written in the curriculum brief (English). */
   title: string;
+  /** Vietnamese translation of `title`, added in the 2027 Vietnamese
+   * localization round (reversing this file's earlier English-only
+   * stance for this field, per that round's explicit scope decision —
+   * see src/content/masterclasses/roadmap.ts). Optional and falls back to
+   * `title` when absent; as of that round every topic in every priority
+   * series has one. A professional, reviewed translation, never a
+   * machine-fabricated placeholder. */
+  vi?: string;
   /** Set ONLY when a genuine, reviewed Academy lesson (its frontmatter
    * `id`) already covers this exact curriculum topic, independent of
    * whether a Masterclass video exists for it yet. A real case this

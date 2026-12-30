@@ -1,4 +1,4 @@
-import { Content } from "@/types/content";
+import type { Content } from "@/types/content";
 
 const ja: Content = {
   meta: {
@@ -788,6 +788,126 @@ const ja: Content = {
       "banking-technology": "バンキングテクノロジー",
       "solution-architecture": "ソリューションアーキテクチャ",
       "market-trends": "市場動向",
+    },
+  },
+  architectureLibrary: {
+    breadcrumbLabel: "アーキテクチャライブラリ",
+    eyebrowLabel: "アーキテクチャライブラリ",
+    heading: "アーキテクチャライブラリ",
+    intro:
+      "参照アーキテクチャ文書 — 再利用可能な参照モデルであり、実装ガイドではなく、実際の組織で構築・運用されたという主張でもありません。以下の各項目は正直にラベル付けされています。「公開中」は完全な文書が存在しリンクされていることを意味し、「計画中」は現時点でこのカタログ項目のみが存在することを意味します。",
+    fictionalNote:
+      "これらの文書で言及されている組織・システム（「Meridian Bank」を含む）はすべて架空であり、説明のためだけに使用されています。",
+    categoryLabels: {
+      "AI Design Quality Engineering": "AI設計品質エンジニアリング",
+      "Financial AI Architecture": "金融AIアーキテクチャ",
+      Governance: "ガバナンス",
+    },
+    availableLabel: "公開中",
+    plannedLabel: "計画中",
+    provenanceLabel: "出典",
+    backToLibraryLabel: "アーキテクチャライブラリに戻る",
+    qualityHubLinkLabel: "AI設計品質エンジニアリングハブ",
+    platformLinkLabel: "AI設計品質プラットフォーム（MVP）",
+    fallbackLanguageNotice: "この文書のベトナム語訳はまだありません — 英語の原文を表示しています。",
+  },
+  designQualityHub: {
+    breadcrumbLabel: "AI設計品質エンジニアリング",
+    eyebrowLabel: "AI設計品質エンジニアリング",
+    heading: "AI設計品質エンジニアリング",
+    intro:
+      "要件品質、設計の一貫性、トレーサビリティ、不具合・根本原因分析 — 現在はルールベースのツールで実践しており、将来的にはAI支援レビューへ向けた正直で独立したゲート付きの道筋を用意しています。",
+    note: "これは2027年の戦略的注力分野であり、完成した製品ラインではありません。アカデミートラック、ルールベースのプラットフォームプロトタイプ、そして下記にリンクされているアーキテクチャ文書はすべて実在し、実際に動作しています。ここにはまだ存在しない機能を説明するプレースホルダーページは一切ありません。",
+    academyTrackCard: {
+      status: "公開中",
+      title: "アカデミートラック",
+      body: "5段階のカリキュラムのうち3レッスンが完成 — Foundationレベルを公開済み、残りは正直に計画中として表示。",
+    },
+    platformCard: {
+      status: "ルールベースのプロトタイプ",
+      title: "AI設計品質プラットフォーム",
+      body: "4つの動作モジュール：要件品質、設計の一貫性、トレーサビリティ、不具合・根本原因分析 — すべてルールベースで、現時点でLLM呼び出しはゼロ。",
+    },
+    libraryCard: {
+      status: "公開中",
+      title: "アーキテクチャライブラリ",
+      body: "ARCH-001とARCH-003はこのプラットフォーム自体の参照アーキテクチャを完全にカバーしており、さらに3件の金融AIアーキテクチャ文書が公開されています。",
+    },
+    knowledgeAreasHeading: "8つの知識領域",
+    availableLabel: "公開中",
+    inDevelopmentLabel: "開発中",
+    aiNoteLabel: "このハブにおけるAIについての注記",
+    aiNoteBody:
+      "このページから現在リンクされているすべてのツールはルールベースです。つまり、人間がルールを読んで検証できる決定論的なロジックであり、大規模言語モデルではありません。このハブがAI支援レビューを将来の方向性として言及している箇所は、明示的に将来の、独立してゲート制御される拡張機能であり、現在すでに存在するという主張ではありません。その境界線が現在どこに引かれているかは、各アーキテクチャ文書の最終セクション（「ステータス、未解決の課題、今後の改善」）をご覧ください。",
+  },
+  labDesignQualityPlatform: {
+    eyebrowLabel: "Lab",
+    statusLabel: "ルールベースのプロトタイプ",
+    pageTitle: "AI設計品質プラットフォーム",
+    intro1:
+      "4つの動作モジュール — 要件品質、設計の一貫性、要件トレーサビリティ、不具合・根本原因分析 — すべてルールベースの決定論的ロジックです。以下の各発見は、それを生成した正確なルール名を示します。",
+    intro2Before:
+      "このラウンドではLLMは統合されていません。サーバーへの送信や保存は一切行われません — 以下の計算はすべて、ブラウザ内でサンプル（架空の合成データ「Meridian Bank」）のテキストに対して直接実行され、自由に編集できます。詳細は",
+    intro2LinkLabel: "ARCH-001",
+    intro2After: "をご覧ください — このプロトタイプの背後にある完全な参照アーキテクチャです。",
+    requirementsQuality: {
+      title: "要件品質チェッカー",
+      description:
+        "近くに閾値のない測定不能な修飾語（「速い」「妥当な」「適切な」）、法助動詞を含まない要件（テスト可能な義務ではない）、重複する要件IDを検出します。1行につき1要件。「REQ-014: 」という接頭辞を付けると安定したIDを維持でき、付けない場合は自動的に割り当てられます。",
+      textareaAriaLabel: "要件テキスト",
+      emptyLabel:
+        "発見なし — すべての要件に測定可能な閾値（または曖昧な修飾語なし）、法助動詞、一意のIDがあります。",
+    },
+    designConsistency: {
+      title: "設計一貫性チェッカー",
+      description:
+        "「## Components」の箇条書きを宣言済みコンポーネント集合として解析し、二度と言及されない宣言済みコンポーネント（孤立宣言）と、他の場所で使用されながら宣言済みリストにないインラインコード `Token` スパン（未宣言参照）を検出します。",
+      textareaAriaLabel: "設計文書テキスト",
+      emptyLabel: "発見なし — すべての宣言済みコンポーネントが参照されており、未宣言のコンポーネントは参照されていません。",
+    },
+    traceability: {
+      title: "要件トレーサビリティマトリクス",
+      description:
+        "構造的な完全性のみをチェックします（アカデミーレッスン2に準拠）：孤立要件（設計要素なし）、テストカバレッジの欠落、重複する要件ID、孤立設計要素（存在するがどの要件もそれを追跡していない）。行フォーマット：「REQ-ID | design,elements | test,cases」 — どちらの列も空欄可。",
+      matrixRowsLabel: "トレーサビリティマトリクスの行",
+      matrixAriaLabel: "要件トレーサビリティマトリクスの行",
+      knownElementsLabel: "既知の設計要素（1行に1つ）",
+      knownElementsAriaLabel: "既知の設計要素",
+      emptyLabel:
+        "発見なし — すべての要件に設計とテストのカバレッジがあり、すべての既知の設計要素が要件に追跡されています。",
+    },
+    defectRca: {
+      title: "不具合・根本原因分析ダッシュボード",
+      description:
+        "各不具合の説明をキーワードマッチングによってライフサイクル上の発生源（要件／設計／実装／環境）に分類します — これは例示的なヒューリスティックであり、最先端のNLPではありません（ARCH-001 §7参照）— そして根本原因カテゴリをパレート図でランク付けします。1行につき1つの不具合説明。",
+      defectsAriaLabel: "不具合の説明",
+      paretoHeading: "根本原因カテゴリ別パレートランキング",
+      noDefectsLabel: "まだ不具合が入力されていません。",
+    },
+    severityLabels: { blocker: "ブロッカー", major: "重大", minor: "軽微", info: "情報" },
+    footer: {
+      hubLabel: "AI設計品質エンジニアリング ハブ",
+      academyTrackLabel: "アカデミートラック",
+      allLabProjectsLabel: "すべてのLabプロジェクト",
+    },
+    catalogCard: {
+      statusLabel: "ルールベースのプロトタイプ",
+      title: "AI設計品質プラットフォーム",
+      subtitle: "要件品質、設計の一貫性、トレーサビリティ、不具合・根本原因分析 — 4つの動作モジュール。",
+      intro:
+        "読んで検証できる決定論的なルールベースのチェック — このラウンドでLLMは統合されておらず、入力内容はサーバーに送信も保存もされません。",
+      openPlatformLabel: "プラットフォームを開く →",
+      modulesHeading: "4モジュール、LLM呼び出し0回",
+      modules: [
+        "要件品質チェッカー",
+        "設計一貫性チェッカー",
+        "要件トレーサビリティマトリクス",
+        "不具合・根本原因分析ダッシュボード",
+      ],
+      findingNote: "すべての発見は、それを生成した正確なルールを示します。",
+      hubNoteBefore: "2027年のAI設計品質エンジニアリング戦略的注力分野の一部です — 詳細は",
+      hubLinkLabel: "ハブ",
+      hubNoteAfter: "をご覧ください。",
     },
   },
   contact: {

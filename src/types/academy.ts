@@ -15,8 +15,11 @@
 
 export type ContentStatus = "planned" | "draft" | "published" | "archived";
 
-/** A learning track in the catalog. English-first by design (see §15 of
- * the Phase 1 brief): course title/description are not translated yet.
+/** A learning track in the catalog. Was English-first by design (§15 of
+ * the Phase 1 brief); the 2027 production-localization round added real
+ * Vietnamese translations via the optional `vi` field below rather than
+ * reworking this type — every existing English field stays the single
+ * source of truth and the one used whenever `vi` is absent.
  */
 export type CourseMeta = {
   /** Stable, URL-safe identifier. Doubles as the /academy/[course] slug. */
@@ -42,6 +45,15 @@ export type CourseMeta = {
    * course has no published lessons yet. Honest placeholders, not
    * fabricated lesson titles presented as already written. */
   plannedTopics: string[];
+  /** Vietnamese translation of title/description/plannedTopics. These are
+   * curriculum-preview strings, not real lesson content, so translating
+   * them (even for courses with no published lessons yet) doesn't
+   * fabricate anything — it's the same honest placeholder, in Vietnamese. */
+  vi?: {
+    title: string;
+    description: string;
+    plannedTopics: string[];
+  };
 };
 
 export type LessonFrontmatter = {
@@ -81,9 +93,26 @@ export type LessonFrontmatter = {
   relatedProjects?: string[];
 };
 
+/** A complete Vietnamese translation of a lesson's reader-facing text.
+ * Loaded from an optional companion `<lesson-file>.vi.md` sitting next to
+ * the English source (src/lib/academy.ts). Fields not overridden in the
+ * companion file's frontmatter fall back to the English original's value
+ * at load time (so a translator only has to restate what actually
+ * changes), but by the time this type is populated every field is final. */
+export type LessonTranslation = {
+  title: string;
+  summary: string;
+  learningObjectives: string[];
+  /** Rendered HTML body of the Vietnamese companion file. */
+  html: string;
+};
+
 export type Lesson = LessonFrontmatter & {
   /** Rendered HTML body (from Markdown via `marked`). */
   html: string;
+  /** Present only once a real, reviewed Vietnamese translation exists —
+   * never fabricated or auto-generated as a placeholder. */
+  vi?: LessonTranslation;
 };
 
 export type CourseWithStats = CourseMeta & {

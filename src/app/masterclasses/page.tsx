@@ -16,7 +16,11 @@ import MasterclassLibraryClient, {
 const SITE_URL = "https://dantran.vercel.app";
 
 export const metadata: Metadata = {
-  title: "Financial AI Masterclass Library | Dan Tran",
+  // No manual "| Dan Tran" on `title` — the root layout's title template
+  // already appends it; the manual suffix double-branded this page's
+  // <title> tag in production (see stripBrandPrefix's doc comment in
+  // src/lib/i18n/index.ts for the general fix across the site).
+  title: "Financial AI Masterclass Library",
   description:
     "Explore short educational videos on financial AI, banking system design, and AI solution architecture, connected to structured Financial AI Academy lessons.",
   alternates: { canonical: "/masterclasses" },

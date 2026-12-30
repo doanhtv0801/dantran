@@ -23,6 +23,17 @@ export const COURSES: CourseMeta[] = [
       "Lending and credit fundamentals",
       "An overview of banking regulation",
     ],
+    vi: {
+      title: "Kiến thức nền tảng ngân hàng",
+      description:
+        "Các khái niệm cốt lõi về cách ngân hàng vận hành — tài khoản, thanh toán, cho vay và bối cảnh pháp lý xung quanh chúng.",
+      plannedTopics: [
+        "Cấu trúc hệ thống lõi của một ngân hàng",
+        "Kiến thức cơ bản về thanh toán và quyết toán",
+        "Nền tảng về cho vay và tín dụng",
+        "Tổng quan về quy định pháp lý ngành ngân hàng",
+      ],
+    },
   },
   {
     slug: "financial-planning",
@@ -35,6 +46,15 @@ export const COURSES: CourseMeta[] = [
       "Risk and insurance basics",
       "Long-term planning concepts",
     ],
+    vi: {
+      title: "Hoạch định tài chính",
+      description: "Nền tảng về hoạch định tài chính cá nhân và doanh nghiệp.",
+      plannedTopics: [
+        "Kiến thức cơ bản về lập ngân sách và dòng tiền",
+        "Nền tảng về rủi ro và bảo hiểm",
+        "Các khái niệm hoạch định dài hạn",
+      ],
+    },
   },
   {
     slug: "financial-engineering",
@@ -47,6 +67,15 @@ export const COURSES: CourseMeta[] = [
       "Quantitative methods overview",
       "Where engineering meets financial products",
     ],
+    vi: {
+      title: "Kỹ thuật tài chính",
+      description: "Các phương pháp định lượng và kỹ thuật áp dụng cho bài toán tài chính.",
+      plannedTopics: [
+        "Kiến thức cơ bản về mô hình hóa tài chính",
+        "Tổng quan phương pháp định lượng",
+        "Điểm giao thoa giữa kỹ thuật và sản phẩm tài chính",
+      ],
+    },
   },
   {
     slug: "requirements-engineering",
@@ -61,6 +90,16 @@ export const COURSES: CourseMeta[] = [
       "Writing specifications engineers can build from",
       "Requirements traceability",
     ],
+    vi: {
+      title: "Kỹ thuật yêu cầu",
+      description:
+        "Chuyển hóa nhu cầu nghiệp vụ thành yêu cầu kỹ thuật rõ ràng, có thể kiểm thử được — dựa trên thực tiễn làm việc cầu nối (bridge engineering) thực tế.",
+      plannedTopics: [
+        "Thu thập yêu cầu từ các bên liên quan",
+        "Viết đặc tả mà kỹ sư có thể dựa vào để xây dựng",
+        "Truy vết yêu cầu (requirements traceability)",
+      ],
+    },
   },
   {
     slug: "system-design",
@@ -78,6 +117,18 @@ export const COURSES: CourseMeta[] = [
       "Design quality and review practices",
       "Scalability and reliability patterns",
     ],
+    vi: {
+      title: "Thiết kế hệ thống",
+      description:
+        "Thiết kế hệ thống đáng tin cậy, dễ bảo trì — từ thiết kế màn hình, API đến kiến trúc cơ sở dữ liệu và tích hợp.",
+      plannedTopics: [
+        "Kiến thức cơ bản về thiết kế màn hình và API",
+        "Các mẫu kiến trúc cơ sở dữ liệu",
+        "Phương pháp tích hợp trong doanh nghiệp",
+        "Chất lượng thiết kế và thực hành review",
+        "Các mẫu thiết kế về khả năng mở rộng và độ tin cậy",
+      ],
+    },
   },
   {
     slug: "cloud-architecture",
@@ -90,6 +141,15 @@ export const COURSES: CourseMeta[] = [
       "Infrastructure as code basics",
       "Monitoring and operational readiness",
     ],
+    vi: {
+      title: "Kiến trúc Cloud",
+      description: "Thiết kế và vận hành hệ thống trên nền tảng đám mây, dựa trên kinh nghiệm thực tế với AWS và GCP.",
+      plannedTopics: [
+        "Các mẫu kiến trúc cloud cốt lõi",
+        "Kiến thức cơ bản về Infrastructure as Code",
+        "Giám sát và mức độ sẵn sàng vận hành",
+      ],
+    },
   },
   {
     slug: "financial-ai-fundamentals",
@@ -103,6 +163,15 @@ export const COURSES: CourseMeta[] = [
       "Common Financial AI use cases",
       "Data considerations specific to finance",
     ],
+    vi: {
+      title: "Kiến thức nền tảng AI trong tài chính",
+      description: "Nhập môn về cách các kỹ thuật AI được áp dụng cho bài toán dịch vụ tài chính.",
+      plannedTopics: [
+        "Điều gì làm AI trong tài chính khác với AI nói chung",
+        "Các trường hợp ứng dụng phổ biến của AI trong tài chính",
+        "Những lưu ý về dữ liệu đặc thù ngành tài chính",
+      ],
+    },
   },
   {
     slug: "ai-solution-architecture",
@@ -119,6 +188,18 @@ export const COURSES: CourseMeta[] = [
       "LLM application architecture — guardrails, orchestration, evaluation",
       "Where AI agents fit into a solution architecture",
     ],
+    vi: {
+      title: "Kiến trúc giải pháp AI",
+      description:
+        "Thiết kế kiến trúc cho các giải pháp ứng dụng AI — một chuyên môn vẫn đang được phát triển tích cực, không phải một kỹ năng đã thành thạo sẵn.",
+      plannedTopics: [
+        "Các mẫu kiến trúc cho hệ thống ứng dụng AI",
+        "Kiến thức cơ bản về embeddings và tìm kiếm vector",
+        "Thiết kế hệ thống RAG (Retrieval-Augmented Generation)",
+        "Kiến trúc ứng dụng LLM — guardrail, điều phối (orchestration), đánh giá (evaluation)",
+        "Vị trí của AI agent trong kiến trúc giải pháp",
+      ],
+    },
   },
   {
     slug: "ai-agent-architecture",
@@ -131,6 +212,15 @@ export const COURSES: CourseMeta[] = [
       "Agentic workflow design patterns",
       "Where human-in-the-loop review fits in",
     ],
+    vi: {
+      title: "Kiến trúc AI Agent",
+      description: "Thiết kế quy trình làm việc dựa trên agent — một lĩnh vực đang được tích cực tìm hiểu, chưa có hệ thống production thực tế đứng sau.",
+      plannedTopics: [
+        "AI agent cụ thể là gì",
+        "Các mẫu thiết kế quy trình làm việc dạng agent",
+        "Vị trí của việc review có con người tham gia (human-in-the-loop)",
+      ],
+    },
   },
   {
     slug: "financial-ai-governance",
@@ -143,6 +233,15 @@ export const COURSES: CourseMeta[] = [
       "Audit logging for AI systems",
       "An introduction to model risk management",
     ],
+    vi: {
+      title: "Quản trị AI trong tài chính",
+      description: "Guardrail, ghi log kiểm toán (audit logging) và quản lý rủi ro mô hình cho hệ thống AI hoạt động trong bối cảnh tài chính.",
+      plannedTopics: [
+        "Kiến thức cơ bản về bảo mật AI và guardrail",
+        "Ghi log kiểm toán cho hệ thống AI",
+        "Nhập môn quản lý rủi ro mô hình",
+      ],
+    },
   },
   {
     slug: "enterprise-ai-platform",
@@ -155,6 +254,15 @@ export const COURSES: CourseMeta[] = [
       "Identity and access management for AI systems",
       "Operating AI capabilities at enterprise scale",
     ],
+    vi: {
+      title: "Nền tảng AI doanh nghiệp",
+      description: "Những yêu cầu để vận hành năng lực AI như một nền tảng (platform) trong một tổ chức lớn.",
+      plannedTopics: [
+        "Tư duy nền tảng (platform thinking) cho AI doanh nghiệp",
+        "Quản lý danh tính và quyền truy cập cho hệ thống AI",
+        "Vận hành năng lực AI ở quy mô doanh nghiệp",
+      ],
+    },
   },
   {
     slug: "design-quality-engineering",
@@ -171,6 +279,17 @@ export const COURSES: CourseMeta[] = [
       "AI Engineering: where rule-based checks end and an LLM-assisted reviewer begins (with required human review)",
       "Expert: building and governing a quality-engineering platform for a team",
     ],
+    vi: {
+      title: "Kỹ thuật chất lượng thiết kế AI",
+      description:
+        "Chất lượng yêu cầu, tính nhất quán thiết kế, truy vết (traceability) và phân tích lỗi/nguyên nhân gốc rễ (root cause analysis) — định hướng chuyên môn chiến lược năm 2027, với AI đóng vai trò trợ lý dựa trên quy tắc (rule-based), không thay thế đánh giá kỹ thuật của con người.",
+      plannedTopics: [
+        "Practitioner: viết tiêu chí nghiệm thu có thể kiểm thử và checklist review thiết kế",
+        "Advanced: phân tích tác động thay đổi qua ranh giới dịch vụ (service boundary)",
+        "AI Engineering: ranh giới giữa kiểm tra dựa trên quy tắc và reviewer hỗ trợ bởi LLM (bắt buộc có con người review)",
+        "Expert: xây dựng và quản trị một nền tảng kỹ thuật chất lượng cho một đội nhóm",
+      ],
+    },
   },
   {
     slug: "financial-ai-consulting",
@@ -183,6 +302,15 @@ export const COURSES: CourseMeta[] = [
       "Cost-benefit analysis for AI initiatives",
       "Structuring an AI transformation engagement",
     ],
+    vi: {
+      title: "Tư vấn AI trong tài chính",
+      description: "Cách tư vấn cho tổ chức đang áp dụng AI trong tài chính — kết nối bài toán nghiệp vụ với giải pháp ứng dụng AI.",
+      plannedTopics: [
+        "Phân tích bài toán nghiệp vụ cho việc áp dụng AI",
+        "Phân tích chi phí - lợi ích cho sáng kiến AI",
+        "Xây dựng cấu trúc một dự án chuyển đổi AI",
+      ],
+    },
   },
 ];
 

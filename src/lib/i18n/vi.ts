@@ -1,4 +1,4 @@
-import { Content } from "@/types/content";
+import type { Content } from "@/types/content";
 
 const vi: Content = {
   meta: {
@@ -844,6 +844,129 @@ const vi: Content = {
       "banking-technology": "Công nghệ ngân hàng",
       "solution-architecture": "Kiến trúc giải pháp",
       "market-trends": "Xu hướng thị trường",
+    },
+  },
+  architectureLibrary: {
+    breadcrumbLabel: "Thư viện Kiến trúc",
+    eyebrowLabel: "Thư viện Kiến trúc",
+    heading: "Thư viện Kiến trúc",
+    intro:
+      "Các tài liệu kiến trúc tham chiếu — những hình dạng tham chiếu có thể tái sử dụng, không phải hướng dẫn triển khai và không phải một tuyên bố rằng bất kỳ tài liệu nào trong số này đã được xây dựng và triển khai tại một tổ chức thực tế. Mỗi mục bên dưới được dán nhãn trung thực: “Đã có nội dung” nghĩa là tài liệu đầy đủ đã tồn tại và được liên kết; “Dự kiến” nghĩa là chỉ có mục catalog này tồn tại ngày hôm nay.",
+    fictionalNote:
+      "Mọi tổ chức và hệ thống được tham chiếu trong các tài liệu này — bao gồm “Meridian Bank” — đều là hư cấu, chỉ dùng để minh họa.",
+    categoryLabels: {
+      "AI Design Quality Engineering": "Kỹ thuật chất lượng thiết kế AI",
+      "Financial AI Architecture": "Kiến trúc AI trong tài chính",
+      Governance: "Quản trị",
+    },
+    availableLabel: "Đã có nội dung",
+    plannedLabel: "Dự kiến",
+    provenanceLabel: "Nguồn gốc",
+    backToLibraryLabel: "Quay lại Thư viện Kiến trúc",
+    qualityHubLinkLabel: "AI Design Quality Engineering Hub",
+    platformLinkLabel: "AI Design Quality Platform (MVP)",
+    fallbackLanguageNotice:
+      "Bản dịch tiếng Việt của tài liệu này chưa có sẵn — đang hiển thị bản gốc tiếng Anh.",
+  },
+  designQualityHub: {
+    breadcrumbLabel: "Kỹ thuật chất lượng thiết kế AI",
+    eyebrowLabel: "Kỹ thuật chất lượng thiết kế AI",
+    heading: "Kỹ thuật chất lượng thiết kế AI",
+    intro:
+      "Chất lượng yêu cầu, tính nhất quán thiết kế, truy vết, và phân tích lỗi/nguyên nhân gốc rễ — được áp dụng bằng công cụ dựa trên quy tắc ngày hôm nay, và một con đường trung thực, được kiểm soát riêng biệt hướng tới review có AI hỗ trợ trong tương lai.",
+    note: "Đây là một trọng tâm chiến lược năm 2027, không phải một dòng sản phẩm đã hoàn thiện. Track Academy, bản mẫu nền tảng dựa trên quy tắc, và các tài liệu kiến trúc được liên kết bên dưới đều có thật và đang hoạt động; không có gì ở đây là một trang giữ chỗ mô tả một năng lực chưa tồn tại.",
+    academyTrackCard: {
+      status: "Đã có nội dung",
+      title: "Track Academy",
+      body: "3 bài học hoàn chỉnh trong một chương trình học 5 cấp độ — cấp độ Nền tảng đã công khai, phần còn lại được công bố dự kiến một cách trung thực.",
+    },
+    platformCard: {
+      status: "Bản mẫu dựa trên quy tắc",
+      title: "AI Design Quality Platform",
+      body: "4 module đang hoạt động: Chất lượng yêu cầu, Tính nhất quán thiết kế, Truy vết, và Lỗi/Nguyên nhân gốc rễ — tất cả đều dựa trên quy tắc, không có lệnh gọi LLM nào ngày hôm nay.",
+    },
+    libraryCard: {
+      status: "Đã có nội dung",
+      title: "Thư viện Kiến trúc",
+      body: "ARCH-001 và ARCH-003 bao phủ đầy đủ kiến trúc tham chiếu của chính nền tảng này, cùng với 3 tài liệu kiến trúc AI trong tài chính đã công khai khác.",
+    },
+    knowledgeAreasHeading: "8 Lĩnh vực tri thức",
+    availableLabel: "Đã có nội dung",
+    inDevelopmentLabel: "Đang phát triển",
+    aiNoteLabel: "Lưu ý về AI trong Hub này",
+    aiNoteBody:
+      "Mọi công cụ được liên kết từ trang này ngày hôm nay đều dựa trên quy tắc: logic tất định mà một con người có thể xác minh bằng cách đọc quy tắc, không phải một mô hình ngôn ngữ lớn. Khi Hub này đề cập đến review có AI hỗ trợ như một hướng đi trong tương lai, đó rõ ràng là một phần mở rộng trong tương lai, được kiểm soát riêng biệt — không phải một tuyên bố rằng nó đã tồn tại. Xem mục cuối cùng của mỗi tài liệu kiến trúc (“Trạng thái, Câu hỏi mở, và Cải tiến trong tương lai”) để biết chính xác ranh giới đó được vạch ra ở đâu ngày hôm nay.",
+  },
+  labDesignQualityPlatform: {
+    eyebrowLabel: "Lab",
+    statusLabel: "Bản mẫu dựa trên quy tắc",
+    pageTitle: "AI Design Quality Platform",
+    intro1:
+      "Bốn module đang hoạt động — Chất lượng yêu cầu, Tính nhất quán thiết kế, Truy vết yêu cầu, và Phân tích lỗi & nguyên nhân gốc rễ — tất cả đều là logic dựa trên quy tắc, tất định. Mọi phát hiện bên dưới nêu tên chính xác quy tắc đã tạo ra nó.",
+    intro2Before:
+      "Không có LLM nào được tích hợp trong đợt này. Không có gì được gửi đến server hay lưu giữ — mọi phép tính bên dưới chạy trực tiếp trong trình duyệt của bạn đối chiếu với văn bản mẫu (tổng hợp, hư cấu “Meridian Bank”), mà bạn có thể chỉnh sửa tự do. Xem",
+    intro2LinkLabel: "ARCH-001",
+    intro2After: "để biết kiến trúc tham chiếu đầy đủ đứng sau bản mẫu này.",
+    requirementsQuality: {
+      title: "Trình kiểm tra Chất lượng yêu cầu",
+      description:
+        "Đánh dấu một định lượng không thể đo lường được (“nhanh,” “hợp lý,” “phù hợp”) không có ngưỡng gần đó, một yêu cầu không có động từ tình thái (không phải một nghĩa vụ có thể kiểm thử), và một mã yêu cầu trùng lặp. Mỗi dòng một yêu cầu; thêm tiền tố “REQ-014: ” để giữ một mã ổn định, nếu không một mã sẽ được gán tự động.",
+      textareaAriaLabel: "Văn bản yêu cầu",
+      emptyLabel:
+        "Không có phát hiện nào — mọi yêu cầu đều có một ngưỡng có thể đo lường được (hoặc không có định lượng mơ hồ), một động từ tình thái, và một mã duy nhất.",
+    },
+    designConsistency: {
+      title: "Trình kiểm tra Tính nhất quán thiết kế",
+      description:
+        "Phân tích một danh sách gạch đầu dòng “## Components” như tập hợp thành phần đã khai báo, sau đó đánh dấu một thành phần đã khai báo không bao giờ được đề cập lại (khai báo mồ côi) và một đoạn `Token` dạng inline-code được sử dụng ở nơi khác mà không có trong danh sách đã khai báo (tham chiếu chưa khai báo).",
+      textareaAriaLabel: "Văn bản tài liệu thiết kế",
+      emptyLabel:
+        "Không có phát hiện nào — mọi thành phần đã khai báo đều được tham chiếu, và không có thành phần chưa khai báo nào được tham chiếu.",
+    },
+    traceability: {
+      title: "Ma trận truy vết yêu cầu",
+      description:
+        "Chỉ kiểm tra tính đầy đủ về cấu trúc (theo Bài học Academy 2): một yêu cầu mồ côi (không có phần tử thiết kế), thiếu độ phủ kiểm thử, một mã yêu cầu trùng lặp, và một phần tử thiết kế mồ côi (tồn tại nhưng không có yêu cầu nào truy vết đến nó). Định dạng dòng: “REQ-ID | design,elements | test,cases” — cột nào cũng có thể để trống.",
+      matrixRowsLabel: "Các dòng ma trận truy vết",
+      matrixAriaLabel: "Các dòng ma trận truy vết yêu cầu",
+      knownElementsLabel: "Các phần tử thiết kế đã biết (mỗi dòng một phần tử)",
+      knownElementsAriaLabel: "Các phần tử thiết kế đã biết",
+      emptyLabel:
+        "Không có phát hiện nào — mọi yêu cầu đều có độ phủ thiết kế và kiểm thử, và mọi phần tử thiết kế đã biết đều được truy vết đến một yêu cầu.",
+    },
+    defectRca: {
+      title: "Bảng điều khiển Phân tích lỗi & nguyên nhân gốc rễ",
+      description:
+        "Phân loại mỗi mô tả lỗi theo nguồn gốc vòng đời (yêu cầu / thiết kế / triển khai / môi trường) qua khớp từ khóa — một thủ thuật minh họa, không phải NLP tiên tiến nhất (xem ARCH-001 §7) — và xếp hạng các hạng mục nguyên nhân gốc rễ bằng biểu đồ Pareto. Mỗi dòng một mô tả lỗi.",
+      defectsAriaLabel: "Các mô tả lỗi",
+      paretoHeading: "Bảng xếp hạng Pareto theo hạng mục nguyên nhân gốc rễ",
+      noDefectsLabel: "Chưa có lỗi nào được nhập.",
+    },
+    severityLabels: { blocker: "Chặn", major: "Nghiêm trọng", minor: "Nhỏ", info: "Thông tin" },
+    footer: {
+      hubLabel: "Hub Kỹ thuật chất lượng thiết kế AI",
+      academyTrackLabel: "Track Academy",
+      allLabProjectsLabel: "Tất cả dự án Lab",
+    },
+    catalogCard: {
+      statusLabel: "Bản mẫu dựa trên quy tắc",
+      title: "AI Design Quality Platform",
+      subtitle:
+        "Chất lượng yêu cầu, tính nhất quán thiết kế, truy vết, và phân tích lỗi/nguyên nhân gốc rễ — bốn module đang hoạt động.",
+      intro:
+        "Các kiểm tra tất định, dựa trên quy tắc mà bạn có thể đọc và xác minh — không có LLM nào được tích hợp trong đợt này, và không điều gì bạn gõ vào được gửi đến server hay lưu giữ.",
+      openPlatformLabel: "Mở nền tảng →",
+      modulesHeading: "4 module, 0 lệnh gọi LLM",
+      modules: [
+        "Trình kiểm tra Chất lượng yêu cầu",
+        "Trình kiểm tra Tính nhất quán thiết kế",
+        "Ma trận truy vết yêu cầu",
+        "Bảng điều khiển Phân tích lỗi & nguyên nhân gốc rễ",
+      ],
+      findingNote: "Mọi phát hiện nêu tên chính xác quy tắc đã tạo ra nó.",
+      hubNoteBefore: "Một phần của trọng tâm chiến lược Kỹ thuật chất lượng thiết kế AI năm 2027 — xem",
+      hubLinkLabel: "Hub",
+      hubNoteAfter: "",
     },
   },
   contact: {
