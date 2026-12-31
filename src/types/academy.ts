@@ -31,7 +31,15 @@ export type CourseMeta = {
     | "System Architecture"
     | "Artificial Intelligence"
     | "Governance & Consulting"
-    | "Quality Engineering";
+    | "Quality Engineering"
+    // Added for the Golf Techniques Academy integration — a deliberate,
+    // explicitly-scoped personal-interest/parallel track (per the
+    // integration brief's own §2 instruction not to change the
+    // portfolio's core professional positioning). Kept as its own
+    // category rather than folded into an existing one so it's never
+    // confused with a professional competency track in the category
+    // filter or the "Related Competencies" mapping.
+    | "Sports & Life Skills";
   title: string;
   description: string;
   /** One of the three tracks explicitly prioritized to start first. */
@@ -54,6 +62,14 @@ export type CourseMeta = {
     description: string;
     plannedTopics: string[];
   };
+  /** Japanese/Chinese catalog-level translation — added for the Golf
+   * Techniques Academy course, whose integration brief explicitly asked
+   * for a title in all 4 site locales. Optional and generic (any course
+   * can use it going forward); every pre-existing course simply omits it
+   * and keeps falling back to the English `title`/`description` for
+   * ja/zh, exactly as before this field existed. */
+  ja?: { title: string; description: string; plannedTopics: string[] };
+  zh?: { title: string; description: string; plannedTopics: string[] };
 };
 
 export type LessonFrontmatter = {

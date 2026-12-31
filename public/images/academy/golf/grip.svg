@@ -1,0 +1,36 @@
+<svg width="800" height="450" viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schematic diagram of a neutral golf grip — not a photograph">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#07111f" />
+      <stop offset="1" stop-color="#101b2f" />
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14b8a6" />
+      <stop offset="1" stop-color="#0f766e" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)" />
+  <g stroke="#1c2b3f" stroke-width="1" opacity="0.5">
+    <line x1="0" y1="112" x2="800" y2="112" />
+    <line x1="0" y1="225" x2="800" y2="225" />
+    <line x1="0" y1="337" x2="800" y2="337" />
+  </g>
+  <text x="400" y="36" text-anchor="middle" font-family="sans-serif" font-size="20" font-weight="600" fill="#e2e8f0">Grip — Grip trung tính (Neutral Grip)</text>
+
+  <!-- grip shaft -->
+  <rect x="380" y="80" width="40" height="260" rx="18" fill="#3b2a1a" stroke="#6b4a2a" stroke-width="2" />
+  <!-- lead hand (top) -->
+  <ellipse cx="400" cy="150" rx="70" ry="42" fill="#f1c27d" opacity="0.9" />
+  <!-- trail hand (below, slightly overlapping) -->
+  <ellipse cx="400" cy="205" rx="74" ry="40" fill="#e0a868" opacity="0.9" />
+  <!-- V-shape lines from each hand pointing to trail shoulder -->
+  <path d="M365 140 L470 260" stroke="url(#accent)" stroke-width="3" fill="none" />
+  <path d="M365 198 L470 300" stroke="url(#accent)" stroke-width="3" fill="none" stroke-dasharray="5 5" />
+  <circle cx="470" cy="260" r="5" fill="#14b8a6" />
+  <circle cx="470" cy="300" r="5" fill="#14b8a6" />
+  <text x="560" y="255" font-family="sans-serif" font-size="15" fill="#cbd5e1">"V" tay thuận (trail hand)</text>
+  <text x="560" y="300" font-family="sans-serif" font-size="15" fill="#cbd5e1">"V" tay dẫn (lead hand)</text>
+  <text x="560" y="325" font-family="sans-serif" font-size="13" fill="#94a3b8">→ hướng về vai tay thuận</text>
+  <text x="400" y="400" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#94a3b8">Overlap / Interlock / Baseball grip — 3 kiểu cầm phổ biến</text>
+
+</svg>

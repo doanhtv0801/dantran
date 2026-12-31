@@ -693,6 +693,7 @@ const ja: Content = {
       "Artificial Intelligence": "人工知能",
       "Governance & Consulting": "ガバナンス & コンサルティング",
       "Quality Engineering": "品質工学",
+      "Sports & Life Skills": "スポーツ&ライフスキル",
     },
     prioritizedLabel: "最初に着手",
     featuredLabel: "注目",

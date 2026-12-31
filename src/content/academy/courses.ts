@@ -312,6 +312,62 @@ export const COURSES: CourseMeta[] = [
       ],
     },
   },
+  {
+    slug: "golf-techniques",
+    order: 14,
+    category: "Sports & Life Skills",
+    title: "Golf Techniques Academy",
+    description:
+      "A structured, beginner-to-advanced golf technique curriculum — grip, stance and swing fundamentals through long game, short game, putting, swing-fault correction, course management and coaching basics — built as a personal skill-development track, independent of this site's core Financial AI career focus.",
+    prioritized: false,
+    plannedTopics: [
+      "Long Game: Fairway Wood, Hybrid, Iron (phần còn lại của Chương 3)",
+      "Short Game: Pitching, Bunker Shot, Wedge Distance Control (phần còn lại của Chương 4)",
+      "Putting: Stroke, Green Reading, Distance Control (phần còn lại của Chương 5)",
+      "Swing Analysis: Hook, Fat/Thin Shot, Video & Launch Monitor Analysis (phần còn lại của Chương 6)",
+      "Course Management: Club Selection, Risk Management, Mental Game (phần còn lại của Chương 7)",
+      "Golf Coaching Fundamentals: Error Diagnosis, Practice Planning, Coaching Communication (phần còn lại của Chương 8)",
+    ],
+    vi: {
+      title: "Kỹ thuật chơi Golf",
+      description:
+        "Chương trình kỹ thuật chơi golf có hệ thống, từ Beginner đến Advanced — grip, stance, swing fundamentals, long game, short game, putting, sửa lỗi swing, quản lý trận đấu và nền tảng coaching — một lộ trình phát triển kỹ năng cá nhân, độc lập với định hướng nghề nghiệp Financial AI chính của trang này.",
+      plannedTopics: [
+        "Long Game: Fairway Wood, Hybrid, Iron (phần còn lại của Chương 3)",
+        "Short Game: Pitching, Bunker Shot, Wedge Distance Control (phần còn lại của Chương 4)",
+        "Putting: Stroke, Green Reading, Distance Control (phần còn lại của Chương 5)",
+        "Swing Analysis: Hook, Fat/Thin Shot, Video & Launch Monitor Analysis (phần còn lại của Chương 6)",
+        "Course Management: Club Selection, Risk Management, Mental Game (phần còn lại của Chương 7)",
+        "Golf Coaching Fundamentals: Error Diagnosis, Practice Planning, Coaching Communication (phần còn lại của Chương 8)",
+      ],
+    },
+    ja: {
+      title: "ゴルフ技術講座",
+      description:
+        "グリップ・スタンス・スイングの基礎からロングゲーム、ショートゲーム、パッティング、スイング修正、コースマネジメント、コーチング基礎までを体系的に学ぶゴルフ技術カリキュラム。このサイトの中心であるFinancial AIキャリアとは独立した、個人的なスキル開発トラックです。",
+      plannedTopics: [
+        "ロングゲーム：フェアウェイウッド、ハイブリッド、アイアン（第3章の続き）",
+        "ショートゲーム：ピッチング、バンカーショット、ウェッジの距離感（第4章の続き）",
+        "パッティング：ストローク、グリーンリーディング、距離感（第5章の続き）",
+        "スイング分析：フック、ダフリ／トップ、動画・弾道解析（第6章の続き）",
+        "コースマネジメント：クラブ選択、リスク管理、メンタルゲーム（第7章の続き）",
+        "ゴルフコーチング基礎：エラー診断、練習計画、コーチングコミュニケーション（第8章の続き）",
+      ],
+    },
+    zh: {
+      title: "高尔夫技术课程",
+      description:
+        "一套系统化的高尔夫技术课程，从握杆、站姿、挥杆基础到长杆、短杆、推杆、挥杆纠错、球场管理与教练基础 —— 作为独立于本网站核心 Financial AI 职业定位之外的个人技能发展项目。",
+      plannedTopics: [
+        "长杆球：球道木杆、球道铁木杆、铁杆（第3章其余部分）",
+        "短杆球：切杆、沙坑球、挖起杆距离控制（第4章其余部分）",
+        "推杆：击球动作、读线、距离控制（第5章其余部分）",
+        "挥杆分析：右曲球、厚击/薄击、影像与弹道分析（第6章其余部分）",
+        "球场管理：球杆选择、风险管理、心理素质（第7章其余部分）",
+        "高尔夫教练基础：错误诊断、训练计划、教练沟通（第8章其余部分）",
+      ],
+    },
+  },
 ];
 
 export function getCourseBySlug(slug: string): CourseMeta | undefined {

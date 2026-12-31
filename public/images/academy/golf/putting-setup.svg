@@ -1,0 +1,33 @@
+<svg width="800" height="450" viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schematic diagram of putting setup — eyes over the ball, pendulum stroke — not a photograph">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#07111f" />
+      <stop offset="1" stop-color="#101b2f" />
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14b8a6" />
+      <stop offset="1" stop-color="#0f766e" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)" />
+  <g stroke="#1c2b3f" stroke-width="1" opacity="0.5">
+    <line x1="0" y1="112" x2="800" y2="112" />
+    <line x1="0" y1="225" x2="800" y2="225" />
+    <line x1="0" y1="337" x2="800" y2="337" />
+  </g>
+  <text x="400" y="36" text-anchor="middle" font-family="sans-serif" font-size="20" font-weight="600" fill="#e2e8f0">Putting Setup & Stroke — Setup và cú đánh Putt</text>
+
+  <!-- top-down parallel lines -->
+  <line x1="150" y1="200" x2="650" y2="200" stroke="#334155" stroke-width="2" stroke-dasharray="5 5" />
+  <text x="660" y="205" font-family="sans-serif" font-size="13" fill="#94a3b8">Target line</text>
+  <ellipse cx="330" cy="230" rx="14" ry="26" fill="#e2e8f0" opacity="0.85" />
+  <ellipse cx="380" cy="230" rx="14" ry="26" fill="#e2e8f0" opacity="0.85" />
+  <circle cx="420" cy="200" r="7" fill="#f8fafc" />
+  <text x="420" y="180" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#cbd5e1">Mắt ngay trên bóng</text>
+  <!-- pendulum stroke arc -->
+  <path d="M340 320 Q 420 290 500 320" stroke="url(#accent)" stroke-width="3" fill="none" />
+  <circle cx="340" cy="320" r="5" fill="#14b8a6" />
+  <circle cx="500" cy="320" r="5" fill="#14b8a6" />
+  <text x="420" y="355" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#94a3b8">Pendulum stroke: biên độ backswing ≈ biên độ follow-through</text>
+
+</svg>

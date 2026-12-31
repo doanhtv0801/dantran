@@ -6,9 +6,13 @@
  * components like AcademyCatalogClient/CourseDetailClient/
  * LessonDetailClient without pulling `node:fs` into the browser bundle.
  *
- * Only Vietnamese has a real translation today — every other locale
- * (en/ja/zh) always resolves to the English source fields, same as
- * before this round.
+ * Only Vietnamese had a real translation at first — every other locale
+ * (en/ja/zh) resolved to the English source fields. The Golf Techniques
+ * Academy integration added optional per-course `ja`/`zh` fields (see
+ * CourseMeta in src/types/academy.ts) for the rare course that has a real
+ * translation in those locales too; every pre-existing course still has
+ * no `ja`/`zh` field and so still falls back to English exactly as
+ * before.
  */
 import type { CourseMeta, Lesson } from "@/types/academy";
 import type { Locale } from "@/lib/i18n";
@@ -22,6 +26,20 @@ export function resolveCourseText(
       title: course.vi.title,
       description: course.vi.description,
       plannedTopics: course.vi.plannedTopics,
+    };
+  }
+  if (locale === "ja" && course.ja) {
+    return {
+      title: course.ja.title,
+      description: course.ja.description,
+      plannedTopics: course.ja.plannedTopics,
+    };
+  }
+  if (locale === "zh" && course.zh) {
+    return {
+      title: course.zh.title,
+      description: course.zh.description,
+      plannedTopics: course.zh.plannedTopics,
     };
   }
   return {

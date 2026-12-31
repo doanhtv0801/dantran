@@ -28,6 +28,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/ventures",
     "/academy",
     "/academy/financial-planning/fp3",
+    "/academy/golf-techniques/practice-tracker",
+    "/academy/golf-techniques/coaching-roadmap",
     "/masterclasses",
     "/contact",
     "/blog",

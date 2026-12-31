@@ -261,6 +261,7 @@ export type Content = {
       "Artificial Intelligence": string;
       "Governance & Consulting": string;
       "Quality Engineering": string;
+      "Sports & Life Skills": string;
     };
     prioritizedLabel: string;
     featuredLabel: string;

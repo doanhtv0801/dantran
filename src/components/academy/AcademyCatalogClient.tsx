@@ -20,6 +20,11 @@ const CATEGORIES = [
   "Artificial Intelligence",
   "Governance & Consulting",
   "Quality Engineering",
+  // Golf Techniques Academy — a deliberate, explicitly-scoped parallel
+  // track (see CourseMeta["category"]'s doc comment in
+  // src/types/academy.ts). Listed last so it never displaces the
+  // professional categories in the filter row.
+  "Sports & Life Skills",
 ] as const;
 
 // Learner-facing status only: published -> "available", everything else
@@ -76,6 +81,12 @@ export default function AcademyCatalogClient({ courses }: { courses: CourseWithS
         prioritized: course.prioritized,
         publishedLessonCount: course.publishedLessonCount,
         plannedLessonCount: course.plannedTopics.length,
+        // Only the Golf Techniques Academy card has a dedicated
+        // illustration today (an SVG vector diagram, not a photo — see
+        // DAN_TRAN_GOLF_ACADEMY_RELEASE_REPORT.md). CourseCard renders
+        // nothing extra when this is undefined, so every other course
+        // card is pixel-identical to before.
+        imageSrc: course.slug === "golf-techniques" ? "/images/academy/golf/course-card.svg" : undefined,
       },
       statusLabel: status === "published" ? academy.availableLabel : academy.comingSoonLabel,
       // Phase 1.2 §9: only pass a lessonsLabel when it adds truthful
